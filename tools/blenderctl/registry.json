@@ -274,6 +274,9 @@
         "entry": "tools/blenderctl/video_master_audio.py",
         "forward_subcommand": false,
         "host_adapter": "video_master_audio"
+      },
+      "toon-workflow eye-through": {
+        "entry": "tools/blenderctl/toon_eye_through.py"
       }
     },
     "domains": {
@@ -290,7 +293,7 @@
       },
       "1.0.1": {
         "directory": "tools/toon_workflow_addon/toon_workflow",
-        "manifest_sha256": "d59e1c2327f6e9be30eac634dd9f67d67ba53eb316295f31a211490e7e518109"
+        "manifest_sha256": "ada1d304ae65b9c7d8dd1648d7db52999260d14059fbe68b8164b951f9be7fdb"
       }
     },
     "new_jobs": {

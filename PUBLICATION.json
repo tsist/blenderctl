@@ -6,8 +6,8 @@
   "addon": "1.0.0",
   "template_library": "0.1.0",
   "skill_bundle": "0.9.0",
-  "runtime_identity": "473886b468f9fa6eb79804e4a74a56c69d59a7f94768df615e3feaa170a43b43",
-  "runtime_files": 433,
+  "runtime_identity": "d30e2edebbef8e975326d92c85cbd1a712073a9a88deef2d84e87db1116e77af",
+  "runtime_files": 434,
   "license": "GPL-3.0-or-later",
   "files": [
     {
@@ -957,7 +957,7 @@
     },
     {
       "file": "scripts/verify_release.py",
-      "sha256": "e90b72534a26a8f06bdc3a6e0ff1a5e7234f1f06721cea9b58f6c00aff64156a",
+      "sha256": "140bab69758120eee8081c308e7d9de92c4da3423a3add3a05fe17b69c8cde96",
       "bytes": 4934
     },
     {
@@ -1412,7 +1412,7 @@
     },
     {
       "file": "templates/video/template_library.py",
-      "sha256": "bb5c1389dc7c89c8874b8026e6aaefb9b6b5df57f5b8cd8d70948f3f9c6fba7d",
+      "sha256": "005712f2917b911649535d8ac6ea0d2d3fba2db5bea1b79e4e4295783544301c",
       "bytes": 32601
     },
     {
@@ -2772,7 +2772,7 @@
     },
     {
       "file": "tools/blenderctl/registry.json",
-      "sha256": "b534cbb0a3c072e6cb7204024d26ff735eae5a182a0ae0699104647a9fc980bd",
+      "sha256": "4f192a7cf00118fa03fbc7542a7146ee252c5bd583b5c6bc789fe4755bf481a8",
       "bytes": 22087
     },
     {
@@ -3116,6 +3116,10 @@
       "bytes": 22560
     },
     {
+      "file": "tools/blenderctl/toon_eye_through.py",
+      "sha256": "22d06b55b111028116241add4ac5523ac8d34846746b3804a209d287fa361649"
+    },
+    {
       "file": "tools/blenderctl/toon_file_output.py",
       "sha256": "e2b4a7b90547254cec28baae49a7fcb7850c06b1a4146fde4e00e74b8325d989",
       "bytes": 23973
@@ -3242,7 +3246,7 @@
     },
     {
       "file": "tools/blenderctl/toon_panel_handoff.py",
-      "sha256": "980856d2b8e492a558798c3d79bb33630a7f1c7729a23f99607515161870e2b7",
+      "sha256": "f8053275805e8b6b73166ff0bfb6fb2ad406932b7824ad0d586a650870a8acb0",
       "bytes": 38260
     },
     {
