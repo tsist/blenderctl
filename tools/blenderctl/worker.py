@@ -243,6 +243,20 @@ def main():
             import scenes
             data=getattr(scenes,command.split('.')[1])(request['params'],job)
         elif command in ('model.prepare','model.inspect'):
+            from production_contract import HARD_SURFACE, implementation_files, implementation_identity, model_uses_hard_surface, package_root, release_manifest
+            if model_uses_hard_surface(request['params']):
+                from protocol import digest
+                launch = read_json(job / 'launch.json')
+                if not launch.get('model_hard_surface'):
+                    raise Failure('CONFLICT', 'The model job has no qualified Hard Surface Workflow binding')
+                release = launch['production_release']
+                if release_manifest(release)['blender_build'] != bpy.app.build_hash.decode():
+                    raise Failure('UNSUPPORTED', 'Hard-surface modeling requires the Blender build pinned by its release')
+                identity = implementation_identity(
+                    {path: digest(path) for path in implementation_files(HARD_SURFACE, release)}, HARD_SURFACE, release)
+                if identity != launch['production_implementation_sha256']:
+                    raise Failure('CONFLICT', 'The bound Hard Surface Workflow changed before model dispatch')
+                sys.path.insert(0, str(package_root(HARD_SURFACE, release).parent))
             import modeling
             data=getattr(modeling,command.split('.')[1])(request['params'],job)
         elif command in ('node.prepare','node.inspect'):

@@ -83,6 +83,11 @@ def prepare(request, blender=DEFAULT_BLENDER, root=DEFAULT_JOBS, timeout=120, tr
     if request['command'] == 'production.run':
         from production_contract import launch_binding
         production_binding = launch_binding(request['params'])
+    elif request['command'] in ('model.prepare', 'model.inspect'):
+        from production_contract import HARD_SURFACE, HARD_SURFACE_MODEL_RELEASE, launch_binding, model_uses_hard_surface
+        if model_uses_hard_surface(request['params']):
+            production_binding = {'model_hard_surface': True,
+                                  **launch_binding({'domain': HARD_SURFACE, 'release': HARD_SURFACE_MODEL_RELEASE})}
     job = Path(root).resolve() / uuid.uuid4().hex
     job.mkdir(parents=True, exist_ok=False)
     atomic_json(job / "request.json", request)
@@ -284,17 +289,18 @@ def _execute_worker(job, parent_checkpoint=None):
                               'Animation implementation changed after request normalization')
         checkpoint()
         atomic_json(job / "status.json", state)
-        if request['command'] == 'production.run':
+        if request['command'] == 'production.run' or launch.get('model_hard_surface'):
             from filesystem import FileGuard
-            from production_contract import implementation_files, implementation_identity
+            from production_contract import HARD_SURFACE, implementation_files, implementation_identity
             params = request['params']
-            for descriptor in [params, *params['resources']]:
+            is_production = request['command'] == 'production.run'
+            for descriptor in [params, *params['resources']] if is_production else ():
                 path = descriptor['file']
                 guard = input_guards.enter_context(FileGuard(path))
                 input_hashes[path] = guard.sha256(checkpoint)
                 if input_hashes[path] != descriptor['expected_sha256']:
                     raise Failure('CONFLICT', f'Production input fingerprint differs from the request: {path}')
-            domain = params['domain']
+            domain = params['domain'] if is_production else HARD_SURFACE
             release = launch.get('production_release', 'workspace')
             files = implementation_files(domain, release)
             protected = {path: input_guards.enter_context(FileGuard(path)).sha256(checkpoint) for path in files}
@@ -667,7 +673,7 @@ def _execute_worker(job, parent_checkpoint=None):
             if (job/name).is_file():artifacts[name]=str(job/name)
         for name in ('node-before.json','node-expected.json','node-report.json','node-actions.json','node-change.json','node-candidate.blend','material-preservation.json','material-preview.png','material-preview.json','baked-texture.png','bake-report.json'):
             if (job/name).is_file():artifacts[name]=str(job/name)
-        for name in ('model-before.json','model-expected.json','model-report.json','model-actions.json','model-change.json','model-candidate.blend','uv-layout-report.json','model-evaluation-reopen.json','geometry-operation-report.json','hard-surface-report.json','flow-selection.json','flow-selection-recovery.json','face-flow-report.json','surface-sweep-report.json','geometry-audit.json','review-grid.png','review-grid.json'):
+        for name in ('model-before.json','model-expected.json','model-report.json','model-actions.json','model-change.json','model-candidate.blend','uv-layout-report.json','model-evaluation-reopen.json','geometry-operation-report.json','hard-surface-report.json','flow-selection.json','flow-selection-recovery.json','face-flow-report.json','surface-sweep-report.json','loop-cut-preview.json','loop-cut-commit.json','loop-cut-reselect.json','geometry-audit.json','review-grid.png','review-grid.json'):
             if (job/name).is_file():artifacts[name]=str(job/name)
         for name in ("snapshot.json", "before.snapshot.json", "after.snapshot.json", "validation.json", "dependencies.json", "evaluation.json", "validation-render.png", "identity-map.json", "identity-candidate.blend", "asset-candidate.blend", "asset-change.json", "asset-index.json", "blender_assets.cats.txt", "scene-before.json", "scene-expected.json", "scene-report.json", "scene-actions.json", "scene-change.json", "scene-candidate.blend"):
             if (job / name).is_file():

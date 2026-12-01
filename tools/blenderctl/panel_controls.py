@@ -30,6 +30,7 @@ import panel_selection_preview as preview_handoff
 import panel_surface_sweep as sweep_handoff
 import panel_tool_target as tool_target
 from material_projection_handoff import error_payload, run_worker
+from production_contract import HARD_SURFACE, HARD_SURFACE_INVENTORIES, hard_surface_inventory
 from protocol import (
     CODES,
     DEFAULT_BLENDER,
@@ -80,6 +81,7 @@ RELEASES = {
         PROJECT / "runtime/blender53-production/1.0.0/extensions/hard-surface-0.3.7.zip",
         "8493e040cc0b804fe2788ff7094709b904637cd4b67caa1eded5299a0c338699",
     ),
+    "0.3.8": (PROJECT / "runtime/blender53-production/0.3.8/extension.zip", None),
 }
 RELEASE_PACKAGE = "hard_surface_workflow_addon"
 CODE_SUFFIXES = (".py", ".json", ".toml")
@@ -116,11 +118,11 @@ def parser():
     action = subparsers.add_parser("panel-controls", allow_abbrev=False,
                                   description=__doc__)
     action.add_argument("--params", type=Path, required=True,
-                         help=f"Requires Blender 5.3.0. Select edition=0.3.7 for the current local package. "
+                         help=f"Requires Blender 5.3.0. Select edition=0.3.8 for current work. "
                               f"Optional JSON edition: {', '.join(RELEASES)}. The legacy default is {DEFAULT_EDITION}. "
                               "Inspect-preview takes operation, file and expected_sha256 and returns applicable clear and execute requests and the saved tool settings. "
                               "Inspect-mode takes the same source fields and returns a request for enter-edit or exit-edit. "
-                              "Inspect-sweep (edition 0.3.7) takes operation, file, expected_sha256 and object, "
+                              "Inspect-sweep (editions 0.3.7 and 0.3.8) takes operation, file, expected_sha256 and object, "
                               "naming a managed sweep or its control, with optional station_positions_mm for one station. "
                               "Commit-sweep takes its complete commit_request and requires a new --output. "
                               "Returned requests carry the edition used for inspection. "
@@ -155,14 +157,23 @@ def _preview_sha256(raw):
     return hashlib.sha256(raw.encode("utf-8")).hexdigest() if raw else None
 
 
+def release_archive(edition):
+    path, expected = RELEASES[edition]
+    installed = PROJECT / 'runtime/blender53-production' / edition / 'extension.zip'
+    if edition in HARD_SURFACE_INVENTORIES and (installed.is_file() or edition == '0.3.8'):
+        manifest = hard_surface_inventory(edition)
+        return installed, manifest.get('archive_sha256'), manifest['products'][HARD_SURFACE]['files']
+    return path, expected, None
+
+
 def ensure_release(edition, job, checkpoint):
     """Read the pinned ZIP once and unpack it only into this new job."""
-    archive_path, expected_sha256 = RELEASES[edition]
+    archive_path, expected_sha256, inventory = release_archive(edition)
     require(archive_path.is_file(), "NOT_FOUND", f"Hard Surface Workflow {edition} ZIP is missing")
     with FileGuard(archive_path) as locked:
         payload = b"".join(locked.chunks(checkpoint))
     zip_sha256 = hashlib.sha256(payload).hexdigest()
-    require(zip_sha256 == expected_sha256, "CONFLICT", "Hard-surface release SHA-256 changed")
+    require(expected_sha256 is None or zip_sha256 == expected_sha256, "CONFLICT", "Hard-surface release SHA-256 changed")
     root = job / "release"
     root.mkdir(exist_ok=False)
     package = root / RELEASE_PACKAGE
@@ -197,6 +208,7 @@ def ensure_release(edition, job, checkpoint):
             require(digest(target, checkpoint) == expected, "CONFLICT",
                     f"Unpacked release member changed: {relative}")
             files[relative.as_posix()] = expected
+    require(inventory is None or files == inventory, 'CONFLICT', 'The archive members differ from the published inventory')
     manifest_file = root / "files.json"
     atomic_json(manifest_file, sorted(files.items()))
     return {
@@ -688,8 +700,8 @@ def panel_request(args, job, checkpoint, request, edition):
     target_operation = operation in tool_target.OPERATIONS
     sweep_operation = operation in sweep_handoff.OPERATIONS
     if sweep_operation:
-        require(edition == sweep_handoff.EDITION, "UNSUPPORTED",
-                "Surface sweep panel operations require edition=0.3.7")
+        require(edition in sweep_handoff.EDITIONS, "UNSUPPORTED",
+                "Surface sweep panel operations require edition=0.3.7 or 0.3.8")
         common.add("object")
         if not inspecting:
             common.add("expected")
@@ -936,11 +948,16 @@ def work(phase, request_file):
     document = read_json(request_file)
     request = document["params"]
     edition = request["edition"]
-    archive_path, archive_sha256 = RELEASES[edition]
+    archive_path, archive_sha256, inventory = release_archive(edition)
     release = request["release"]
     require(release["edition"] == edition and release["zip"] == str(archive_path)
-            and release["zip_sha256"] == archive_sha256,
+            and (archive_sha256 is None or release["zip_sha256"] == archive_sha256),
             "CONFLICT", "Worker release identity differs from the selected edition")
+    if inventory is not None:
+        package_path = Path(release['package'])
+        paths = {file.relative_to(package_path).as_posix(): file for file in package_path.rglob('*') if file.is_file()}
+        require(paths.keys() == inventory.keys() and all(digest(file) == inventory[name] for name, file in paths.items()),
+                'CONFLICT', 'The staged package differs from the pinned inventory')
     with (Path(release["package"]) / "blender_manifest.toml").open("rb") as stream:
         metadata = tomllib.load(stream)
     minimum = tuple(map(int, metadata["blender_version_min"].split(".")))

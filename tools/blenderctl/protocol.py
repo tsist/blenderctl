@@ -303,7 +303,7 @@ def validate(request):
                "asset.preview.prepare": {'file','expected_sha256','manifest','resources','driver_profile','simulation_receipt','reuse_receipt'},
                "asset.preview.batch": {'manifest','reuse_job'},
                "scene.prepare": {"file","expected_sha256","manifest"}, "scene.inspect": {"file","expected_sha256","context"},
-               "model.prepare": {"file","expected_sha256","manifest","flow_selection"}, "model.inspect": {"file","expected_sha256","context","qa","flow_selection","review_grid","geometry_audit","face_flow","surface_sweep"},
+               "model.prepare": {"file","expected_sha256","manifest","flow_selection"}, "model.inspect": {"file","expected_sha256","context","qa","flow_selection","review_grid","geometry_audit","face_flow","surface_sweep","loop_cut"},
                "node.prepare": {"file","expected_sha256","manifest","resources"}, "node.inspect": {"file","expected_sha256","context"},
                "rig.prepare": {"file","expected_sha256","manifest","driver_profile"}, "rig.inspect": {"file","expected_sha256","context","suggest_mapping"}, "animation.sample": {"file","expected_sha256","manifest","driver_profile"},
                "rig.package": {"file","expected_sha256","manifest","driver_profile","simulation_receipt"},
@@ -405,6 +405,12 @@ def validate(request):
         if not params.get('expected_sha256'):
             raise Failure('INVALID_REQUEST', 'Surface-sweep inspection requires expected_sha256')
         validate_scene(params['surface_sweep'], SURFACE_SWEEP, '$.params.surface_sweep')
+    if command=='model.inspect' and 'loop_cut' in params:
+        from flow_contract import LOOP_CUT
+        from scene_contract import validate as validate_scene
+        if not params.get('expected_sha256'):
+            raise Failure('INVALID_REQUEST', 'Loop-cut inspection requires expected_sha256')
+        validate_scene(params['loop_cut'], LOOP_CUT, '$.params.loop_cut')
     if command=='model.inspect' and 'geometry_audit' in params:
         from flow_contract import GEOMETRY_AUDIT
         from scene_contract import validate as validate_scene

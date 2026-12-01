@@ -193,7 +193,9 @@ def execute(op,context):
                                 repeat=op.get('repeat',1),protect=op.get('protect',[]),
                                 allow_expansion=op.get('allow_expansion',False))
         except (RuntimeError,ValueError) as exc:
-            code='CONFLICT' if 'stale' in str(exc).lower() or 'expected cutter' in str(exc).lower() else 'INVALID_REQUEST'
+            message = str(exc).lower()
+            code = ('CONFLICT' if any(token in message for token in ('stale', 'expected cutter', 'changed after preview'))
+                    else 'INVALID_REQUEST')
             raise Failure(code,str(exc)) from exc
     if kind=='mesh.retopology':
         from retopology import execute as remesh
@@ -399,7 +401,7 @@ def surface_sweep_report(params, job):
 
 
 def inspect(params,job):
-    if params.keys() & {'flow_selection', 'geometry_audit', 'review_grid', 'face_flow', 'surface_sweep'}:
+    if params.keys() & {'flow_selection', 'geometry_audit', 'review_grid', 'face_flow', 'surface_sweep', 'loop_cut'}:
         require_hard_surface()
     bpy.ops.wm.open_mainfile(filepath=params['file'],load_ui=False,use_scripts=False)
     if 'context' in params:scenes.activate(params['context'])
@@ -417,6 +419,9 @@ def inspect(params,job):
         selection_result.update(face_flow_report(params, job))
     if 'surface_sweep' in params:
         selection_result.update(surface_sweep_report(params, job))
+    if 'loop_cut' in params:
+        from loop_cut_inspect import loop_cut_report
+        selection_result.update(loop_cut_report(params, job))
     if 'review_grid' in params:
         from hard_surface_workflow_addon import review_grid as review_grid_runtime
         image=job/'review-grid.png'
@@ -516,6 +521,25 @@ def prepare(params,job):
     if hard_surface:
         result['hard_surface_report']=str(job/'hard-surface-report.json')
         result['addon_version'] = addon_version
+        # A downstream model operation may invalidate an earlier cut's indices.
+        # Offer only the output selectors that resolve against this reopened file.
+        from hard_surface_workflow_addon import selection
+        for operation in reversed(hard_surface):
+            if operation['tool'] != 'native.loop_cut_slide':
+                continue
+            selector = operation['passes'][-1]['output_selector']
+            target = bpy.data.objects.get(operation['object'])
+            try:
+                selection.resolve(target, selector)
+            except (RuntimeError, ValueError):
+                continue
+            request = {'schema_version': SCHEMA, 'command': 'model.inspect', 'params': {
+                'file': str(candidate), 'expected_sha256': result['candidate_sha256'],
+                'flow_selection': {'object': operation['object'], 'selector': selector}}}
+            path = job / 'loop-cut-reselect.json'
+            atomic_json(path, request)
+            result['loop_cut_reselect_request'] = request
+            break
     if 'flow_selection' in params:
         try:
             result.update(flow_selection_report(params['flow_selection'], job))

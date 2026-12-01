@@ -8,7 +8,7 @@ from protocol import Failure
 INSPECT = "inspect-sweep"
 COMMIT = "commit-sweep"
 OPERATIONS = {INSPECT, COMMIT}
-EDITION = "0.3.7"
+EDITIONS = frozenset({"0.3.7", "0.3.8"})
 POSITIONS = "station_positions_mm"
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 

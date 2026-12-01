@@ -13,7 +13,7 @@ from panel_selection_direction import (
 OPERATION = "preview-selection"
 FIELDS = {"selector"}
 RESULT_FIELD = "selection_preview"
-PATH_PREVIEW_EDITIONS = frozenset({"0.3.2", "0.3.3", "0.3.4", "0.3.5", "0.3.6", "0.3.7"})
+PATH_PREVIEW_EDITIONS = frozenset({"0.3.2", "0.3.3", "0.3.4", "0.3.5", "0.3.6", "0.3.7", "0.3.8"})
 ALLOWED_PANEL_CHANGES = (DIRECTION_FIELDS - {"sample_start", "sample_toward", "sample_step", "sample_phase", "sample_limit"}) | {
     "current_domain", "indices_domain", "explicit_indices", "box_domain", "box_space", "box_minimum", "box_maximum",
 }

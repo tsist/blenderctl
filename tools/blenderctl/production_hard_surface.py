@@ -59,9 +59,10 @@ def validate_request(request):
 
 def _core():
     from hard_surface_workflow_addon import bl_info, surface_sweep
+    from production_contract import HARD_SURFACE_INVENTORIES
 
-    if tuple(bl_info["version"]) != (0, 3, 7):
-        raise Failure("UNSUPPORTED", "The hard-surface operation requires Hard Surface Workflow 0.3.7")
+    if '.'.join(map(str, bl_info["version"])) not in HARD_SURFACE_INVENTORIES:
+        raise Failure("UNSUPPORTED", "The hard-surface operation requires a supported installed release")
     return surface_sweep
 
 

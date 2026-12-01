@@ -150,7 +150,7 @@ def check(context, edition, object_name=None, expected=None):
     saved = execution_settings(context)
     params = saved["parameters"]
     allow_empty = False
-    if edition in {"0.3.4", "0.3.5", "0.3.6", "0.3.7"}:
+    if edition in {"0.3.4", "0.3.5", "0.3.6", "0.3.7", "0.3.8"}:
         from hard_surface_workflow_addon.core import converts_strokes
         allow_empty = converts_strokes(tool, params)
     cache = _native_selection(settings, target, edition, allow_empty)

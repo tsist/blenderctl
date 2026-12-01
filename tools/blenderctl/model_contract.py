@@ -62,7 +62,7 @@ from uv_contract import LAYOUT
 OPS['uv.layout']=LAYOUT
 from retopology_contract import OP as RETOPOLOGY
 OPS['mesh.retopology']=RETOPOLOGY
-from flow_contract import FLOW, STACK
+from flow_contract import FLOW, LOOP_CUT_SUBMIT, STACK
 OPS['mesh.flow']=FLOW
 OPS['hard_surface.stack']=STACK
 
@@ -146,6 +146,8 @@ def normalize(manifest):
     if scene_ops:scene_normalize({**manifest,'operations':scene_ops})
     total=0
     for op in manifest['operations']:
+        if op['op'] == 'mesh.flow' and op['tool'] == 'native.loop_cut_slide':
+            validate(op.get('params', {}), LOOP_CUT_SUBMIT, '$.operations[].params')
         if op['op'] == 'mesh.scale_absolute' and not op['dimensions']:
             raise Failure('INVALID_REQUEST', 'Absolute scale requires at least one target axis')
         if op['op']=='text.create' and 'font' not in op and any(ord(c)>127 for c in op['body']):raise Failure('INVALID_REQUEST','Unicode text requires an explicit font file/hash')

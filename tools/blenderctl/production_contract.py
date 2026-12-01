@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import re
 
-from protocol import Failure, ROOT, read_json
+from protocol import Failure, ROOT, digest, read_json
 
 
 COMPANIONS = {
@@ -16,6 +16,11 @@ COMPANIONS = {
 }
 HARD_SURFACE = 'hard-surface'
 HARD_SURFACE_RELEASE = '0.3.7'
+HARD_SURFACE_MODEL_RELEASE = '0.3.8'
+HARD_SURFACE_INVENTORIES = {
+    HARD_SURFACE_RELEASE: 'hard-surface-package.json',
+    HARD_SURFACE_MODEL_RELEASE: 'hard-surface-0.3.8-package.json',
+}
 PACKAGES = {**COMPANIONS, HARD_SURFACE: 'hard_surface_workflow_addon'}
 RELEASES = ROOT / 'runtime/blender53-production'
 DEFAULT_RELEASE = '1.0.0'
@@ -32,15 +37,19 @@ def selected_release(value=None):
     return release_id(DEFAULT_RELEASE if value is None else value)
 
 
+def hard_surface_inventory(release):
+    return read_json(ROOT / 'docs' / HARD_SURFACE_INVENTORIES[release])
+
+
 def release_manifest(release):
     release = release_id(release)
     file = RELEASES / release / 'manifest.json'
     if not file.is_file():
-        guide = 'HARD_SURFACE.md' if release == HARD_SURFACE_RELEASE else 'PRODUCTION.md'
+        guide = 'HARD_SURFACE.md' if release in HARD_SURFACE_INVENTORIES else 'PRODUCTION.md'
         raise Failure('NOT_FOUND', f'Production bundle {release} is missing. See docs/{guide}.')
     manifest = read_json(file)
-    if release == HARD_SURFACE_RELEASE:
-        pinned = read_json(ROOT / 'docs' / 'hard-surface-package.json')
+    if release in HARD_SURFACE_INVENTORIES:
+        pinned = hard_surface_inventory(release)
         if manifest != pinned:
             raise Failure('CONFLICT', 'The installed hard-surface release manifest differs from its published inventory')
         return manifest
@@ -90,6 +99,20 @@ def implementation_identity(files, domain, release):
     return hashlib.sha256(encoded).hexdigest()
 
 
+def launch_binding(params):
+    domain = params['domain']
+    release = selected_release(params.get('release'))
+    files = implementation_files(domain, release)
+    identity = implementation_identity({file: digest(file) for file in files}, domain, release)
+    return {'production_release': release, 'production_implementation_sha256': identity}
+
+
+def model_uses_hard_surface(params):
+    return bool(params.keys() & {'loop_cut', 'flow_selection', 'geometry_audit', 'review_grid', 'face_flow', 'surface_sweep'}
+                or any(op['op'] in ('mesh.flow', 'hard_surface.stack')
+                       for op in params.get('manifest', {}).get('operations', ())))
+
+
 def normalize_params(params):
     required = {'file', 'expected_sha256', 'domain', 'request'}
     optional = {'context', 'resources', 'release'}
@@ -111,9 +134,10 @@ def normalize_params(params):
     if domain == HARD_SURFACE:
         from production_hard_surface import validate_request
         validate_request(params['request'])
-        if params.get('release', HARD_SURFACE_RELEASE) != HARD_SURFACE_RELEASE:
-            raise Failure('UNSUPPORTED', f'Hard-surface production requires release {HARD_SURFACE_RELEASE}')
-        params = {**params, 'release': HARD_SURFACE_RELEASE}
+        release = params.get('release', HARD_SURFACE_RELEASE)
+        if release not in HARD_SURFACE_INVENTORIES:
+            raise Failure('UNSUPPORTED', 'Hard-surface production requires release 0.3.7 or 0.3.8')
+        params = {**params, 'release': release}
     if 'context' in params:
         context = params['context']
         if (not isinstance(context, dict) or set(context) != {'scene', 'view_layer'}

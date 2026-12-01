@@ -1,21 +1,17 @@
 """Public transport and offline discovery for the embedded hard-surface extension."""
 
 import json
-import sys
-from pathlib import Path
-
-from protocol import Failure
+from protocol import Failure, ROOT
 from scene_contract import NAME, BOOL, array, integer, obj, enum, number, validate
 
 
-TOOLS = Path(__file__).resolve().parent.parent
-if str(TOOLS) not in sys.path:
-    sys.path.insert(0, str(TOOLS))
-from hard_surface_workflow_addon.selector_spec import SELECTOR_SCHEMA
-from hard_surface_workflow_addon import face_flow_spec
+CATALOG_FILE = ROOT / 'docs' / 'hard-surface-0.3.8-catalog.json'
+with CATALOG_FILE.open(encoding='utf-8') as stream:
+    CATALOG = json.load(stream)
+SELECTOR_SCHEMA = CATALOG['selectors']
 
 FACE_FLOW = {
-    **obj({'object': NAME, **face_flow_spec.PROPERTIES}, ['object', 'layer']),
+    **obj({'object': NAME, **CATALOG['face_flow_properties']}, ['object', 'layer']),
     'anyOf': [{'required': ['trace']}, {'required': ['scan']}],
     'dependentRequired': {'trace': ['reference']},
 }
@@ -23,16 +19,27 @@ FACE_FLOW = {
 
 def normalize_face_flow(value):
     validate(value, FACE_FLOW, '$.params.face_flow')
-    try:
-        return {'object': value['object'], **face_flow_spec.normalize({
-            key: entry for key, entry in value.items() if key != 'object'
-        })}
-    except ValueError as exc:
-        raise Failure('INVALID_REQUEST', str(exc)) from exc
+    if not value.keys() & {'trace', 'scan'} or 'trace' in value and 'reference' not in value:
+        raise Failure('INVALID_REQUEST', 'Face flow needs scan or trace, and trace requires reference')
+    # The installed add-on validates semantics including image identity and fills defaults.
+    return value
 
 
 OPEN = {'type':'object', 'additionalProperties':True}
 SURFACE_SWEEP = obj({'object': NAME, 'params': OPEN})
+CUT_PLACEMENT = {'factor': number(0.0001, 0.9999), 'cuts': integer(1, 32),
+                 'center': BOOL, 'even': BOOL, 'flip': BOOL, 'preserve_shape': BOOL}
+CUT_DIRECTION = {**array(integer(0, 999999), 2, 2), 'uniqueItems': True}
+LOOP_CUT_SUBMIT = obj({**CUT_PLACEMENT, 'direction_vertices': CUT_DIRECTION,
+                      'expected_preview_sha256': {'type': 'string', 'pattern': r'^(?:[0-9a-f]{64})?$'}},
+                     ['direction_vertices'])
+LOOP_CUT = {'oneOf': [
+    obj({'object': NAME, 'seed_face': integer(0, 999999), 'params': {'oneOf': [obj({}),
+         obj({**CUT_PLACEMENT, 'direction_vertices': CUT_DIRECTION}, ['direction_vertices'])]}},
+        ['object', 'seed_face']),
+    obj({'object': NAME, 'ray': obj({'origin': array(number(), 3, 3), 'direction': array(number(), 3, 3)}),
+         'params': obj(CUT_PLACEMENT, [])}, ['object', 'ray']),
+]}
 FLOW = obj({'op':{'const':'mesh.flow'}, 'object':NAME, 'tool':NAME, 'selector':SELECTOR_SCHEMA,
             'params':OPEN, 'repeat':integer(1,64), 'protect':array(SELECTOR_SCHEMA,0,128),
             'allow_expansion':BOOL}, ['op','object','tool','selector'])
@@ -123,11 +130,7 @@ def normalize_review_grid(value):
 
 
 def describe(tool=None, *, review_grid=False, geometry_audit=False, face_flow=False):
-    file = TOOLS/'hard_surface_workflow_addon'/'catalog.json'
-    if not file.is_file():
-        raise Failure('NOT_FOUND','Hard Surface Workflow catalog is missing from the CLI package')
-    with file.open(encoding='utf-8') as stream:
-        data = json.load(stream)
+    data = CATALOG
     edition = {'version': data['version'], 'supported_blender': data['supported_blender']}
     if face_flow:
         return {
@@ -186,5 +189,12 @@ def describe(tool=None, *, review_grid=False, geometry_audit=False, face_flow=Fa
                 'detail':'model flow-tools --tool <tool id>'}
     for group in ('mesh_tools','stack_tools'):
         if tool in data[group]:
-            return {**data[group][tool], **edition}
+            detail = {**data[group][tool], **edition}
+            if tool == 'native.loop_cut_slide':
+                detail.update(preview_command='model inspect FILE --expected-sha256 SHA --loop-cut REQUEST.json',
+                              preview_schema=LOOP_CUT,
+                              example={'object': 'Panel', 'seed_face': 1, 'params': {'direction_vertices': [2, 3],
+                                       'cuts': 3, 'center': True, 'preserve_shape': True}},
+                              output='Submit the preview commit_request with blenderctl request, then use the returned reselect request.')
+            return detail
     raise Failure('INVALID_REQUEST',f'Unknown hard surface tool: {tool}')
