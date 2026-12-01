@@ -1,3 +1,8 @@
+# 1.0.0 — 2026-12-01
+
+- Connect Hard Surface Workflow 0.3.8 signed loop previews and new-edge selection to the public model commands. The inspected file, topology and planned geometry are checked at commit time.
+- Add the loop-cut guide to the CLI companion skill 1.3.0 in bundle 0.10.0. The example generates a synthetic mesh, cuts three loops and independently reopens the candidate to resolve all twelve edges. [Walkthrough](docs/HARD_SURFACE.md)
+
 # 0.65.0 — 2026-11-27
 
 - Add the Hard Surface Workflow 0.3.7 domain to `production.run` on Windows Blender 5.3.0 build `02f0899d78e3`. The signed preview, commit and saved-control handoff use the same sweep core as the Blender panel.

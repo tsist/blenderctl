@@ -1,5 +1,7 @@
 # blenderctl + Blender workflows
 
+**CLI 1.0.0 与硬表面工作台 0.3.8** 支持 agent 按面与边或世界射线定位，一次插入 1–32 环。预览生成带签名的提交请求，新候选可冷开并回选切边。随仓示例自行生成弯壳，核对三环产生的全部 12 条边。[安装及运行示例](docs/HARD_SURFACE.md) · [CLI 技能指南](skills/blender-cli/references/loop-cut.md)
+
 **0.65.0** 接入 Hard Surface Workflow 0.3.7。通过公开请求预检贴面扫掠、提交几何及接手续改已保存的命名站位。[贴面扫掠配置与请求](docs/HARD_SURFACE.md)
 
 **0.64.0** 通过公共 `production.run` 接入 Blender 5.3.0 的动画修正与 Slot 编辑、原生合成效果栈、目标调光和 VSE 批量精剪。[安装和请求说明](docs/PRODUCTION.md)
@@ -12,9 +14,9 @@
 
 面向代理与人工的 Blender 自动化工具：用明确 JSON 清单与 SHA-256 保护源文件，通过独立后台作业产出可编辑候选，配套材质插件共用同一执行核心。
 
-**CLI 0.65.0 · 材质插件 0.7.0 · GPL-3.0-or-later**
+**CLI 1.0.0 · GPL-3.0-or-later**
 
-另提供[六个配套 Blender 技能](skills/README.md)，包括 CLI 操作、制作方法论、材质制作、资产管理、绑定和剪辑。技能包 **0.9.0** 可独立安装。[安装与验证](docs/SKILLS.md)
+配套技能包括 CLI 操作、制作方法论、材质制作、资产管理、绑定和剪辑。技能包 **0.10.0** 可独立安装。[六项技能](skills/README.md) · [安装与验证](docs/SKILLS.md)
 
 ## 能力
 
@@ -28,9 +30,9 @@
 
 ## 安装与第一步
 
-从 [GitHub Releases](https://github.com/tsist/blenderctl/releases) 下载源码 ZIP 与插件 ZIP。另行安装 Python **3.12+** 和 Blender。实际运行基线为 **Windows / Blender 5.2.1 LTS / build 9e2066aef7ef / Python 3.13**；部分适配器明确要求该 Blender 版本。
+从发布页下载源码 ZIP，另行安装 Python **3.12+** 和 Blender。硬表面环切在 **Windows Blender 5.3.0，构建 `02f0899d78e3`** 上验收。下方历史场景与材质示例使用 Windows Blender 5.2.1 LTS，构建 `9e2066aef7ef`，配合 Python 3.13。按实际适配器选择 Blender 版本。[发布页](https://github.com/tsist/blenderctl/releases) · [硬表面安装](docs/HARD_SURFACE.md) · [兼容范围](docs/COMPATIBILITY.md)
 
-解压源码后在目录内执行：
+解压源码后，可在仓库根运行下面的场景与材质示例。
 
 ```powershell
 $env:BLENDER_PATH = 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe'
@@ -41,7 +43,7 @@ python tools/blenderctl/cli.py material describe --operation run --schema
 
 将示例路径换为实际 Blender。Windows 可使用 `./blenderctl.ps1`；设置 `BLENDERCTL_PYTHON` 可指定 Python。没有 Blender 时仍可读取版本、帮助和材质 Schema。
 
-在 Blender 的 **Preferences → Extensions → Install from Disk** 安装 `material-workflow-0.7.0.zip` 并启用。材质面板在 View3D 侧栏；后台项目目录填写本源码目录，运行时使用实际 Blender 路径。
+从旧版发行获取材质插件 `material-workflow-0.7.0.zip`，在 Blender 的 **Preferences → Extensions → Install from Disk** 安装并启用。材质面板在 View3D 侧栏，后台项目目录填写本源码目录，运行时使用实际 Blender 路径。[材质插件 v0.54.1 发行](https://github.com/tsist/blenderctl/releases/tag/v0.54.1)
 
 完整操作参见 [快速开始](docs/GETTING_STARTED.md)、[材质工作流](docs/MATERIAL_WORKFLOW.md)、[命令索引](docs/CLI_REFERENCE.md) 与 [兼容范围](docs/COMPATIBILITY.md)。详细 JSON 合同位于 `docs/cli/schemas/`；全局参数必须放在子命令之前。
 

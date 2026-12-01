@@ -1,4 +1,19 @@
-# Hard Surface Workflow 0.3.7 from blenderctl
+# Hard Surface Workflow from blenderctl
+
+## Signed loop cuts in 0.3.8
+
+The Blender viewport and agent requests use the same placement code. A cut can follow an open or closed strip of quadrilaterals. Use `center` to divide the seed edge evenly, `even` to keep the same world-space distance from one side of a tapered strip, and `flip` to change that side. `preserve_shape` follows neighboring control-cage tangents. Recheck the evaluated surface when fitting a subdivided shell.
+
+Obtain the dependencies listed in the extension repository separately, then use its `build.py` to build 0.3.8. The CLI installer requires the SHA-256 of each of the 84 file entries and of the entire ZIP to match the pinned inventory exactly. From the CLI checkout, import the matching ZIP and run the example with the Windows Blender 5.3.0 executable. It creates a new mesh, previews three cuts, commits a candidate and checks all twelve new edges in a separate Blender process. [Extension build instructions](https://github.com/tsist/blender-hard-surface-workflow/tree/v0.3.8) · [Pinned package inventory](hard-surface-0.3.8-package.json) · [Example request](cli/examples/model-loop-cut-preview.json)
+
+```powershell
+python scripts/install_hard_surface.py '<path to the built 0.3.8 extension ZIP>'
+./docs/cli/examples/verify-loop-cut.ps1 -BlenderExecutable '<absolute path to blender.exe>'
+```
+
+For another mesh, run `model inspect FILE --expected-sha256 SHA --loop-cut RECIPE.json`. Inspect the planned segments and fallbacks, then pass the returned `artifacts["loop-cut-commit.json"]` to `request`. The hard-surface report contains `operations[0].passes[0].output_selector` for subsequent edge operations on the candidate. For saved panel requests, specify `"edition": "0.3.8"`. [Detailed guide](../skills/blender-cli/references/loop-cut.md)
+
+## Named-station sweeps in 0.3.7
 
 The public CLI uses the same `surface_sweep` implementation as the Blender panel. This route is qualified on Windows Blender 5.3.0 build `02f0899d78e3`.
 

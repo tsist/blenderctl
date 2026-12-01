@@ -2,34 +2,40 @@
 name: blender-cli
 description: 通过项目公共入口 blenderctl 查找动作、读取工程、在工作副本上执行修改、等待长作业、接手现场窗口并做独立重开与发布事务。只要实际读写 .blend、调度自研插件后台动作或核验交付产物就用它。
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # Blender CLI 调用手册
 
-本技能管怎么调 `./blenderctl.ps1`。项目当前唯一支持与验收的宿主是 Windows Blender `5.3.0`，启动器默认使用工作区内置的这套环境。具体某一门工艺怎么做，读对应部门的专项技能；跨部门顺序见 [blender-work-methodology](../blender-work-methodology/SKILL.md)。
+本技能管怎么调 `./blenderctl.ps1`。本指南的硬表面生产流程在 Windows Blender `5.3.0` 验证。公开源码检出使用 `--blender` 指向已安装的 Blender，按当前发行说明准备专项运行时。下文中工作区内部目录、其他专项动作与现场联动属于对应工作区或独立发行的示例，使用前看当前发行的命令帮助。各工艺见对应专项技能，跨部门顺序见 [blender-work-methodology](../blender-work-methodology/SKILL.md)。
 
 ## 第一步：用 discover 找到准确入口
 
-动手前先查公共目录，拿到经过核验的命令前缀和所需字段，省去猜子命令和参数名的麻烦。
+公开 1.0.0 的 `discover` 覆盖硬表面。先查动作与参数，再用当前发行的启动器执行。
 
 ```powershell
 $ctl = './blenderctl.ps1'
 
-# 按作品目标或专项产品浏览
-& $ctl discover --goal asset
-& $ctl discover --product material --actions
+# 查看硬表面动作
+& $ctl discover --product hard-surface --actions
 
-# 按动作 ID 精确取出启动器
-$d = & $ctl discover --action asset.find_by_type | ConvertFrom-Json
+# 精确查询环切动作并运行返回的参数帮助
+$d = & $ctl discover --action hard_surface.execute/native.loop_cut_slide | ConvertFrom-Json
 $item = $d.data.actions.items[0]
+$launcher = $item.launchers[0]
+$helpArgv = $launcher.argv
+$program = $helpArgv[0]
+$helpArgs = $helpArgv[1..($helpArgv.Count - 1)]
+& $program @helpArgs
 ```
 
-拿到 `$item` 后按下面顺序用：
+1. 读 `launchers` 中各入口的 `arguments`、`request_schema` 与 `output`。有多版本时用 `--edition` 查看指定版。无可调用入口时读取动作说明。
+2. 沿 `command_argv` 提供所需参数。用 `request` 执行时，按 `request_command`、`request_schema` 和 `request_fields_path` 构造 JSON，或直接采用预览返回的提交请求。
+3. 其他部门先查询当前安装发行的子命令 `--help`，再按可用的 `describe` 与 Schema 确定参数。
 
-1. **先跑帮助看参数**：取出 `$item.launchers[0].argv` 直接执行一次，看清最新参数说明；同一动作有多个版本时加 `--product` 和 `--edition` 挑定。要是 `launchers` 为空，读 `launcher_reason` 看它属于纯界面按钮还是需要现场窗口条件。
-2. **顺着 `command_argv` 拼输入**：把真实文件路径和业务参数接在 `command_argv` 后面。返回里带有 `request_fields` 就填进请求 JSON；带有 `session_open_fields` 就在开现场会话时带上。
-3. **专项细则用 `describe` 查**：像 `material`、`uv`、`geometry`、`toon-workflow` 都自带 `describe` 子命令（如 `& $ctl material describe --operation study --section study`），不启动 Blender 就能读到参数分节说明。
+### 环切的签名预览与冷开回选
+
+通过 `discover --product hard-surface --actions`、`model flow-tools --tool native.loop_cut_slide` 查实际可用版本和字段。Hard Surface Workflow 0.3.8 可从面号、有向边或世界射线做只读环切预览，由签名请求提交新候选，再用 `model inspect --flow-selection` 在单独作业回选新增边。公开示例生成三条环线并核对 12 条新边与源文件哈希。[签名环切与可运行示例](references/loop-cut.md)
 
 ### 贴面扫掠的只读预览与提交
 

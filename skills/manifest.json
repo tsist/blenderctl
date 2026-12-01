@@ -1,13 +1,13 @@
 {
-  "bundle_version": "0.9.0",
+  "bundle_version": "0.10.0",
   "license": "GPL-3.0-or-later",
   "cli_version": "1.0.0",
   "extension_version": "0.7.0",
   "skills": [
     {
       "name": "blender-cli",
-      "source_guidance": "Windows Blender 5.3.0 production requests, signed hard-surface sweeps, isolated-desktop viewport preview, and recovery",
-      "version": "1.2.0"
+      "source_guidance": "Windows Blender 5.3.0 production requests, Hard Surface Workflow 0.3.8 signed loop cuts and cold edge reselection, signed sweeps, viewport preview, and recovery",
+      "version": "1.3.0"
     },
     {
       "name": "blender-work-methodology",

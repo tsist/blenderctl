@@ -100,5 +100,57 @@ class HardSurfaceLoopCutContractTest(unittest.TestCase):
         self.assertIn("--loop-cut", detail["preview_command"])
 
 
+class HardSurfaceDiscoveryTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from importlib.util import module_from_spec, spec_from_file_location
+
+        path = Path(__file__).resolve().parents[1] / "tools" / "blenderctl" / "cli.py"
+        spec = spec_from_file_location("public_blenderctl_for_discovery_tests", path)
+        public_cli = module_from_spec(spec)
+        spec.loader.exec_module(public_cli)
+        cls.parser = public_cli.parser()
+
+    def lookup(self, *arguments):
+        from hard_surface_discovery import discover
+
+        return discover(self.parser.parse_args(["discover", *arguments]))
+
+    def test_default_edition_pages_through_all_115_distinct_actions(self):
+        seen = []
+        for offset in range(0, 115, 25):
+            result = self.lookup("--actions", "--offset", str(offset))
+            self.assertEqual(result["edition"], "0.3.8")
+            page = result["actions"]
+            self.assertEqual((page["matched"], page["offset"], page["limit"]), (115, offset, 25))
+            self.assertEqual(page["next_offset"], offset + 25 if offset + 25 < 115 else None)
+            seen.extend(row["action_id"] for row in page["items"])
+        self.assertEqual(len(seen), 115)
+        self.assertEqual(len(set(seen)), 115)
+
+    def test_loop_cut_launcher_parses_as_the_public_tool_and_prepare_command(self):
+        row, = self.lookup("--action", "hard_surface.execute/native.loop_cut_slide")["actions"]["items"]
+        tool = next(item for item in row["launchers"] if item["command_argv"][-2:] == ["model", "prepare"])
+        self.assertTrue(tool["file_present"])
+        self.assertTrue(Path(tool["argv"][2]).is_file())
+        help_args = self.parser.parse_args(tool["argv"][3:])
+        self.assertEqual((help_args.command, help_args.action, help_args.tool),
+                         ("model", "flow-tools", "native.loop_cut_slide"))
+        args = self.parser.parse_args([*tool["command_argv"][3:], "--manifest", "operation.json",
+                                       "--file", "source.blend", "--expected-sha256", "a" * 64])
+        self.assertEqual((args.command, args.action, args.manifest), ("model", "prepare", Path("operation.json")))
+        self.assertEqual(tool["request_fields"], {"op": "mesh.flow", "tool": "native.loop_cut_slide"})
+
+    def test_panel_commit_launcher_carries_the_edition_operation_and_preflight(self):
+        row, = self.lookup("--action", "hard_surface.surface_sweep_panel_commit")["actions"]["items"]
+        panel, = row["launchers"]
+        self.assertEqual(panel["request_fields"], {"edition": "0.3.8", "operation": "commit-sweep"})
+        self.assertEqual(panel["preflight"]["request_fields"], {"edition": "0.3.8", "operation": "inspect-sweep"})
+        self.assertTrue(panel["requires_output"])
+        args = self.parser.parse_args([*panel["command_argv"][3:], "--params", "commit.json", "--output", "new.blend"])
+        self.assertEqual((args.command, args.action, args.params, args.output),
+                         ("model", "panel-controls", Path("commit.json"), Path("new.blend")))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,6 @@
 # 子命令与专项分派速查表
 
-`blenderctl.ps1` 一头连着核心引擎命令，一头连着各自研插件的专项入口与现场窗口交接。拿不准用哪个时，先跑 `blenderctl.ps1 discover --product <产品ID> --actions` 查完整动作列表。
+`blenderctl.ps1` 连接核心命令与各专项工作流。公开 1.0.0 可用 `blenderctl.ps1 discover --product hard-surface --actions` 查硬表面动作。其他部门以相应发行的命令 `--help` 为准，表内工作区入口需要对应工作区或配套软件发行。
 
 ## 工程基础与通用检查
 
@@ -19,6 +19,7 @@
 | 领域（`discover --product`） | 常用 CLI 命令族 | 现场窗口交接与特色子命令 |
 |---|---|---|
 | 生成与建模采用（`modeling`） | `modeling`（默认工作区版含 Studio FBX；加全局开关 `--modeling-release 0.1.14` 走独立 GLB 版） | `modeling review-candidate`、`modeling adopt-candidate` |
+| 硬表面（`hard-surface`） | `model flow-tools`、`model inspect`、`model prepare` | `model inspect --loop-cut` 签名预览。提交返回的请求，再用 `model inspect --flow-selection` 冷开回选。[环切示例与参数](loop-cut.md) |
 | UV 展开与迁移（`uv`） | `uv`（`describe / inspect / run / batch`） | `uv capture-selection`、`capture-constraints`、`transfer-prepare / execute`、`checker-preview`、`read-surface-report` |
 | 材质与高低模投射（`material`） | `material`（`describe / run / batch / study / template-save / procedural-export / projection-bake`） | `material handoff-live`、`read-current`、`capture-faces`、`projection-suggest / attach / effects / deliver` |
 | 原生资产治理（`asset-library`） | `asset`（`libraries / prepare / index / plan / preview`）、`identity` | `asset find-collections`、`find-assets`、`place-collection`、`use-asset` |

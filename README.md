@@ -1,5 +1,7 @@
 # blenderctl + Blender workflows
 
+**1.0.0 with Hard Surface Workflow 0.3.8** lets an agent place one to 32 loop cuts by face and edge or by world-space ray. Preview the edges, submit the signed request, then reopen the candidate and reuse its new edge selection. The example builds its own test mesh and checks all 12 edges from a three-cut operation. [Install and run the example](docs/HARD_SURFACE.md) · [CLI skill](skills/blender-cli/references/loop-cut.md)
+
 **0.65.0** adds Hard Surface Workflow 0.3.7 production requests for named-station surface sweeps, signed previews, local revision and saved-control handoff. [Hard surface setup and requests](docs/HARD_SURFACE.md)
 
 **0.64.0** adds the `production.run` request for four Blender 5.3.0 companion add-ons. It covers targeted animation edits, native compositor effects, multi-light goals, and transactional VSE recuts. [Production setup and requests](docs/PRODUCTION.md)
@@ -12,11 +14,11 @@
 
 Recoverable Blender automation for agents and people: explicit JSON inputs, SHA-256 protected source files, isolated background jobs, editable candidates, and a matching layered-material Blender extension.
 
-**CLI 0.65.0 · Material Workflow 0.7.0 snapshot · GPL-3.0-or-later**
+**CLI 1.0.0 · GPL-3.0-or-later**
 
 **[中文使用说明](README.zh-CN.md)** · [Getting started](docs/GETTING_STARTED.md) · [Material workflow](docs/MATERIAL_WORKFLOW.md) · [CLI reference](docs/CLI_REFERENCE.md) · [Compatibility](docs/COMPATIBILITY.md)
 
-[Companion agent skills](skills/README.md) cover CLI operation, work methodology, rigging, video editing, material authoring and asset management. The separate **0.9.0** bundle includes installation guidance and helper scripts. [Skills verification](docs/SKILLS.md)
+[Companion agent skills](skills/README.md) cover CLI operation, work methodology, rigging, video editing, material authoring and asset management. The separate **0.10.0** bundle includes installation guidance and helper scripts. [Skills verification](docs/SKILLS.md)
 
 ## What you get
 
@@ -30,7 +32,7 @@ Recoverable Blender automation for agents and people: explicit JSON inputs, SHA-
 
 ## Start
 
-Install Python **3.12+** and Blender separately. The runtime baseline is **Windows, Blender 5.2.1 LTS, build `9e2066aef7ef`, Python 3.13**. Some native adapters deliberately reject other Blender versions. Host-only CI on Linux does not establish Linux Blender compatibility.
+Install Python **3.12+** and Blender separately. The hard-surface loop-cut workflow was verified on **Windows Blender 5.3.0, build `02f0899d78e3`**. The earlier scene and material walkthrough below uses Windows Blender 5.2.1 LTS, build `9e2066aef7ef`, with Python 3.13. Choose the Blender version for the adapter you are using. Linux host CI checks the CLI outside Blender. [Hard-surface setup](docs/HARD_SURFACE.md) · [Compatibility](docs/COMPATIBILITY.md)
 
 Download the source ZIP from [Releases](https://github.com/tsist/blenderctl/releases), or clone this repository. From its root:
 

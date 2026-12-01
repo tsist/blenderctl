@@ -189,7 +189,8 @@ def describe(tool=None, *, review_grid=False, geometry_audit=False, face_flow=Fa
                 'detail':'model flow-tools --tool <tool id>'}
     for group in ('mesh_tools','stack_tools'):
         if tool in data[group]:
-            detail = {**data[group][tool], **edition}
+            detail = {**data[group][tool], **edition, 'tool': tool,
+                      'request_operation': 'mesh.flow' if group == 'mesh_tools' else 'hard_surface.stack'}
             if tool == 'native.loop_cut_slide':
                 detail.update(preview_command='model inspect FILE --expected-sha256 SHA --loop-cut REQUEST.json',
                               preview_schema=LOOP_CUT,
