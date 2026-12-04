@@ -28,6 +28,7 @@ while ($commandIndex -lt $args.Count -and ([string]$args[$commandIndex]).StartsW
 }
 
 $entryPoint = 'tools\blenderctl\cli.py'
+$forwardArgs = $args
 if ($args.Count -gt $commandIndex) {
     $sub = [string]$args[$commandIndex]
     if ($sub -ceq 'rigging-workflow') {
@@ -37,7 +38,13 @@ if ($args.Count -gt $commandIndex) {
         }
     } elseif ($sub -ceq 'preview') {
         $entryPoint = 'tools\viewport_preview\cli.py'
+    } elseif ($sub -ceq 'toon-workflow' -and $args.Count -gt ($commandIndex + 1) -and
+              $args[$commandIndex + 1] -ceq 'viewport-lines') {
+        $entryPoint = 'tools\blenderctl\toon_viewport_lines.py'
+        $forwardArgs = @(for ($index = 0; $index -lt $args.Count; $index++) {
+            if ($index -ne $commandIndex) { [string]$args[$index] }
+        })
     }
 }
-& $cliPython (Join-Path $PSScriptRoot $entryPoint) @args
+& $cliPython (Join-Path $PSScriptRoot $entryPoint) @forwardArgs
 exit $LASTEXITCODE

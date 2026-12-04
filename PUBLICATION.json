@@ -6,7 +6,7 @@
   "addon": "1.0.0",
   "template_library": "0.1.0",
   "skill_bundle": "0.10.0",
-  "runtime_identity": "16829caba60d7d7620d51dabb2b431275945f9d83dcc3276385994edf774e827",
+  "runtime_identity": "3eb3038b6dbd9a07c826e53c1707b82ac225e47333a1abe93277d2d7230996ea",
   "runtime_files": 436,
   "license": "GPL-3.0-or-later",
   "files": [
@@ -82,8 +82,8 @@
     },
     {
       "file": "blenderctl.ps1",
-      "sha256": "fcc8fb633ee81735c3339d0509a8efde76a338340c12ea3e7df87e505166f0c9",
-      "bytes": 1888
+      "sha256": "5a5a1c0e48e6cd96ed623a05f6524f9fe55eec38da42ee3b36ee796227fd3440",
+      "bytes": 2287
     },
     {
       "file": "docs/CLI_REFERENCE.md",
@@ -987,7 +987,7 @@
     },
     {
       "file": "scripts/verify_release.py",
-      "sha256": "f98ce5e96a1e18637f3f14244531fae65f43651104b5d36763217c9ffb2eb631",
+      "sha256": "14f1fccfab55808f4fd7be1a21c71517c591256d8fce1dba331579501f22da31",
       "bytes": 4934
     },
     {
@@ -3292,7 +3292,7 @@
     },
     {
       "file": "tools/blenderctl/toon_panel_handoff.py",
-      "sha256": "f8053275805e8b6b73166ff0bfb6fb2ad406932b7824ad0d586a650870a8acb0",
+      "sha256": "d78072206fa9a37a2f85664dcd29513c7bae6d12055c391ab2ddce003f540f47",
       "bytes": 38260
     },
     {
