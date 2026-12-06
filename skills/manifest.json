@@ -32,7 +32,7 @@
     {
       "name": "blender-rigging",
       "source_guidance": "Rigging workflow with real-time bone physics, zero-script universal RigUI, skeleton, weights, and retargeting",
-      "version": "1.1.0"
+      "version": "1.1.1"
     }
   ],
   "optional_dependencies": {

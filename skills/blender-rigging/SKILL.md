@@ -2,7 +2,7 @@
 name: blender-rigging
 description: 设计、制作与修复 Blender 角色、生物及可动游戏资产的骨架、蒙皮权重、面部表情、次级动态与动作重定向。也用于已有 C94 和普通原生 FK 人形的外部 FBX、肩带摆姿、脚底接触与现场手调交接。
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # 角色、生物与可动资产绑定
@@ -72,7 +72,7 @@ $ctl = './blenderctl.ps1'
 身体与主服装蒙皮稳固后，再叠表情、饰品和次级动态，保证每一层都在上一层的稳定基线上工作。
 
 - **面部表情与零脚本通用控制板（RigUI）**：先确认头部基础权重，再用骨骼混合设计标准表情并整组采样为形态键；跨皮肤与附件同步同一表情时，走多网格形态键映射保持中立一致。外部 Bone Manager、Rigify 或通用骨架的控制界面统一收口在 **`R·绑定 → 控制`**（不分散到 `Item` 栏），由 `rigging_workflow` 内置 `rig_ui` 子包直接按纯数据 `rig['rigging_rigui_v1']` 与四级免脚本探测绘制骨集合显隐/框选、可折叠动态属性组（自动涵盖桥接的胸臀/头发物理开关）、快捷姿态操作与跨角色 JSON 模板（内置 `mu_female_base_rigui`）；交付前通过界面「固化 RigUI 并停用内嵌脚本」或公共 CLI `rigging-workflow v1 run` 的 `rig-ui-inspect` / `rig-ui-adopt`（`remove_embedded_scripts: true`）剥离冗余 `*_rigui.py` 与旧切换脚本，使资产冷重开完全不触发 Blender 脚本安全弹窗。深屈曲需要补形时，先做单侧单态目标曲面并验证原生逆解与中间帧，再合并多锚点驱动曲线。详见 [面部表情、姿态修形与控制板](references/face-correctives-and-controls.md)。
-- **服装附件与骨骼实时物理**：硬扣件、耳挂、头盔走单骨刚性跟随或挂点切换；裙片、发束与挂饰新建附属链（`c94_workflow.bind_accessory_copies` 或模块化 `rigging_modular.generate`）时可直接勾选物理预设一步挂载。制作头发链、胸臀 6 自由度体积保持软组织（内置素模裸态 / 内衣承托 / 穿着服装三档预设）、裙摆/披风横向防散开链及挂饰/尾巴动态时，统一走 `rigging_workflow` 内置的**骨骼实时物理子包（`bone_physics`，NumPy Small-Steps XPBD）**，支持任意无标记外部骨架一键接管、整角色通用模板一键套用与切换（含 `mu_female_base_bare` / `mu_female_base_underwear` / `mu_female_base_clothed` 及自定义保存）、解析碰撞体自动拟合与 GPU 线框预览、双档实时播放（默认单遍流畅、可选精确同步）、可选暂停拖骨回弹，以及通过公共 CLI（`--edition rigging@1.0.0-rc.1 rigging-workflow v1 run` 的 `bone-physics-inspect / setup / tune / bake / export-copy`）按模板或预设名装配、调参并一键非破坏烘焙到独立 NLA 轨或生成纯形变骨重挂的 FBX 合并导出副本。旧版离线 `elastic_action` / `surface_dynamic_action` 退居兼容入口。详见 [服装、附属物与次级动态](references/garments-accessories-and-dynamics.md)。
+- **服装附件与骨骼实时物理**：硬扣件、耳挂、头盔走单骨刚性跟随或挂点切换；裙片、发束与挂饰新建附属链（`c94_workflow.bind_accessory_copies` 或模块化 `rigging_modular.generate`）时可直接勾选物理预设一步挂载。制作头发链、胸臀 6 自由度体积保持软组织（内置素模裸态 / 内衣承托 / 穿着服装三档预设）、裙摆/披风横向防散开链及挂饰/尾巴动态时，统一走 `rigging_workflow` 内置的**骨骼实时物理子包（`bone_physics`，原生 C99 动态库加速 + 缺库自动回退优化版 NumPy Small-Steps XPBD + 自校验双缓冲高速写回）**，支持任意无标记外部骨架一键接管、整角色通用模板一键套用与切换（含 `mu_female_base_bare` / `mu_female_base_underwear` / `mu_female_base_clothed` 及自定义保存）、解析碰撞体自动拟合与 GPU 线框预览、双档实时播放（默认单遍流畅、可选精确同步，含循环回放单遍热缓存直出）、局部唤醒+静稳自动休眠的暂停拖骨回弹、默认关闭的可选「预览护航」（播放/拖骨期临时降档视口细分与暂歇着色法向场，停播/保存/烘焙/渲染 100% 自动还原），以及通过公共 CLI（`--edition rigging@1.0.0-rc.1 rigging-workflow v1 run` 的 `bone-physics-inspect / setup / tune / bake / export-copy / benchmark`）按模板或预设名装配、测速、调参并一键非破坏烘焙到独立 NLA 轨或生成纯形变骨重挂的 FBX 合并导出副本。旧版离线 `elastic_action` / `surface_dynamic_action` 退居兼容入口。详见 [服装、附属物与次级动态](references/garments-accessories-and-dynamics.md)。
 
 ## 第五步：动作重定向、现场接续与交给下游
 

@@ -39,7 +39,7 @@
 
 ## 骨骼实时物理与非破坏烘焙（统一新内核 `rigging_workflow.bone_physics`）
 
-角色上的**发束链/分叉发树、胸臀 6 自由度软组织、裙摆/披风多链与尾巴/挂饰**统一归属 `rigging_workflow` 内的 `bone_physics` 子包（纯 NumPy 向量化 Small-Steps XPBD 求解核，零外部编译依赖），**同时支持 C94、模块化角色和任意无标记外部骨架（如二次元改模/导出素体）**。场景级网格布料、刚体破碎与流体烟气继续走 [blender-physics-workflow](https://github.com/tsist/blender-physics-workflow/blob/main/skills/blender-physics-workflow/SKILL.md)。
+角色上的**发束链/分叉发树、胸臀 6 自由度软组织、裙摆/披风多链与尾巴/挂饰**统一归属 `rigging_workflow` 内的 `bone_physics` 子包（原生 C99 动态库极速求解核 + 缺库无缝回退优化版纯 NumPy 矢量化 Small-Steps XPBD + 自校验双缓冲高速写回），**同时支持 C94、模块化角色和任意无标记外部骨架（如二次元改模/导出素体）**。场景级网格布料、刚体破碎与流体烟气继续走 [blender-physics-workflow](https://github.com/tsist/blender-physics-workflow/blob/main/skills/blender-physics-workflow/SKILL.md)。
 
 ### 1. 内置预设清单与自动联动
 
@@ -71,7 +71,7 @@
 ### 2. 碰撞体、实时交互与双档同步策略
 
 - **解析碰撞体为主、网格为辅**：优先自动拟合绑定到身体骨骼的解析球体/胶囊/圆角盒/平面（若工程已有 `碰撞-*` 旧网格壳则按 PCA 紧贴拟合，否则按骨架解剖自动生成），并支持可选 BVHTree 网格兜底及按组开关链间自碰撞。开启「视口线框叠层」可用 GPU 半透明线框实时查看碰撞体、骨链半径与横向连杆拉伸热力着色（零大纲垃圾对象）。
-- **双档实时同步与多视图层防重**：实时求解按 `(scene, frame, subframe)` 严格去重，兼容含眉眼透发层等多视图层的工程。默认开启「单遍流畅」（`FAST_SINGLE_PASS`，每帧仅触发一次依赖图评估，保证常规视口播放 ≥ 24 FPS），精调贴身碰撞时可一键切「精确同步」（`EXACT`，零 1 帧滞后）；烘焙始终使用精确零滞后求解。时间轴暂停时可按需开启「暂停拖骨回弹」直观手感。
+- **双档实时同步、单遍热缓存与预览护航**：实时求解按 `(scene, frame, subframe)` 严格去重，兼容含眉眼透发层等多视图层的工程。默认开启「单遍流畅」（`FAST_SINGLE_PASS`），精调贴身碰撞时可一键切「精确同步」（`EXACT`，零 1 帧滞后）；烘焙始终使用精确零滞后求解。循环回放未改动片段时，连「精确同步」也自动走帧前单遍缓存直出，一旦编辑关键帧、拖骨或调参即自动局部失效重算。时间轴暂停时可按需开启「暂停拖骨回弹」（局部唤醒受影响分组、按残余速度自动静稳休眠）；开细分调动作觉得重时，可在侧栏按需勾选默认关闭的「预览护航」（提供「降 1 级（默认）/ 暂关细分」与「暂歇法向场」，仅在播放与拖骨期间临时生效，停播、松手、保存、烘焙与渲染 100% 自动还原）。进阶区可查看或切换解算内核（`AUTO` 自动优先原生 C / `NATIVE_C_XPBD` 原生 C 核 / `NUMPY_ONLY` 仅纯 NumPy 对照）。
 - **RigUI 零破坏桥接**：自动识别并桥接 `骨架设置` 上的既有开关属性（如 `前发物理`、`后发物理`、`头发FK-IK`、`胸部弹性启用/混合`、`臀部弹性启用/混合`），胸臀软组织通过非形变辅助骨上的局部 `COPY_TRANSFORMS (AFTER_FULL)` 叠加，100% 保留动画师手工 K 帧。
 
 ### 3. 公共 `blenderctl` CLI 操练（`rigging@1.0.0-rc.1`）
@@ -79,11 +79,14 @@
 ```powershell
 $ctl = './blenderctl.ps1'
 
-# 查询全部可用动作（含 bone-physics-inspect / setup / tune / bake / export-copy）
+# 查询全部可用动作（含 bone-physics-inspect / setup / tune / bake / export-copy / benchmark）
 & $ctl --edition rigging@1.0.0-rc.1 rigging-workflow v1 describe
 
 # 1) 只读巡检当前骨架物理状态与预设表
 & $ctl --edition rigging@1.0.0-rc.1 rigging-workflow v1 run --params inspect.json
+
+# 1b) 只读性能与零回退基准测速（分列首次冷算与热缓存回放，可选开关预览护航与 C/NumPy 误差对账）
+& $ctl --edition rigging@1.0.0-rc.1 rigging-workflow v1 run --params benchmark.json
 
 # 2) 一键接管外部/已有骨架（支持自动拟合碰撞体、可选清理旧布料/碰撞壳及修复头发细分顺序）
 & $ctl --edition rigging@1.0.0-rc.1 rigging-workflow v1 run --params setup.json --output $setupBlend
@@ -102,6 +105,7 @@ $ctl = './blenderctl.ps1'
 - `bone-physics-setup`：`mode` 支持 `"template"`（指定 `template_id` 如 `"mu_female_base_bare"` 或 `template_file`，自动接管骨骼并按解剖角色批量套用整角色模板）、`"adopt"`（自动识别头发+胸臀+拟合碰撞体）或 `"group"`（显式指定单组 `group_name`、`preset_id`、`bones`、`pinned_bones`、`auto_links`）；均可选 `cleanup_legacy: true` 与 `optimize_subsurf: true`。
 - `bone-physics-tune`：可改 `global`、`template_id` / `template_file`（一键切换素模裸态 / 内衣承托 / 穿着服装整角色模板）、`group_name`、`preset_id`、`preset_file`、`params`、`rebuild_links`、`colliders` 或 `unbake: true`。
 - `bone-physics-bake`：指定 `rig`、`start`、`end`，可选 `preroll`（默认 12）、`seamless_loop`（跑走循环无缝首尾融合）、`loop_blend_frames`、`groups`、`action_name`。烘焙产物自带冷重开校验，禁用插件后在干净 Blender 中播放逐帧完全一致。
+- `bone-physics-benchmark`（只读基准测速，无需 `--output`）：指定 `rig`，可选 `frames`（4–240，默认 36）、`subsurf`（是否开启视口细分，默认 `false`）、`preview_guard`（是否启用预览护航，默认 `false`）、`preview_guard_subsurf_mode`（`DROP_1` / `DISABLE` / `KEEP`）、`preview_guard_pause_art_normal`（默认 `true`）、`backend`（`AUTO` / `NATIVE_C_XPBD` / `NUMPY_ONLY`）、`verify_parity`（默认 `false`，开启后自动做 C/NumPy 误差对账）、`synthetic_motion`（默认 `false`），分列首次冷算与热缓存回放帧率。
 
 ### 4. 旧版离线入口兼容说明
 

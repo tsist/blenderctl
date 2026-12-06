@@ -1127,7 +1127,7 @@
     },
     {
       "file": "skills/blender-rigging/SKILL.md",
-      "sha256": "19b4d2491c48a9b50caa1a83b1c807fcd799951a56a32e4190b19f6276cc13aa",
+      "sha256": "e5dbd189a2b25a742a2ebf56a2dc34f4a22f2e6a7fde68f6fd6181053bc1bb5c",
       "bytes": 14325
     },
     {
@@ -1152,7 +1152,7 @@
     },
     {
       "file": "skills/blender-rigging/references/garments-accessories-and-dynamics.md",
-      "sha256": "e63772e4520bc36839deff55cd95ad9712af8577359cb01d058b41d32e3886f6",
+      "sha256": "e5b0381cf568babb8b2ff4c48d5208bb9ee1c6e0bf0aed582e24880998b166c4",
       "bytes": 6928
     },
     {
@@ -1417,7 +1417,7 @@
     },
     {
       "file": "skills/manifest.json",
-      "sha256": "bcd4df95a9f00f0bbb0d855fb4ea6a30409ec96cd8fdf73ca80b30c3c51a2972",
+      "sha256": "ed1d63367a6dc43b13c794c8e1778431d1b99f869bab15ee16afabf95f095697",
       "bytes": 1771
     },
     {
