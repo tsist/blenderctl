@@ -19,6 +19,19 @@
 - **表情侧栏布局编辑**：通过 `rc-face` 的 `author-sidebar-layout` 选定角色的 `hub`，按 `channel` 调整表情标签、分区、排序、显隐和列数（`COLUMNS`）。每次修改保留当前 Action 和独立保存候选。
 - **原骨架维护包控件与写键**：维护外部已有骨架时，在 `--background-maintenance` 会话中先用 `READ` 读出完整布局和网格成员，再经 `ADD_CONTROL` / `ADD_PROPERTY` / `ADD_KEY` 迭代草稿，带上最新布局 SHA 执行 `APPLY_LAYOUT` 生效。给可见控骨写关键帧走 `KEY_CONTROLS`，系统会产出新的 Action 与 Slot 并把原 Action 保留为检查点。
 
+## 零脚本通用 RigUI（统一收口至 `R·绑定 → 控制`）
+
+以往外部角色资产（尤其是 Bone Manager 或 Rigify 导出角色）会在 `.blend` 内嵌勾选了自启（`use_module=True`）的 `*_rigui.py`，导致每次重开文件都会触发 Blender Python 脚本执行安全弹窗。现已统一由 `rigging_workflow` 插件内 `rig_ui` 模块原生接管，不再依赖内嵌 `.py`：
+
+1. **统一入口与职责边界**：
+   - 所有骨架控制界面（骨集合显隐/Shift 加选/Alt 减选、可折叠动态属性开关、当前选中骨自定义属性、快捷姿态复位与 K 帧、进阶布局编辑与模板管理）统一收口在侧栏 **`R·绑定 → 控制`**，不在 `Item` 栏重复绘制。
+   - 若原 `*_rigui.py` 末尾混入了与骨架无关的视口材质/灯光/氛围切换面板（如 MYGO 四氛围预设），统一剥离移交至 `toon_workflow` 的 **`T·三渲二 → 着色 → 资产视口辅助与氛围切换`**，由内嵌纯 `.json` 配置驱动，确保整份 `.blend` 零脚本自启。
+2. **四级免脚本自动识别与固化**：
+   - 未固化时自动按顺序无损识别：`rig['rigging_rigui_v1']` 已存布局 → Bone Manager 骨架元数据（`bm_data` / `prop_collection`） → Rigify 集合元数据（`rigify_ui_row`） → 任意骨架通用分组，并自动把桥接的胸臀/头发物理开关归入对应属性组。
+   - 在 `R·绑定 → 控制` 点击 **「固化 RigUI 并停用内嵌脚本」**，或调用公共 CLI `rigging-workflow v1 run`（`rig-ui-inspect` 只读体检、`rig-ui-adopt` 写入 `rig['rigging_rigui_v1']` 并停用/移除冗余 `*_rigui.py` 与旧氛围 `.py`，保留纯 `.md` 说明和 `.json` 配置），冷重开后零安全弹窗且复制/改名骨架不失效。
+3. **跨角色模板复用**：
+   - 内置 `mu_female_base_rigui`（MU 标准体型女性素模通用模板），新同体型角色在进阶模式「跨角色 RigUI 模板」一键套用或经 `rig-ui-adopt` 传 `template_id` 套用时，自动按目标骨架实际存在的集合与属性过滤装配。
+
 ## 逐姿态修形（Pose Corrective Shape Keys）
 
 当主骨骼和权重在多姿态下已经合理，但肘、膝、肩、胯在深屈曲时仍缺少自然压褶或体积补偿，可以制作逐姿态修形形态键：

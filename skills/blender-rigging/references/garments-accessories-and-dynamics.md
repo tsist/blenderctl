@@ -37,25 +37,76 @@
 2. 沿真实弧长段中心生成同骨架下的 FK 与变形骨链，明确每条链的作用顶点域。
 3. 绑定完成后另起进程冷开复验，核对权重零漂移与代表动作下刚性/柔性链随动稳定。
 
-## 胸臀弹性与发裙表面动态烘焙
+## 骨骼实时物理与非破坏烘焙（统一新内核 `rigging_workflow.bone_physics`）
 
-在受管后台会话中制作次级动态时，**先锁死身体主动作，再烘胸臀弹性，最后在保存副本上烘发裙表面动态**，确保上游动作变化都能传递到下游碰撞中。通过 `discover --product rigging` 查清对应 `c94_workflow.elastic_action.*` 与 `c94_workflow.surface_dynamic_action.*` 的精确会话入口（`--background-dynamics`）。
+角色上的**发束链/分叉发树、胸臀 6 自由度软组织、裙摆/披风多链与尾巴/挂饰**统一归属 `rigging_workflow` 内的 `bone_physics` 子包（纯 NumPy 向量化 Small-Steps XPBD 求解核，零外部编译依赖），**同时支持 C94、模块化角色和任意无标记外部骨架（如二次元改模/导出素体）**。场景级网格布料、刚体破碎与流体烟气继续走 [blender-physics-workflow](https://github.com/tsist/blender-physics-workflow/blob/main/skills/blender-physics-workflow/SKILL.md)。
 
-### 1. 胸臀弹性（`elastic_action`）
+### 1. 内置预设清单与自动联动
 
-1. 在 `elastic` 设置组选定骨架及胸部或臀部组，运行 `READ` 读取现状。
-2. 调整阻尼与频率后执行 `CONFIGURE`，设定帧段、预卷（Pre-roll）和子步数。
-3. 用 `CAPTURE` 采样预览，满意后跑 `BAKE` 写出新的辅助骨 Action 与受管 NLA 轨（旧受管轨自动保留并静音，原有基础 Action、Slot 和控骨保持完好）。
-4. 核对基础 Action、Slot 与新弹性轨后保存工作副本。
+新建模块化骨架（勾选 `生成后自动挂载骨骼物理预设`）或创建附属链（选择 `绑定后自动挂载物理预设`）时自动装配；已有/外部骨架在侧栏 `R·绑定 → 控制（辅助动态）→ 骨骼实时物理与软组织` 点击「一键接管当前骨架」，或通过 CLI 按预设名调用：
 
-### 2. 发束与裙摆表面动态（`surface_dynamic_action`）
+| 预设编号 (`preset_id`) | 适用部位 | 核心物理机制 |
+|---|---|---|
+| `hair_bangs` | 轻盈刘海 / 前发 | 根梢 4 点渐变刚度、紧锥角限位、Magica 风格 `Backstop` 防沉面（防贴额头穿模）、轻度横向防劈叉连杆 |
+| `hair_long` | 长直发 / 后发成片 | 柔顺垂坠、`Gravity Falloff` 弯腰/倒立自然垂落、横向骨连杆成片摆动、肩颈碰撞滑动摩擦 |
+| `hair_ponytail` | 高马尾 / 双马尾 | 高惯性跟随、大摆幅弧线、强急转甩飞抑制 |
+| `soft_breast` | 胸部软组织 · 素模裸态（MU 标准） | XYZ 独立频率弹簧（自动对齐 90° 滚转骨上下/左右轴）、丰沛上下回弹与适度左右横摆、重力垂感、挤压拉伸精确体积守恒（$s_x=s_z=1/\sqrt{s_y}$）、静止自动排除母体胸腔壳并保留手臂防穿插 |
+| `soft_breast_underwear` | 胸部软组织 · 内衣承托 | 穿着内衣裤/泳装时的弹性承托状态：上下与左右摆幅约素模一半，回稳更快、垂坠克制 |
+| `soft_breast_clothed` | 胸部软组织 · 穿着服装 | 穿着校服/日常外衣时的收敛状态：约素模三分之一幅度，防穿外衣并保留呼吸感 |
+| `soft_glute` | 臀部软组织 · 素模裸态（MU 标准） | 自动对齐滚转骨上下轴向，清晰紧实的走跑跳上下震颤、落地挤压与体积守恒 |
+| `soft_glute_underwear` | 臀部软组织 · 贴身内裤 | 穿着内裤/泳装时的轻度包覆承托状态，上下弹幅收敛且回弹利落 |
+| `soft_glute_clothed` | 臀部软组织 · 穿着裤装/裙装 | 穿着下装时的紧实微弹状态，防穿破贴身裤裙 |
+| `skirt_pleated` | 百褶短裙 / 环形裙摆 | 强横向环形连杆防裙片裂开、防沉面、骨盆与大腿解析胶囊碰撞 |
+| `cape_cloak` | 长披风 / 外套下摆 | 宽幅成片垂坠、空间扰动风场响应 |
+| `accessory_tail` | 尾巴 / 挂饰 / 兽耳 | 清脆弹性与末端追随 |
 
-1. 以上一步保存的副本（含基础动作与已启用的弹性 NLA 轨）为输入。
-2. 在 `surface-dynamics` 设置组选定骨架与发片/裙片组；已有组用 `READ`，新建组用 `INSTALL` 并明确源 Mesh、根部正权固定点顶点组（Pin）和真实碰撞集合（Collision Collection）。
-3. 依次运行 `CAPTURE` 求解、`PREVIEW` 检查贴合与碰撞（做一次有辨别力的开关碰撞对照，确认碰撞体真实生效），满意后运行 `BAKE` 生成独立网格、相对形态键残差与 1:1 时钟 Action。
-4. 独立冷开复查，确认禁用制作插件后新工程仍能完整播放；当基础动作、弹性轨或碰撞体变动时，重新捕获并烘焙受影响组。
+自定义单组参数可通过侧栏或 JSON 跨工程复用（`user_presets/*.json`）；**整角色通用物理模板**统一存放在 `tools/addons/rigging_workflow/bone_physics/templates/*.json`（格式 `rigging.bone-physics-template.v1`），内置三套 MU 标准体型女性模板并在侧栏日常区与 CLI 支持一键整角色装配或着装状态切换：
 
-### 3. 叠加强度调节与交付清单
+- `mu_female_base_bare`：**MU标准体型女性素模（裸态 · 通用预设）**（`hair_bangs` + `hair_long` + `soft_breast` 裸态 + `soft_glute` 裸态）
+- `mu_female_base_underwear`：**MU标准体型女性（带内衣裤承托）**（同发束标定 + `soft_breast_underwear` + `soft_glute_underwear`）
+- `mu_female_base_clothed`：**MU标准体型女性（穿着常规服装）**（同发束标定 + `soft_breast_clothed` + `soft_glute_clothed`）
 
-- 烘焙后可通过 `values.controls`（例如 `{"mix": 0.375, "enabled": true}`）平滑调节叠加强度；使用 `freeze` 可定格当前相对基础的造型残差，同时让身体基础动作继续播放；`reset` 则把当前组干净回退到纯基础态。
-- 交给动画、灯光或批渲染部门时，一并附带保存工程与 SHA、帧率、帧段、启用的弹性与发裙组名单、新 Action/时钟对象名，以及同帧开关对照预览图。
+在侧栏进阶区「保存整角色模板」可直接把当前调好的整角色物理分组与全局参数另存为新的跨角色模板 JSON。
+
+### 2. 碰撞体、实时交互与双档同步策略
+
+- **解析碰撞体为主、网格为辅**：优先自动拟合绑定到身体骨骼的解析球体/胶囊/圆角盒/平面（若工程已有 `碰撞-*` 旧网格壳则按 PCA 紧贴拟合，否则按骨架解剖自动生成），并支持可选 BVHTree 网格兜底及按组开关链间自碰撞。开启「视口线框叠层」可用 GPU 半透明线框实时查看碰撞体、骨链半径与横向连杆拉伸热力着色（零大纲垃圾对象）。
+- **双档实时同步与多视图层防重**：实时求解按 `(scene, frame, subframe)` 严格去重，兼容含眉眼透发层等多视图层的工程。默认开启「单遍流畅」（`FAST_SINGLE_PASS`，每帧仅触发一次依赖图评估，保证常规视口播放 ≥ 24 FPS），精调贴身碰撞时可一键切「精确同步」（`EXACT`，零 1 帧滞后）；烘焙始终使用精确零滞后求解。时间轴暂停时可按需开启「暂停拖骨回弹」直观手感。
+- **RigUI 零破坏桥接**：自动识别并桥接 `骨架设置` 上的既有开关属性（如 `前发物理`、`后发物理`、`头发FK-IK`、`胸部弹性启用/混合`、`臀部弹性启用/混合`），胸臀软组织通过非形变辅助骨上的局部 `COPY_TRANSFORMS (AFTER_FULL)` 叠加，100% 保留动画师手工 K 帧。
+
+### 3. 公共 `blenderctl` CLI 操练（`rigging@1.0.0-rc.1`）
+
+```powershell
+$ctl = './blenderctl.ps1'
+
+# 查询全部可用动作（含 bone-physics-inspect / setup / tune / bake / export-copy）
+& $ctl --edition rigging@1.0.0-rc.1 rigging-workflow v1 describe
+
+# 1) 只读巡检当前骨架物理状态与预设表
+& $ctl --edition rigging@1.0.0-rc.1 rigging-workflow v1 run --params inspect.json
+
+# 2) 一键接管外部/已有骨架（支持自动拟合碰撞体、可选清理旧布料/碰撞壳及修复头发细分顺序）
+& $ctl --edition rigging@1.0.0-rc.1 rigging-workflow v1 run --params setup.json --output $setupBlend
+
+# 3) 调参或按预设/JSON文件批量修改分组
+& $ctl --edition rigging@1.0.0-rc.1 rigging-workflow v1 run --params tune.json --output $tunedBlend
+
+# 4) 一键非破坏烘焙到独立 NLA 轨（支持预卷、无缝循环，烘焙后自动静默实时求解并冷重开帧级核验）
+& $ctl --edition rigging@1.0.0-rc.1 rigging-workflow v1 run --params bake.json --output $bakedBlend
+
+# 5) 一键生成合并视觉关键帧的 FBX / 游戏引擎导出副本（原工程与原基础 Action 零破坏）
+& $ctl --edition rigging@1.0.0-rc.1 rigging-workflow v1 run --params export_copy.json --output $exportBlend
+```
+
+常用请求参数要点：
+- `bone-physics-setup`：`mode` 支持 `"template"`（指定 `template_id` 如 `"mu_female_base_bare"` 或 `template_file`，自动接管骨骼并按解剖角色批量套用整角色模板）、`"adopt"`（自动识别头发+胸臀+拟合碰撞体）或 `"group"`（显式指定单组 `group_name`、`preset_id`、`bones`、`pinned_bones`、`auto_links`）；均可选 `cleanup_legacy: true` 与 `optimize_subsurf: true`。
+- `bone-physics-tune`：可改 `global`、`template_id` / `template_file`（一键切换素模裸态 / 内衣承托 / 穿着服装整角色模板）、`group_name`、`preset_id`、`preset_file`、`params`、`rebuild_links`、`colliders` 或 `unbake: true`。
+- `bone-physics-bake`：指定 `rig`、`start`、`end`，可选 `preroll`（默认 12）、`seamless_loop`（跑走循环无缝首尾融合）、`loop_blend_frames`、`groups`、`action_name`。烘焙产物自带冷重开校验，禁用插件后在干净 Blender 中播放逐帧完全一致。
+
+### 4. 旧版离线入口兼容说明
+
+如确需重放历史 `0.40.1` 审计回执或维护老工程残留的 `c94_elastic_v1` / `c94_surface_dynamic_v1` 缓存，旧版 `elastic_action` 与 `surface_dynamic_action` 仍保留于侧栏进阶/开发兼容档与旧版 CLI 路由，但新建与返修任务一律优先迁移至统一的 `bone_physics` 工作流。
+
+### 5. 交付清单
+
+交给动画、灯光或批渲染部门时，附带：保存工程副本与 SHA-256、帧率与动作帧段、启用的物理分组与预设清单、解析碰撞体数量、RigUI 桥接开关说明、烘焙后的独立 NLA 轨/Action 名（以及无插件冷重开核验误差），如有游戏引擎下游一并附上合并导出副本与 FBX 验证结果。

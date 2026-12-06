@@ -31,8 +31,8 @@
     },
     {
       "name": "blender-rigging",
-      "source_guidance": "Rigging workflow v003 CLI source preview, skeleton, weights, and retargeting",
-      "version": "1.0.0"
+      "source_guidance": "Rigging workflow with real-time bone physics, zero-script universal RigUI, skeleton, weights, and retargeting",
+      "version": "1.1.0"
     }
   ],
   "optional_dependencies": {

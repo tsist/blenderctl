@@ -6,7 +6,7 @@
   "addon": "1.0.0",
   "template_library": "0.1.0",
   "skill_bundle": "0.10.0",
-  "runtime_identity": "3eb3038b6dbd9a07c826e53c1707b82ac225e47333a1abe93277d2d7230996ea",
+  "runtime_identity": "bb3811dc4e2b4f576eb2fcab803d12370981c7002825ed931b6074f65978d2e8",
   "runtime_files": 436,
   "license": "GPL-3.0-or-later",
   "files": [
@@ -987,7 +987,7 @@
     },
     {
       "file": "scripts/verify_release.py",
-      "sha256": "14f1fccfab55808f4fd7be1a21c71517c591256d8fce1dba331579501f22da31",
+      "sha256": "cf6f5b9d548261dce2e14aa92c23f3cca387f60af664f35e0939ce3e04436b0c",
       "bytes": 4934
     },
     {
@@ -1127,7 +1127,7 @@
     },
     {
       "file": "skills/blender-rigging/SKILL.md",
-      "sha256": "5327ad9c128afe58f04e1ea8505561205b6ba1765f0fe66896ff2b519cd65527",
+      "sha256": "19b4d2491c48a9b50caa1a83b1c807fcd799951a56a32e4190b19f6276cc13aa",
       "bytes": 14325
     },
     {
@@ -1142,7 +1142,7 @@
     },
     {
       "file": "skills/blender-rigging/references/face-correctives-and-controls.md",
-      "sha256": "420dc8ea589b827ef98c0473d299da0888c11c4b63255bfe862703ecdc181e6d",
+      "sha256": "fabd81bf131d58b5517855d0baa1651e1635945e98afb601636cf98bf7cb2480",
       "bytes": 7118
     },
     {
@@ -1152,7 +1152,7 @@
     },
     {
       "file": "skills/blender-rigging/references/garments-accessories-and-dynamics.md",
-      "sha256": "71c5e7a64740bbce5480bfc54ab2487bfd642d34a307cfe73cc791a1d78c0313",
+      "sha256": "e63772e4520bc36839deff55cd95ad9712af8577359cb01d058b41d32e3886f6",
       "bytes": 6928
     },
     {
@@ -1417,7 +1417,7 @@
     },
     {
       "file": "skills/manifest.json",
-      "sha256": "39914fd25c92f5f10140aac65a653173301e0ff4de350203dda212450d7835f9",
+      "sha256": "bcd4df95a9f00f0bbb0d855fb4ea6a30409ec96cd8fdf73ca80b30c3c51a2972",
       "bytes": 1771
     },
     {
@@ -1447,7 +1447,7 @@
     },
     {
       "file": "templates/video/template_library.py",
-      "sha256": "1a641a6a395ff9eab9a2502728e83d53ba79fc172f976ba757af47116e4849a5",
+      "sha256": "7d12e1f482f470a3dc32c75cf0bceee9d87d04c090ddebd48d5c40ea3ab9439b",
       "bytes": 32601
     },
     {
@@ -2817,7 +2817,7 @@
     },
     {
       "file": "tools/blenderctl/registry.json",
-      "sha256": "4f192a7cf00118fa03fbc7542a7146ee252c5bd583b5c6bc789fe4755bf481a8",
+      "sha256": "fbdc2726cebb48f565823cdfe665aeddd9538f6e4c00dd11032078ee5ce5c3ea",
       "bytes": 22189
     },
     {
@@ -3292,7 +3292,7 @@
     },
     {
       "file": "tools/blenderctl/toon_panel_handoff.py",
-      "sha256": "d78072206fa9a37a2f85664dcd29513c7bae6d12055c391ab2ddce003f540f47",
+      "sha256": "62329b74a532695d862133813fbb59e2c40b324de437a73b38e6314e873e4a09",
       "bytes": 38260
     },
     {

@@ -36,7 +36,7 @@ PRODUCTS = {
     '0.52.1': ((5, 3, 0), 'runtime/toon-workflow/0.52.1',
                'ba9b3d5a91705c6a7c9c0b68fe71f3efd6cdfef888b8a3d004ab60d450cfb336'),
     CURRENT_EDITION: ((5, 3, 0), 'tools/toon_workflow_addon/toon_workflow',
-                      '4fbcbd016f12c52b9fae2b3aeaed382ea0c7340ec3c43de87f28354351c2310c'),
+                      'c1121ffd16e30e478779e85e3d7e27286b180df654e6db98883b69a93d2020c6'),
 }
 HAIR_SETTINGS = {
     'hair-shadow-attach': {'hair_image', 'hair_uv_name', 'hair_strength', 'hair_tint'},
