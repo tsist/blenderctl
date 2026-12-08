@@ -9,7 +9,8 @@ def descriptor(path):
 
 def describe(operation=None, schema=False, section=None):
     from video_workflow_contract import schemas
-    from video_identity import package_source
+    from video_identity import bind_package, package_source
+    bind_package()
     from video_editing_workflow_addon import contract
     available = schemas()
     if schema and section:

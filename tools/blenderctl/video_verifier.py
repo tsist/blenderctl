@@ -59,6 +59,9 @@ def verify(path):
         if digest(config['candidate']['file']) != config['candidate']['sha256']:
             raise ValueError('Candidate bytes changed')
         bpy.ops.wm.open_mainfile(filepath=config['candidate']['file'], load_ui=False, use_scripts=False)
+        if sys.platform == 'linux':
+            from linux_file_guard import require_self_contained_blend
+            require_self_contained_blend(bpy)
         scene = bpy.data.scenes[config['scene']]
         bpy.context.window.scene = scene
         actual = json.loads(json.dumps(core.inspect(config['scene'], config['workflow_id']), allow_nan=False))

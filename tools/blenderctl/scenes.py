@@ -2,6 +2,7 @@
 import math
 from contextlib import ExitStack
 from pathlib import Path
+import sys
 import bpy,bmesh
 from mathutils import Matrix,Vector,Euler
 from protocol import Failure,atomic_json,digest
@@ -301,6 +302,9 @@ def compare(a,b,path='$'):
 
 def inspect(params,job):
     bpy.ops.wm.open_mainfile(filepath=params['file'],load_ui=False,use_scripts=False)
+    if sys.platform == 'linux':
+        from linux_file_guard import require_self_contained_blend
+        require_self_contained_blend(bpy)
     if 'context' in params:activate(params['context'])
     result=state();atomic_json(job/'scene-report.json',result);return result
 

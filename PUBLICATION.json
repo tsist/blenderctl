@@ -6,8 +6,8 @@
   "addon": "1.0.0",
   "template_library": "0.1.0",
   "skill_bundle": "0.10.0",
-  "runtime_identity": "bb3811dc4e2b4f576eb2fcab803d12370981c7002825ed931b6074f65978d2e8",
-  "runtime_files": 436,
+  "runtime_identity": "f7ae6776db62e77b9c88a1a75b635eb87380e42303d57258211438f568cd3dc3",
+  "runtime_files": 444,
   "license": "GPL-3.0-or-later",
   "files": [
     {
@@ -147,8 +147,8 @@
     },
     {
       "file": "docs/VIDEO-EDITING.md",
-      "sha256": "19942aaaa8ad6cac8b5d5eb324aae760d7577a1d06cf00aa05241d9ab0b59562",
-      "bytes": 5702
+      "sha256": "c9fc5a2252856a75acc1d612f2da7d570e44cfffd7a36fea54f5de8a4b26e0e1",
+      "bytes": 6666
     },
     {
       "file": "docs/VIEWPORT_PREVIEW.md",
@@ -987,8 +987,8 @@
     },
     {
       "file": "scripts/verify_release.py",
-      "sha256": "cf6f5b9d548261dce2e14aa92c23f3cca387f60af664f35e0939ce3e04436b0c",
-      "bytes": 4934
+      "sha256": "4aaa4ac4082124e006402e2173bc17202c7bce31a74f8ab3a7718a94ffa9a482",
+      "bytes": 4935
     },
     {
       "file": "skills/LICENSE",
@@ -1128,7 +1128,7 @@
     {
       "file": "skills/blender-rigging/SKILL.md",
       "sha256": "e5dbd189a2b25a742a2ebf56a2dc34f4a22f2e6a7fde68f6fd6181053bc1bb5c",
-      "bytes": 14325
+      "bytes": 16171
     },
     {
       "file": "skills/blender-rigging/agents/openai.yaml",
@@ -1143,7 +1143,7 @@
     {
       "file": "skills/blender-rigging/references/face-correctives-and-controls.md",
       "sha256": "fabd81bf131d58b5517855d0baa1651e1635945e98afb601636cf98bf7cb2480",
-      "bytes": 7118
+      "bytes": 9206
     },
     {
       "file": "skills/blender-rigging/references/game-assets-and-runtime.md",
@@ -1153,7 +1153,7 @@
     {
       "file": "skills/blender-rigging/references/garments-accessories-and-dynamics.md",
       "sha256": "e5b0381cf568babb8b2ff4c48d5208bb9ee1c6e0bf0aed582e24880998b166c4",
-      "bytes": 6928
+      "bytes": 14463
     },
     {
       "file": "skills/blender-rigging/references/retargeting-and-cli-operations.md",
@@ -1418,7 +1418,7 @@
     {
       "file": "skills/manifest.json",
       "sha256": "ed1d63367a6dc43b13c794c8e1778431d1b99f869bab15ee16afabf95f095697",
-      "bytes": 1771
+      "bytes": 1804
     },
     {
       "file": "skills/requirements-images.txt",
@@ -1447,8 +1447,8 @@
     },
     {
       "file": "templates/video/template_library.py",
-      "sha256": "7d12e1f482f470a3dc32c75cf0bceee9d87d04c090ddebd48d5c40ea3ab9439b",
-      "bytes": 32601
+      "sha256": "93a289a35fd9ca50dc8e4416fc56b6163269a63f035b2381418b874721da2ca5",
+      "bytes": 32602
     },
     {
       "file": "templates/video/templates/ai-final.json",
@@ -1489,6 +1489,11 @@
       "file": "tests/run_blender_smoke.py",
       "sha256": "9ef77125c99bcbcda188e16953ca29a1c1c92283c9024aa8e83cd2fd196fbf7e",
       "bytes": 3870
+    },
+    {
+      "file": "tests/run_linux_video_save_smoke.py",
+      "sha256": "c66ae8cbf1583267077a037460361e422b504e727bf2321a86e7451cdadfcf10",
+      "bytes": 7316
     },
     {
       "file": "tests/test_host.py",
@@ -2386,6 +2391,11 @@
       "bytes": 22858
     },
     {
+      "file": "tools/blenderctl/linux_file_guard.py",
+      "sha256": "f24a20a87bb56e7b63d3ed10b6fd0b190cd517f55a59e5c8f2c6bc7855a76287",
+      "bytes": 22755
+    },
+    {
       "file": "tools/blenderctl/liquid.py",
       "sha256": "533c76b50e82317aa78576efb455398a54e2d0e5be7a0d384a81ca09a6bc17d3",
       "bytes": 4407
@@ -3017,8 +3027,8 @@
     },
     {
       "file": "tools/blenderctl/runner.py",
-      "sha256": "21fa9da85f6e46a0027b13719403618c0e97b71e11176d77a095de3fac1df38b",
-      "bytes": 66342
+      "sha256": "b2c803de3a6e6c55a1d9ab5c38664e618995942dfcb227bd3a0eca2dab4847bd",
+      "bytes": 68365
     },
     {
       "file": "tools/blenderctl/scene_contract.py",
@@ -3027,8 +3037,8 @@
     },
     {
       "file": "tools/blenderctl/scenes.py",
-      "sha256": "1572ec9ce8437fdc2ba3bcbc45235ce3fbe1fd7b881ef9670c07c4f2221a16cb",
-      "bytes": 25319
+      "sha256": "460e4f8da16f08c16aff878ba3a6f19dfa58f65de85d515187034a008a191bc7",
+      "bytes": 25470
     },
     {
       "file": "tools/blenderctl/script_isolation.py",
@@ -3627,8 +3637,8 @@
     },
     {
       "file": "tools/blenderctl/video_identity.py",
-      "sha256": "cc0136dc5883c041e8c07b704ade2114906bcadf5c33f129acbf33e548cfddf9",
-      "bytes": 864
+      "sha256": "fdef7532110dbb95c1d03b5d2a6d8bdc34a898c7083a9a796750aa65bd8113a7",
+      "bytes": 1809
     },
     {
       "file": "tools/blenderctl/video_integrated.py",
@@ -3637,8 +3647,8 @@
     },
     {
       "file": "tools/blenderctl/video_interface.py",
-      "sha256": "9e772464950cc6dcd89a40cfd94e84187acc95dc757fb1f5b593d5e2f88a8805",
-      "bytes": 5414
+      "sha256": "2686879a8dda31e18c2acdf2a8082c53a4b728153339a9a8c57ad7427efd479a",
+      "bytes": 5447
     },
     {
       "file": "tools/blenderctl/video_live_inspect.py",
@@ -3667,13 +3677,13 @@
     },
     {
       "file": "tools/blenderctl/video_verifier.py",
-      "sha256": "fce01e67fb9eeff79133d2e51c8bf56842d729c1a264731925dd4cb0d4c08d63",
-      "bytes": 4626
+      "sha256": "cc05c1d91a7307c649cc1642c57cd000534163a56111aab9ff0e91cb46652c43",
+      "bytes": 4778
     },
     {
       "file": "tools/blenderctl/video_workflow.py",
-      "sha256": "d0a443f600612c7bb9ba5936a0630bbe650b628a4429f87bc96d8acdda95ae41",
-      "bytes": 16657
+      "sha256": "cb23ef85dbddac3f9cf2de260cbe8e79946886e3e9b55d0f86801ec70ff2b72a",
+      "bytes": 19501
     },
     {
       "file": "tools/blenderctl/video_workflow_contract.py",
