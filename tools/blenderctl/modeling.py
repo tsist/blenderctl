@@ -404,6 +404,9 @@ def inspect(params,job):
     if params.keys() & {'flow_selection', 'geometry_audit', 'review_grid', 'face_flow', 'surface_sweep', 'loop_cut'}:
         require_hard_surface()
     bpy.ops.wm.open_mainfile(filepath=params['file'],load_ui=False,use_scripts=False)
+    if sys.platform == 'linux':
+        from linux_file_guard import require_self_contained_blend
+        require_self_contained_blend(bpy)
     if 'context' in params:scenes.activate(params['context'])
     review_grid=None
     audit=None

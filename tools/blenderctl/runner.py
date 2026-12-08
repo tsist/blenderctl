@@ -86,6 +86,8 @@ def prepare(request, blender=DEFAULT_BLENDER, root=DEFAULT_JOBS, timeout=120, tr
     elif request['command'] in ('model.prepare', 'model.inspect'):
         from production_contract import HARD_SURFACE, HARD_SURFACE_MODEL_RELEASE, launch_binding, model_uses_hard_surface
         if model_uses_hard_surface(request['params']):
+            if sys.platform == 'linux' and request['command'] == 'model.inspect':
+                raise Failure('UNSUPPORTED', 'Linux model inspection does not admit release-bound Hard Surface actions')
             production_binding = {'model_hard_surface': True,
                                   **launch_binding({'domain': HARD_SURFACE, 'release': HARD_SURFACE_MODEL_RELEASE})}
     job = Path(root).resolve() / uuid.uuid4().hex
@@ -256,8 +258,10 @@ def _execute_worker(job, parent_checkpoint=None):
     worker_exit = None
     input_guards = ExitStack()
     input_hashes = {}
-    linux_guarded = sys.platform == "linux" and request["command"] in (
-        "scene.inspect", "video.inspect", "video.run")
+    linux_native_inspect = sys.platform == "linux" and request["command"] in (
+        "model.inspect", "node.inspect", "rig.inspect")
+    linux_guarded = linux_native_inspect or (sys.platform == "linux" and
+        request["command"] in ("scene.inspect", "video.inspect", "video.run"))
     artifacts = {"job_directory": str(job), "request": str(job / "request.json"),
                  "stdout_log": str(job / "stdout.log"), "stderr_log": str(job / "stderr.log")}
     limits=launch.get('limits');usage={};last_resource_check=0;memory_observations=[]
@@ -295,6 +299,11 @@ def _execute_worker(job, parent_checkpoint=None):
                               'Animation implementation changed after request normalization')
         checkpoint()
         atomic_json(job / "status.json", state)
+        if linux_native_inspect:
+            if launch.get('model_hard_surface'):
+                raise Failure('UNSUPPORTED', 'Linux model inspection does not admit release-bound Hard Surface actions')
+            if not request['params'].get('expected_sha256'):
+                raise Failure('INVALID_REQUEST', 'Linux model/node/rig inspection requires an expected source SHA-256')
         if request['command'] == 'production.run' or launch.get('model_hard_surface'):
             from filesystem import FileGuard
             from production_contract import HARD_SURFACE, implementation_files, implementation_identity

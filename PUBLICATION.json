@@ -6,7 +6,7 @@
   "addon": "1.0.0",
   "template_library": "0.1.0",
   "skill_bundle": "0.10.0",
-  "runtime_identity": "f7ae6776db62e77b9c88a1a75b635eb87380e42303d57258211438f568cd3dc3",
+  "runtime_identity": "0820bb0938c3d0b7a3bfd310dd5c15a336fd27434ca1c1f98670ebeb66f31407",
   "runtime_files": 444,
   "license": "GPL-3.0-or-later",
   "files": [
@@ -57,13 +57,13 @@
     },
     {
       "file": "README.md",
-      "sha256": "996a468122e8bdcb661f6913878697110b2f88e504b179f7576d0fb2bffb6728",
-      "bytes": 7582
+      "sha256": "900b79cd128f8b8552f5a50a304f6451c097642121a91a81fb1e30701ce81889",
+      "bytes": 7685
     },
     {
       "file": "README.zh-CN.md",
-      "sha256": "d529cd718fdfb62914621e1e6635112af4abb57163e5a74f4d6b987e62a5581f",
-      "bytes": 6395
+      "sha256": "87520c5cb355b83aaf1331c2eec5e94dab5db62b2fb114aea1f740ca01bc4e6e",
+      "bytes": 6479
     },
     {
       "file": "RELEASE-VALIDATION.json",
@@ -104,6 +104,11 @@
       "file": "docs/HARD_SURFACE.md",
       "sha256": "23dbe213fc01911a8838099a0f161a15ac8852d1118b36cc349c3f1ad9f23cb0",
       "bytes": 6188
+    },
+    {
+      "file": "docs/LINUX-INSPECTION.md",
+      "sha256": "e12287d8a2d6d0624482b9654fdeed4b15141475b05bef475eb081633d15a3f5",
+      "bytes": 1763
     },
     {
       "file": "docs/MATERIAL_WORKFLOW.md",
@@ -987,7 +992,7 @@
     },
     {
       "file": "scripts/verify_release.py",
-      "sha256": "4aaa4ac4082124e006402e2173bc17202c7bce31a74f8ab3a7718a94ffa9a482",
+      "sha256": "ec0aed4d06a1fa0258c718f97e293935d94f3ce2698d6731f6b420bdf5fda595",
       "bytes": 4935
     },
     {
@@ -1491,9 +1496,14 @@
       "bytes": 3870
     },
     {
+      "file": "tests/run_linux_inspection_smoke.py",
+      "sha256": "c6fd990289b8fdb138dd237ceb022e6df9593fa46e8aee6a7cc58c8f5f05750d",
+      "bytes": 5550
+    },
+    {
       "file": "tests/run_linux_video_save_smoke.py",
-      "sha256": "c66ae8cbf1583267077a037460361e422b504e727bf2321a86e7451cdadfcf10",
-      "bytes": 7316
+      "sha256": "94bbc7ac514260cb2ac94fd83537cfca9e164b258b4cfa25566a0daaa2c242ba",
+      "bytes": 7163
     },
     {
       "file": "tests/test_host.py",
@@ -2562,8 +2572,8 @@
     },
     {
       "file": "tools/blenderctl/modeling.py",
-      "sha256": "aecf1af97b73583bcbf04897b01f86e646e3772f56ed34725afb4607292113d2",
-      "bytes": 35345
+      "sha256": "6cbb21653b8dab8f2b58c355d59c09556d989bdf87a57a447bf45334e94170c6",
+      "bytes": 35485
     },
     {
       "file": "tools/blenderctl/modeling_adoption.py",
@@ -2622,8 +2632,8 @@
     },
     {
       "file": "tools/blenderctl/nodes.py",
-      "sha256": "cea65d87fd8cbefc6c37eed3b7b0de567bba1a3f18dcd535356ad55a27eccd33",
-      "bytes": 28983
+      "sha256": "5076e2576eed71101b43199747d440801501bd01c53bf650daad4b56b8c860b6",
+      "bytes": 29134
     },
     {
       "file": "tools/blenderctl/operations.py",
@@ -3002,8 +3012,8 @@
     },
     {
       "file": "tools/blenderctl/rigging.py",
-      "sha256": "848a81f6da39296adb5a02e4a0ec331750d31a9dc6ac392e268fb2ed7fa0c842",
-      "bytes": 37341
+      "sha256": "23838a0984955b7918643c1986600ee48736b776afc45577ba9d282600caf613",
+      "bytes": 37492
     },
     {
       "file": "tools/blenderctl/rigging_workflow_contract.py",
@@ -3027,8 +3037,8 @@
     },
     {
       "file": "tools/blenderctl/runner.py",
-      "sha256": "b2c803de3a6e6c55a1d9ab5c38664e618995942dfcb227bd3a0eca2dab4847bd",
-      "bytes": 68365
+      "sha256": "a0184ad60f241c9a637eed445d4e5567291cdedd9a984dbe89766caa8e19bd5f",
+      "bytes": 69112
     },
     {
       "file": "tools/blenderctl/scene_contract.py",

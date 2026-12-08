@@ -1,4 +1,5 @@
 """Declarative local rigs, explicit weights and layered animation candidates."""
+import sys
 import json,math
 from pathlib import Path
 import bpy
@@ -395,6 +396,9 @@ def state():
         'coverage':'local_rest_pose_weights_layered_actions_slots_NLA_and_non_scripted_drivers; sampled_deformation_separate'}
 def inspect(params,job):
     bpy.ops.wm.open_mainfile(filepath=params['file'],load_ui=False,use_scripts=False)
+    if sys.platform == 'linux':
+        from linux_file_guard import require_self_contained_blend
+        require_self_contained_blend(bpy)
     if 'context' in params:scenes.activate(params['context'])
     update();report=state()
     import drivers
