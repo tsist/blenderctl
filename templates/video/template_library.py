@@ -15,7 +15,7 @@ import uuid
 VERSION = '0.1.0'
 ROOT = Path(__file__).resolve().parent
 RUNTIME_ROOT = Path(os.environ.get('BLENDERCTL_ROOT', str(ROOT.parents[1]))).resolve()
-RUNTIME_SHA256 = '66d894b94dbdcc7a0ad696fae1813f0cf1111d40bf1d0dad2d4746993c2b8eda'
+RUNTIME_SHA256 = '4b2fdd8acffa38adc46170348a23fff4a147180ff408ba45fa5397a756c7d423'
 PINNED_CATALOG_SHA256 = '9f41f0e04de4404d16c8c10d6bef8da3d59f514a82316d5d0c7252629681862f'
 MAX_JSON_BYTES = 16 * 1024 * 1024
 _CONTRACT = None
@@ -72,7 +72,7 @@ def read_bound_json(path, expected_sha256):
 def _runtime_identity():
     paths = set((RUNTIME_ROOT / 'tools/blenderctl').glob('*.py'))
     package = RUNTIME_ROOT / 'tools/video_editing_workflow_addon'
-    paths.update(package.glob('*.py'))
+    paths.update(package.rglob('*.py'))
     paths.add(package / 'blender_manifest.toml')
     rows = [{'file': p.relative_to(RUNTIME_ROOT).as_posix(), 'expected_sha256': sha256_file(p)}
             for p in sorted(paths)]
