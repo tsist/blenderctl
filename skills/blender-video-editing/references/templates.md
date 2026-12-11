@@ -13,10 +13,10 @@
 
 模板管样式，项目输入管镜头、候选、字幕和音轨。长行文本、竖版画幅或复杂背景画面在导出后实看字形、换行与遮挡，手动按需微调。
 
-先查可用模板与输入契约：
+单独安装技能时，将 `BLENDERCTL_ROOT` 设为配套 blenderctl 源码目录的绝对路径。模板编译使用 Python 3.12+，可在 Linux 和 Windows 离线运行。先查可用模板与输入契约：
 
 ```powershell
-$py  = '<PROJECT_ROOT>\runtime\blender\releases\5.3.0\blender-5.3.0-windows-x64\5.3\python\bin\python.exe'
+$py = 'python'
 $tpl = './.agents/skills\blender-video-editing\scripts\video_templates.py'
 
 & $py -B $tpl list

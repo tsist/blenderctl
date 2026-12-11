@@ -58,3 +58,5 @@ python scripts/build_release.py --output ./dist
 集成测试自行生成几何、UV 和纹理，执行 CPU 渲染、源保护、保存重开与插件注册验证。后台执行不能判断 GUI 未保存内容；请先保存独立快照。通用自动 UV、UDIM/动画贴图与自动审美决策尚未提供；Cycles 视口 DLSS 降噪可通过 `blenderctl preview` 在 Windows Blender 5.3 + RTX 显卡 + NVIDIA 驱动 ≥ 620 环境使用（离线终渲 `render run` 使用 OPTIX / OPENIMAGEDENOISE）。含依赖的候选工程必须保留相关作业目录。完整验收与未验范围见 [发布验证记录](docs/RELEASE_VERIFICATION.md)。
 
 仓库不包含 Blender 安装包、私人资产、运行时配置或历史审计目录。贡献与安全反馈见 [CONTRIBUTING](CONTRIBUTING.md)、[SECURITY](SECURITY.md)。
+
+Linux 上，`scene inspect` 和 `rig inspect` 默认先检查未压缩文件的数据块。对来源可信的压缩或混合场景，可显式运行 `scene inspect-trusted` 或 `rig inspect-trusted`，并提供源文件的 SHA-256。[Linux 场景、模型、节点与绑定检查](docs/LINUX-INSPECTION.md)。

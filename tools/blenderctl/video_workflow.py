@@ -2,19 +2,20 @@
 import copy
 import json
 import os
+import sys
 import uuid
 import subprocess
-import sys
 import time
 from contextlib import ExitStack
 from pathlib import Path
 
 import bpy
 from protocol import Failure, atomic_json, digest, read_json
-from video_identity import implementation_sha256, package_source
+from video_identity import bind_package, implementation_sha256, package_source
 from video_workflow_contract import (_call, input_documents, normalize_params,
                                      normalize_inspect_params, signature)
-from video_verifier import mismatch, require_linux_self_contained, runtime_identity
+from video_verifier import mismatch, runtime_identity
+bind_package()
 from video_editing_workflow_addon import core, contract
 
 
@@ -139,33 +140,19 @@ def _output_files(value):
     return result
 
 
-def _linux_stage_new(destination, staging):
-    if os.path.lexists(destination):
-        raise Failure('CONFLICT', 'Owned candidate already exists')
-    staged = staging
-    result = bpy.ops.wm.save_as_mainfile(filepath=str(staged), check_existing=False,
-                                        relative_remap=True, copy=True)
-    if result != {'FINISHED'} or not staged.is_file():
-        raise Failure('IO_ERROR', 'Blender did not save the staged Linux candidate')
-    return _descriptor(staged)
-
-
-def _linux_publish_new(staged, destination):
-    # Same filesystem, private job, no-clobber kernel link. Do not use the
-    # Blender overwrite save or the Windows transaction backend.
-    try:
-        os.link(staged['file'], destination, follow_symlinks=False)
-    except FileExistsError as exc:
-        raise Failure('CONFLICT', 'Owned candidate already exists') from exc
-    return {'file': str(destination), 'sha256': staged['sha256']}
-
-
 def run(params, job, *, cancel_parent=None):
     params = normalize_params(params)
     job = Path(job)
     linux = sys.platform == 'linux'
-    if linux and (params['resources'] or any(k in params for k in ('output', 'media_probe', 'resume'))):
-        raise Failure('UNSUPPORTED', 'Linux video.run requires a self-contained native save')
+    if linux:
+        from linux_file_guard import LinuxFileGuard as FileGuard, require_self_contained_blend
+        # The host refuses a user-supplied OCIO override before Blender starts.
+        # Blender can set OCIO to its own bundled config during startup.
+        if (params['resources'] or any(key in params for key in ('output', 'media_probe', 'resume'))
+                or job.stat().st_mode & 0o077):
+            raise Failure('UNSUPPORTED', 'Linux video.run requires a private, self-contained native save')
+    else:
+        from filesystem import FileGuard
     started = time.monotonic()
     report = {'video_report_version': '1.0', 'addon_version': package_source()[0]['version'], 'status': 'running',
               'source': {'file': params['file'], 'sha256': params['expected_sha256']},
@@ -197,7 +184,7 @@ def run(params, job, *, cancel_parent=None):
         if tuple(bpy.data.version[:2]) != tuple(bpy.app.version[:2]):
             raise Failure('UNSUPPORTED', 'Video requires matching Blender major/minor')
         if linux:
-            require_linux_self_contained(bpy)
+            require_self_contained_blend(bpy)
         report['source_resource_paths'] = _resource_closure(params)
         if linux and report['source_resource_paths']:
             raise Failure('UNSUPPORTED', 'Linux video.run requires a self-contained project')
@@ -238,13 +225,18 @@ def run(params, job, *, cancel_parent=None):
             progress('save_checkpoint')
             destination = job / 'video-candidate.blend'
             if linux:
+                require_self_contained_blend(bpy)
                 if report['saved_expectation']['resource_paths']:
                     raise Failure('UNSUPPORTED', 'Linux video.run cannot save external dependencies')
-                require_linux_self_contained(bpy)
-                # Stage at the final path's depth, so Blender remaps saved
-                # relative paths against the same directory used on publish.
+                if os.path.lexists(destination):
+                    raise Failure('CONFLICT', 'Owned candidate already exists')
+                # Same directory as destination: preserve relative path semantics.
                 staging = job / ('.vse-stage-' + uuid.uuid4().hex + '.blend')
-                candidate = _linux_stage_new(destination, staging)
+                result = bpy.ops.wm.save_as_mainfile(filepath=str(staging), check_existing=False,
+                                                    relative_remap=True, copy=True)
+                if result != {'FINISHED'} or not staging.is_file():
+                    raise Failure('IO_ERROR', 'Blender did not save the staged Linux candidate')
+                candidate = _descriptor(staging)
             else:
                 if destination.exists():
                     raise Failure('CONFLICT', 'Owned candidate already exists')
@@ -255,10 +247,6 @@ def run(params, job, *, cancel_parent=None):
         report['inspection'] = copy.deepcopy(report['saved_expectation']['inspection'])
         atomic_json(job / 'video-manifest.json', manifest)
         atomic_json(job / 'video-shots.json', _shots(report['inspection']))
-        if linux:
-            from linux_file_guard import LinuxFileGuard as FileGuard
-        else:
-            from filesystem import FileGuard
         with ExitStack() as guards:
             candidate_guard = guards.enter_context(FileGuard(candidate['file']))
             if candidate_guard.sha256() != candidate['sha256']:
@@ -301,13 +289,16 @@ def run(params, job, *, cancel_parent=None):
             _check_inputs(params)
         if linux:
             progress('publish_candidate')
-            candidate = _linux_publish_new(candidate, destination)
-            staging.unlink(missing_ok=True)
+            try:
+                os.link(staging, destination, follow_symlinks=False)
+            except FileExistsError as exc:
+                raise Failure('CONFLICT', 'Owned candidate already exists') from exc
+            staging.unlink()
             staging = None
             with FileGuard(destination) as guard:
                 if guard.sha256() != candidate['sha256']:
                     raise Failure('CONFLICT', 'Published Linux candidate changed')
-            report['candidate'] = candidate
+            report['candidate'] = {'file': str(destination), 'sha256': candidate['sha256']}
         report['checks'].update(source_resources_implementation_sha='passed', candidate_bytes_unchanged='passed', independent_reopen='passed')
         report['status'] = 'passed'
         report['metrics'] = {'wall_seconds': time.monotonic() - started, 'clip_count': len(report['inspection'].get('clips', []))}
@@ -331,9 +322,10 @@ def inspect(params, job):
     params = normalize_inspect_params(params)
     _check_inputs(params)
     bpy.ops.wm.open_mainfile(filepath=params['file'], load_ui=False, use_scripts=False)
+    if sys.platform == 'linux':
+        from linux_file_guard import require_self_contained_blend
+        require_self_contained_blend(bpy)
     paths = _resource_closure(params)
-    if sys.platform == 'linux' and paths:
-        raise Failure('UNSUPPORTED', 'Linux video inspection requires a self-contained project')
     inspection = _json(_call(core.inspect, params['scene'], params.get('workflow_id')))
     report = {'video_report_version': '1.0', 'addon_version': package_source()[0]['version'], 'status': 'passed',
               'source': {'file': params['file'], 'sha256': params['expected_sha256']},

@@ -1,23 +1,33 @@
-"""Installed video template library entry; compiler does not launch Blender."""
+"""Run the companion template CLI from an identified, pinned checkout (no Blender launch)."""
 import hashlib
+import os
+from pathlib import Path
 import runpy
 import sys
 import uuid
-from pathlib import Path
 
-ROOT = Path(r'<PROJECT_ROOT>\runtime\video-editing\template-library\0.1.0')
-PIN = {'template_library.py': 'e8790d4dc0ea7348ea1906c84b2a040d5af5e62a0a70c4b26586d127712a5a98',
-       'cli.py': 'c3795affa3c91e74430c902f3a22d401d34ce901487196e5b60e276305b78127',
-       'catalog.json': '9f41f0e04de4404d16c8c10d6bef8da3d59f514a82316d5d0c7252629681862f'}
-for name, expected in PIN.items():
-    if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != expected:
-        raise RuntimeError('Installed template library identity changed: ' + name)
-if 'template_library' in sys.modules:
-    raise RuntimeError('Template module was preloaded')
-prefix = ROOT / ('_absent_helper_pycache_' + uuid.uuid4().hex)
-if prefix.exists():
-    raise RuntimeError('Fresh bytecode namespace required')
-sys.dont_write_bytecode = True
-sys.pycache_prefix = str(prefix)
-sys.path.insert(0, str(ROOT))
-runpy.run_path(str(ROOT / 'cli.py'), run_name='__main__')
+def main():
+    chosen = os.environ.get("BLENDERCTL_ROOT")
+    root = (Path(chosen).expanduser().resolve() if chosen
+            else Path(__file__).resolve().parents[3])
+    folder = root / "templates" / "video"
+    pins = {"template_library.py":"e55bf861177fa96ad055e2f7ab86600b294522b129b57682b90900667e9447b6",
+            "cli.py":"d9d5311d9ba35dedd70ffbab9806e8ead7850ef5db2aae4005cbc4fd2344df80",
+            "catalog.json":"9f41f0e04de4404d16c8c10d6bef8da3d59f514a82316d5d0c7252629681862f"}
+    for name, expected in pins.items():
+        path = folder / name
+        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            raise SystemExit("Missing or mismatched template source: " + str(path) +
+                             ". Set BLENDERCTL_ROOT to the matching public checkout.")
+    if "template_library" in sys.modules:
+        raise SystemExit("Template module was preloaded")
+    prefix = folder / ("_absent_helper_pycache_" + uuid.uuid4().hex)
+    if prefix.exists():
+        raise SystemExit("Fresh bytecode namespace required")
+    sys.dont_write_bytecode = True
+    sys.pycache_prefix = str(prefix)
+    sys.path.insert(0, str(folder))
+    runpy.run_path(str(folder / "cli.py"), run_name="__main__")
+
+if __name__ == "__main__":
+    main()

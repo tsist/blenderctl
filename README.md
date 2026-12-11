@@ -62,3 +62,5 @@ The integration test creates its own cube, UVs and texture, renders with CPU, ch
 CLI inputs are **saved disk snapshots**. Background jobs cannot detect unsaved GUI edits. Material workflows require existing UVs and static image files; automatic general-purpose UV repair, UDIM/animated textures, and automatic aesthetic selection are not included. Cycles DLSS viewport denoising is available via `blenderctl preview` on Windows Blender 5.3 with an RTX GPU and NVIDIA driver ≥ 620 (final offline `render run` uses OPTIX or OPENIMAGEDENOISE). Script execution requires explicit trust; the Windows AppContainer route is experimental and has no fallback. Preserve successful job directories when candidates refer to their textures, caches or receipts.
 
 Blender, third-party binaries, private assets and user configuration are not distributed. See [third-party notices](THIRD_PARTY_NOTICES.md), [security policy](SECURITY.md), and [contribution guide](CONTRIBUTING.md).
+
+Bounded host documentation: [Guarded Linux model, node and rig inspection](docs/LINUX-INSPECTION.md).

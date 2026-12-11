@@ -1,4 +1,5 @@
 """Bounded node authoring with explicit resource ownership and candidate verification."""
+import sys
 import json,math,hashlib
 from contextlib import ExitStack
 from pathlib import Path
@@ -328,6 +329,9 @@ def state(snapshot_mode='full'):
 
 def inspect(params,job):
     bpy.ops.wm.open_mainfile(filepath=params['file'],load_ui=False,use_scripts=False)
+    if sys.platform == 'linux':
+        from linux_file_guard import require_self_contained_blend
+        require_self_contained_blend(bpy)
     if 'context' in params:scenes.activate(params['context'])
     report=state();atomic_json(job/'node-report.json',report);return report
 

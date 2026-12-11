@@ -1,6 +1,10 @@
 # 1.0.1
 
 - Restore the `material procedural-run` and `material procedural-export` CLI commands, their public request schemas, and host-only discovery for Linux and Windows.
+- Add explicit Linux `scene inspect-trusted` and `rig inspect-trusted` commands for compressed, self-contained mixed projects. The default inspections retain their pre-open file checks.
+- Enable guarded scene, model, node and rig inspection on qualified local Linux filesystems with Blender 5.3.0. Native COLOR video jobs can create, patch and independently reopen a candidate while leaving the source unchanged.
+- Avoid repeated scans of every leased runtime file during bulk hashing so concurrent Linux Video Sequencer jobs can finish within their existing timeout.
+- Restore the installed video skill helpers. Template compilation and SRT conversion can use a matching source checkout from any working directory.
 
 # 1.0.0 — 2026-12-01
 

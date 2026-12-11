@@ -299,9 +299,12 @@ def compare(a,b,path='$'):
     elif a!=b:return path
     return None
 
-def inspect(params,job):
+def inspect(params, job, *, trusted_full_scene=False):
     import sys
-    if sys.platform == 'linux':
+    if trusted_full_scene:
+        from linux_rig_reads import open_trusted_full_scene
+        open_trusted_full_scene(params['file'])
+    elif sys.platform == 'linux':
         from linux_rig_reads import open_scene_fixture
         open_scene_fixture(params['file'])
     else:
