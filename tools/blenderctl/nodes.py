@@ -85,6 +85,9 @@ def image_members(image):
     return []
 
 def resource_guards(params,stack):
+    return _resource_guards(params,stack,file_guard=FileGuard)
+
+def _resource_guards(params,stack,*,file_guard):
     declared={str(Path(f['file']).resolve()):f['expected_sha256'] for f in params.get('resources',[])};checked_files={}
     for image in bpy.data.images:
         if image.type in ('RENDER_RESULT','COMPOSITING'):continue
@@ -112,7 +115,7 @@ def resource_guards(params,stack):
             if p in checked_files:
                 if checked_files[p]!=expected:raise Failure('CONFLICT','Conflicting image fingerprints')
                 continue
-            guard=stack.enter_context(FileGuard(p));actual=guard.sha256()
+            guard=stack.enter_context(file_guard(p));actual=guard.sha256()
             if expected is None or actual!=expected:raise Failure('CONFLICT','Texture fingerprint differs: '+p)
             checked_files[p]=actual
     return checked_files

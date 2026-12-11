@@ -6,7 +6,7 @@
   "addon": "1.0.0",
   "template_library": "0.1.0",
   "skill_bundle": "0.10.0",
-  "runtime_identity": "11eb1245ed50fd3227cee58b271c93f8fac2df28b4c5e5ae67bd534489db64de",
+  "runtime_identity": "f5038f1d9c43007f4b8f897c9b623319725a8ba6e0f7871be438d4d1c0a5c53b",
   "runtime_files": 436,
   "license": "GPL-3.0-or-later",
   "files": [
@@ -1017,7 +1017,7 @@
     },
     {
       "file": "scripts/verify_release.py",
-      "sha256": "02829f2a34bab8a02774525c9d728c08156966091f88f80c2629b35ea9455e1e",
+      "sha256": "52a3d9c07430f67b53357404c0e0053f0edf2ba7a80fcda8d403b878966fbdaf",
       "bytes": 4934
     },
     {
@@ -1477,7 +1477,7 @@
     },
     {
       "file": "templates/video/template_library.py",
-      "sha256": "3e0f02f87345f8ad6313dee742641f9e95272a9766c059bd151bc26c48cde34a",
+      "sha256": "c5df477352e168736065239c894f0158ff247840af24d763efffacddefa6e3ff",
       "bytes": 32601
     },
     {
@@ -2652,8 +2652,8 @@
     },
     {
       "file": "tools/blenderctl/nodes.py",
-      "sha256": "cea65d87fd8cbefc6c37eed3b7b0de567bba1a3f18dcd535356ad55a27eccd33",
-      "bytes": 28983
+      "sha256": "199218a7e6b94bb16ec97f20f27c1648308ffec057ee0ebb4a2fd98ab435f649",
+      "bytes": 29097
     },
     {
       "file": "tools/blenderctl/operations.py",
@@ -2922,8 +2922,8 @@
     },
     {
       "file": "tools/blenderctl/rendering.py",
-      "sha256": "b90dd468b228de40b99820ce8a1b19fae281fa1e846c0cbfa34d7232ef852118",
-      "bytes": 35406
+      "sha256": "66e7d4a8f062d8dfa59dc55cf800f842661b3d21a69706decced3926f40f3d8d",
+      "bytes": 35596
     },
     {
       "file": "tools/blenderctl/resource_leases.py",
