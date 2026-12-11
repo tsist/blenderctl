@@ -31,6 +31,9 @@ def parser():
     p.add_argument("--compact", action="store_true", help="bounded evidence summary with hashed full reports; disk results stay complete")
     p.add_argument("--full", action="store_true", help="read full workflow envelope instead of its default evidence summary")
     sub = p.add_subparsers(dest="command", required=True, parser_class=Parser)
+    physics = sub.add_parser('physics', help='Physics Workbench jobs, discovery and persistent task control')
+    physics.add_argument('arguments', nargs=argparse.REMAINDER, metavar='ACTION',
+                         help='describe, run, sweep, batch, status, cancel or resume')
     doctor=sub.add_parser("doctor", help="inspect isolated worker environment")
     da=doctor.add_subparsers(dest='doctor_action',parser_class=Parser)
     da.add_parser('verify-install').add_argument('directory')
@@ -350,10 +353,23 @@ def main(argv=None):
         args = parser().parse_args(argv)
         if args.blender_version:
             args.blender = portable_blender(args.blender_version)
-        elif args.blender is None:
-            args.blender = DEFAULT_BLENDER
         if args.compact and args.full:
             raise Failure('INVALID_REQUEST', 'Choose --compact or --full')
+        document = read_json(args.file) if args.command == 'request' else None
+        if args.command == 'physics' or (isinstance(document, dict)
+                and str(document.get('command', '')).startswith('physics.')):
+            from launcher import invoke, split_arguments
+            options, _, tail = split_arguments(sys.argv[1:] if argv is None else argv)
+            options = [opt for opt in options if opt not in ('--compact', '--full')]
+            if args.blender is not None:
+                options.append('--blender=' + str(args.blender))
+            if args.command == 'physics' and args.arguments[:1] in (['pin-selection'], ['panel-copy']):
+                registry = read_json(Path(__file__).with_name('registry.json'))
+                entry = registry['launcher']['handoffs']['physics ' + args.arguments[0]]['entry']
+                return invoke(entry, [*options, *args.arguments], compact=args.compact)
+            return invoke('tools/blenderctl/physics_dispatch.py', [*options, *tail], compact=args.compact)
+        if args.blender is None:
+            args.blender = DEFAULT_BLENDER
         if args.command == 'discover':
             from hard_surface_discovery import discover
             print(json.dumps(envelope('discover', data=discover(args)), ensure_ascii=False, allow_nan=False))
@@ -411,7 +427,7 @@ def main(argv=None):
             if args.command in ('material', 'geometry', 'workflow', 'lighting', 'compositing', 'video'):
                 compact_command = args.command + '.' + args.action
             elif args.command == 'request':
-                compact_request = read_json(args.file)
+                compact_request = document
                 if not isinstance(compact_request, dict):
                     raise Failure('INVALID_REQUEST', 'Request must be an object')
                 compact_command = compact_request.get('command')
@@ -439,7 +455,7 @@ def main(argv=None):
                 result = getattr(runner, args.action.replace('-','_'))(job)
         else:
             if args.command == "request":
-                request = read_json(args.file)
+                request = document
             elif args.command=='doctor' and args.doctor_action:
                 request={'schema_version':SCHEMA,'command':'doctor.verify_install','params':{'directory':args.directory}}
             elif args.command in ('resource','cache'):

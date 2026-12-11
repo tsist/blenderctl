@@ -9,7 +9,7 @@ import time
 import traceback
 import uuid
 
-from protocol import (CODES, TRUSTED_INSPECTIONS, DEFAULT_BLENDER, DEFAULT_JOBS, DEFAULT_TRANSACTIONS, HOST_COMMANDS, OPERATIONS, Failure, atomic_json,
+from protocol import (CODES, PHYSICS_COMMANDS, TRUSTED_INSPECTIONS, DEFAULT_BLENDER, DEFAULT_JOBS, DEFAULT_TRANSACTIONS, HOST_COMMANDS, OPERATIONS, Failure, atomic_json,
                       DEPTH_COMMANDS,ESTIMATE_COMMANDS,RELIGHT_COMMANDS,SESSION_COMMANDS,SEQUENCE_COMMANDS,digest, envelope, read_json, timeout_value, validate)
 from processes import ProcessTree
 
@@ -32,6 +32,8 @@ def prepare(request, blender=DEFAULT_BLENDER, root=DEFAULT_JOBS, timeout=120, tr
             raise Failure("INVALID_REQUEST", "Unknown internal command")
     else:
         request = validate(request)
+        if request['command'] in PHYSICS_COMMANDS:
+            raise Failure('INVALID_REQUEST', 'Physics uses its companion job controller through physics or request')
     timeout_value(timeout)
     image_identity = None
     if request['command'] == 'toon-image.run':

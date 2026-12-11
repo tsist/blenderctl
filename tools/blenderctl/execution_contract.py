@@ -44,9 +44,10 @@ REASONS={
 }
 
 def capabilities():
-    from protocol import COMMANDS
+    from protocol import COMMANDS, PHYSICS_COMMANDS
     from pipeline_contract import ALLOWED
     classifications = {command: kind for kind, commands in EXCLUSIONS.items() for command in commands}
+    classifications.update(dict.fromkeys(PHYSICS_COMMANDS, 'standalone_workflow'))
     exclusions = []
     for command in COMMANDS:
         if command in ALLOWED:

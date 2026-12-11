@@ -8,7 +8,7 @@ from pathlib import Path
 import time
 import uuid
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 SCHEMA = "1.0"
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_BLENDER = ROOT / "runtime/blender/releases/5.3.0/blender-5.3.0-windows-x64/blender.exe"
@@ -26,6 +26,9 @@ TRUSTED_INSPECTIONS = {
     "rig.inspect-trusted": "rig.inspect",
 }
 COMMANDS = (*COMMANDS, *TRUSTED_INSPECTIONS)
+PHYSICS_COMMANDS = ('physics.describe', 'physics.run', 'physics.sweep', 'physics.batch',
+                   'physics.status', 'physics.cancel', 'physics.resume')
+COMMANDS = (*COMMANDS, *PHYSICS_COMMANDS)
 HOST_COMMANDS = (*HOST_COMMANDS, 'asset.preview.batch')
 COMMANDS = (*COMMANDS, 'asset.preview.prepare', 'asset.preview.batch', 'dependency.plan-relink', 'dependency.prepare', 'project.link.prepare', 'project.override.prepare', 'project.override.resync')
 COMMANDS = (*COMMANDS, 'tracking.prepare', 'tracking.inspect', 'tracking.solve')
@@ -154,6 +157,9 @@ def validate(request):
     if not isinstance(command, str) or command not in COMMANDS:
         raise Failure("INVALID_REQUEST", f"Unknown command: {command}")
     params = request.get("params", {})
+    if command in PHYSICS_COMMANDS:
+        from physics_dispatch import validate_document
+        return validate_document(request)
     if command in TRUSTED_INSPECTIONS:
         if sys.platform != "linux":
             raise Failure("UNSUPPORTED", "The trusted full-scene inspection profile requires Linux")

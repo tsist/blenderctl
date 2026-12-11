@@ -1,5 +1,7 @@
 # blenderctl + Blender workflows
 
+物理工作台 1.0.0-rc.1 支持几何节点作业、持久状态查询、取消和恢复。[命令与安装说明](docs/PHYSICS_NODES_WORKFLOW.md)
+
 **CLI 1.0.0 与硬表面工作台 0.3.8** 支持 agent 按面与边或世界射线定位，一次插入 1–32 环。预览生成带签名的提交请求，新候选可冷开并回选切边。随仓示例自行生成弯壳，核对三环产生的全部 12 条边。[安装及运行示例](docs/HARD_SURFACE.md) · [CLI 技能指南](skills/blender-cli/references/loop-cut.md)
 
 **0.65.0** 接入 Hard Surface Workflow 0.3.7。通过公开请求预检贴面扫掠、提交几何及接手续改已保存的命名站位。[贴面扫掠配置与请求](docs/HARD_SURFACE.md)
@@ -14,7 +16,7 @@
 
 面向代理与人工的 Blender 自动化工具：用明确 JSON 清单与 SHA-256 保护源文件，通过独立后台作业产出可编辑候选，配套材质插件共用同一执行核心。
 
-**CLI 1.0.1 · GPL-3.0-or-later**
+**CLI 1.0.2 · GPL-3.0-or-later**
 
 配套技能包括 CLI 操作、制作方法论、材质制作、资产管理、绑定和剪辑。技能包 **0.10.0** 可独立安装。[六项技能](skills/README.md) · [安装与验证](docs/SKILLS.md)
 

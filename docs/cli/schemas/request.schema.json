@@ -110,7 +110,14 @@
         "compositing.study",
         "production.run",
         "material.procedural-run",
-        "material.procedural-export"
+        "material.procedural-export",
+        "physics.describe",
+        "physics.run",
+        "physics.sweep",
+        "physics.batch",
+        "physics.status",
+        "physics.cancel",
+        "physics.resume"
       ]
     },
     "params": {
@@ -32591,6 +32598,173 @@
         "properties": {
           "params": {
             "$ref": "material-procedural-export-request.schema.json#/properties/params"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "physics.describe"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "params"
+        ],
+        "properties": {
+          "params": {
+            "type": "object",
+            "maxProperties": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "physics.run"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "params"
+        ],
+        "properties": {
+          "params": {
+            "type": "object",
+            "description": "Physics Workbench run payload. The companion validates task parameters before Blender starts."
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "physics.sweep"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "params"
+        ],
+        "properties": {
+          "params": {
+            "type": "object",
+            "description": "Physics Workbench sweep payload. The companion validates task parameters before Blender starts."
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "physics.batch"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "params"
+        ],
+        "properties": {
+          "params": {
+            "type": "object",
+            "description": "Physics Workbench batch payload. The companion validates task parameters before Blender starts."
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "physics.status"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "params"
+        ],
+        "properties": {
+          "params": {
+            "type": "object",
+            "properties": {
+              "manifest": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "manifest"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "physics.cancel"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "params"
+        ],
+        "properties": {
+          "params": {
+            "type": "object",
+            "properties": {
+              "manifest": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "manifest"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "physics.resume"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "params"
+        ],
+        "properties": {
+          "params": {
+            "type": "object",
+            "properties": {
+              "manifest": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "manifest"
+            ],
+            "additionalProperties": false
           }
         }
       }

@@ -1,7 +1,7 @@
 {
-  "bundle_version": "0.10.0",
+  "bundle_version": "0.11.0",
   "license": "GPL-3.0-or-later",
-  "cli_version": "1.0.0",
+  "cli_version": "1.0.2",
   "extension_version": "0.7.0",
   "skills": [
     {
@@ -33,6 +33,11 @@
       "name": "blender-rigging",
       "source_guidance": "Rigging workflow with real-time bone physics, zero-script universal RigUI, skeleton, weights, and retargeting",
       "version": "1.1.1"
+    },
+    {
+      "name": "blender-physics-workflow",
+      "source_guidance": "Physics Workbench 1.0.0-rc.1 Geometry Nodes jobs and persistent status, cancellation and resume",
+      "version": "0.9.0-dev.2"
     }
   ],
   "optional_dependencies": {
