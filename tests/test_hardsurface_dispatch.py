@@ -33,7 +33,7 @@ class DispatchTests(unittest.TestCase):
             path.write_text('' if path.suffix == '.py' else '{}')
         (self.plugin / 'blender_manifest.toml').write_text('schema_version="1.0.0"\nid="hard_surface_workbench"\nversion="0.2.0"\ntype="add-on"\n')
         (self.plugin / 'hardsurface/__init__.py').write_text('__version__="0.2.0"\n')
-        (self.plugin / 'hardsurface/host.py').write_text('import json, os, sys\nprint(json.dumps({"argv":sys.argv[1:], "cwd":os.getcwd(), "path":sys.path, "dont_write":sys.dont_write_bytecode, "no_site":sys.flags.no_site, "safe_path":sys.flags.safe_path, "blender":os.environ.get("BLENDER_PATH"), "cache":sys.pycache_prefix}))\nraise SystemExit(int(os.environ.get("HS_TEST_EXIT", "0")))\n')
+        (self.plugin / 'hardsurface/host.py').write_text('import json, os, sys\nprint(json.dumps({"argv":sys.argv[1:], "cwd":os.getcwd(), "path":sys.path, "dont_write":sys.dont_write_bytecode, "no_site":sys.flags.no_site, "safe_path":sys.flags.safe_path, "blender":os.environ.get("BLENDER_PATH"), "cache":sys.pycache_prefix, "pulse_server":os.environ.get("PULSE_SERVER")}))\nraise SystemExit(int(os.environ.get("HS_TEST_EXIT", "0")))\n')
         self.env = {k: v for k, v in os.environ.items() if not k.startswith(('PYTHON', 'BLENDERCTL_', 'HS_TEST_'))}
         self.env.update(BLENDERCTL_HARDSURFACE_ROOT=str(self.plugin), PYTHONDONTWRITEBYTECODE='1')
 
@@ -122,6 +122,17 @@ class DispatchTests(unittest.TestCase):
         self.assertFailure('HARDSURFACE_DISPATCH_FAILED', 'hardsurface', 'describe')
         init.write_text('#' * (256 * 1024 + 1))
         self.assertFailure('HARDSURFACE_INVALID_METADATA', 'hardsurface', 'describe')
+
+    def test_background_audio_does_not_start_a_local_server(self):
+        env = dict(self.env)
+        env.pop("PULSE_SERVER", None)
+        result, data = self.response("hardsurface", "describe", env=env)
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(data["pulse_server"], "unix:/dev/null")
+        env["PULSE_SERVER"] = "unix:/run/pulse/native"
+        result, data = self.response("hardsurface", "describe", env=env)
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(data["pulse_server"], env["PULSE_SERVER"])
 
     def test_subprocess_exact_exit_and_isolated_imports(self):
         poison = self.work / 'poison'; poison.mkdir()

@@ -215,6 +215,9 @@ def dispatch(argv):
         root = validate_root(os.environ.get(ROOT_ENV))
         env = {key: value for key, value in os.environ.items() if not key.startswith("PYTHON")}
         env.update(PYTHONPATH=str(root), PYTHONNOUSERSITE="1", PYTHONDONTWRITEBYTECODE="1")
+        # Workbench 0.2.0 runs geometry jobs in background Blender.
+        # Avoid libpulse creating a runtime symlink in the audited job directory.
+        env.setdefault("PULSE_SERVER", "unix:/dev/null")
         # -B suppresses writes; a fresh nonexistent prefix also avoids stale .pyc reads.
         cache = "/tmp/blenderctl-hardsurface-unused-bytecode-" + uuid.uuid4().hex
         return subprocess.run(
