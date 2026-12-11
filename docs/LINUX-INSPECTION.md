@@ -16,7 +16,11 @@ python3 -B tools/blenderctl/cli.py --blender "$BLENDER" --jobs-dir "$JOBS" rig i
 
 Model inspection reports base and evaluated mesh and UV evidence. Node inspection
 reports node interfaces and actual material bindings. Rig inspection reports
-rest and pose data, bindings and driver audit. These operations open in a fresh
+rest and pose data and bindings for a trusted, uncompressed rig fixture up
+to 64 MiB. The rig reader checks the saved block directory before opening
+it. Use a local armature/mesh/empty fixture without linked assets, drivers or
+non-armature modifiers. Model and node inspection accept the self-contained
+compressed fixture exercised in the integration smoke. These operations open in a fresh
 background process and write only their job reports. A kernel read lease and
 namespace checks protect input acceptance. An existing writer, changed or
 missing expected SHA, external references, required external resources, or an

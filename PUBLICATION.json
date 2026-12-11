@@ -107,8 +107,8 @@
     },
     {
       "file": "docs/LINUX-INSPECTION.md",
-      "sha256": "e12287d8a2d6d0624482b9654fdeed4b15141475b05bef475eb081633d15a3f5",
-      "bytes": 1763
+      "sha256": "dacd1b6e32a5307940513acfd5c72afa34b69ddaefc0bf98cbd30f93a38b36d1",
+      "bytes": 2074
     },
     {
       "file": "docs/MATERIAL_WORKFLOW.md",
@@ -152,8 +152,8 @@
     },
     {
       "file": "docs/VIDEO-EDITING.md",
-      "sha256": "c9fc5a2252856a75acc1d612f2da7d570e44cfffd7a36fea54f5de8a4b26e0e1",
-      "bytes": 6666
+      "sha256": "c942bf7cb7caaf7876302fd52909b990c1c638e638bcfa090e4e544db85f01e2",
+      "bytes": 6826
     },
     {
       "file": "docs/VIEWPORT_PREVIEW.md",
@@ -1542,8 +1542,8 @@
     },
     {
       "file": "tests/run_linux_inspection_smoke.py",
-      "sha256": "c6fd990289b8fdb138dd237ceb022e6df9593fa46e8aee6a7cc58c8f5f05750d",
-      "bytes": 5550
+      "sha256": "2f9bc3dd4d2d110a0aa89dbc1b132ee800e1689f3354c4fe07dc68a4a16b76ac",
+      "bytes": 6360
     },
     {
       "file": "tests/run_linux_static_scene_smoke.py",
@@ -1552,8 +1552,8 @@
     },
     {
       "file": "tests/run_linux_video_save_smoke.py",
-      "sha256": "94bbc7ac514260cb2ac94fd83537cfca9e164b258b4cfa25566a0daaa2c242ba",
-      "bytes": 7163
+      "sha256": "696b99c977b0761e95c8f76674a0f5a815675efe4ce8d43f02be277843d67d97",
+      "bytes": 7394
     },
     {
       "file": "tests/run_linux_workflow_inspect_smoke.py",

@@ -53,8 +53,10 @@ The compiler refuses output/custom-library locations inside the protected source
 ## Limited Linux native work
 
 On the tested Blender 5.3.0 build `02f0899d78e3`, the ordinary Python CLI
-can inspect a trusted self-contained saved scene and create/patch a private
-VSE candidate using `video.run`. Supply `resources: []`, do not set an
+can inspect a trusted, self-contained, uncompressed static scene up to 64 MiB.
+The scene-inspection profile is documented in `tests/linux_scene_reads/README.md`.
+Guarded VSE create and patch also accept the compressed native project used
+in the `video.run` smoke test. Supply `resources: []`, do not set an
 OCIO override, and use a local filesystem supporting the read lease,
 inotify checks and no-clobber publication. The Linux worker disables file
 auto-execution, independently reopens the staged candidate and does not

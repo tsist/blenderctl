@@ -76,8 +76,11 @@ def main(blender, proof):
                              '--expected-sha256', source_sha], capture_output=True, text=True,
                             timeout=90)
     scene_reply = json.loads(scene.stdout)
-    assert scene.returncode == 0 and scene_reply['ok'], scene_reply
-    assert scene_reply['data']['source_unchanged']
+    # Factory-startup saves are compressed on this build. The shared scene reader
+    # only admits an uncompressed, bounded block directory; VSE can use this seed.
+    assert scene.returncode and not scene_reply['ok'], scene_reply
+    assert scene_reply['error']['code'] == 'UNSUPPORTED'
+    assert 'uncompressed' in scene_reply['error']['message']
     assert sha(blend) == source_sha
     # Independent supervisors may hold read leases on one source at the same time.
     with ThreadPoolExecutor(2) as pool:

@@ -34,6 +34,11 @@ image.filepath = str(root/'must-not-be-read.png')
 texture = material.node_tree.nodes.new('ShaderNodeTexImage')
 texture.image = image
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'external.blend'))
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.object.armature_add()
+bpy.context.object.name = 'InspectRig'
+bpy.context.object.data.bones[0].name = 'WitnessBone'
+bpy.ops.wm.save_as_mainfile(filepath=str(root/'rig.blend'), compress=False)
 """
 
 
@@ -72,6 +77,10 @@ def main(blender, proof):
             assert result['ok'] and res.returncode == 0, result
             assert result['data']['source_unchanged'] and result['data']['source_sha256'] == expected
             assert Path(result['artifacts'][f'{domain}-report.json']).is_file()
+        if domain == 'rig' and expected is None:
+            assert reason == 'UNSUPPORTED' and result['artifacts'] == {}, result
+            checks[label] = result['error']
+            return None
         job = Path(result['artifacts']['job_directory'])
         assert json.loads((job/'status.json').read_text())['state'] == ('failed' if reason else 'succeeded')
         assert not list(job.rglob('*.blend*'))
@@ -85,17 +94,22 @@ def main(blender, proof):
     node = call('node','node',source,source_sha)
     cube_slots = next(row['slots'] for row in node['material_bindings'] if row['object']=='Cube')
     assert cube_slots == [{'material':'WitnessSurface','link':'DATA'}],cube_slots
-    rig = call('rig','rig',source,source_sha)
+    rig_source = proof / 'rig.blend'
+    rig_sha = sha(rig_source)
+    rig = call('rig','rig',rig_source,rig_sha)
+    call('rig', 'rig-compressed', source, source_sha, 'UNSUPPORTED')
     assert any(row['object']=='InspectRig' and row['bones'][0]['name']=='WitnessBone' for row in rig['rigs']),rig['rigs']
     for domain in ('model','node','rig'):
-        call(domain, f'{domain}-wrong-sha', source, '0'*64, 'CONFLICT')
-        call(domain, f'{domain}-missing-sha', source, None, 'INVALID_REQUEST')
+        admitted_source, admitted_sha = (rig_source, rig_sha) if domain == 'rig' else (source, source_sha)
+        call(domain, f'{domain}-wrong-sha', admitted_source, '0'*64, 'CONFLICT')
+        call(domain, f'{domain}-missing-sha', admitted_source, None,
+             'UNSUPPORTED' if domain == 'rig' else 'INVALID_REQUEST')
         call(domain, f'{domain}-external', external, external_sha, 'UNSUPPORTED')
-        with source.open('r+b'):
-            call(domain, f'{domain}-writer', source, source_sha, 'CONFLICT')
+        with admitted_source.open('r+b'):
+            call(domain, f'{domain}-writer', admitted_source, admitted_sha, 'CONFLICT')
     call('model','model-external-ocio',source,source_sha,'UNSUPPORTED',
          dict(env,OCIO=str(proof/'must-not-be-read.ocio')))
-    assert sha(source) == source_sha and sha(external) == external_sha
+    assert sha(source) == source_sha and sha(external) == external_sha and sha(rig_source) == rig_sha
     assert not (proof/'must-not-be-read.png').exists()
     (proof/'acceptance.json').write_text(json.dumps({
         'checks':checks, 'base_and_evaluated_faces':[6,12],
