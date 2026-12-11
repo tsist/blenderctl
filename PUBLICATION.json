@@ -1,12 +1,12 @@
 {
   "repository": "blenderctl",
-  "release": "1.0.0",
-  "cli": "1.0.0",
+  "release": "1.0.1",
+  "cli": "1.0.1",
   "distribution": "0.1.3",
   "addon": "1.0.0",
   "template_library": "0.1.0",
   "skill_bundle": "0.10.0",
-  "runtime_identity": "01c7bd769fb9408e996838a0318d8a4950c80c320da6146061aae9ead5aafc84",
+  "runtime_identity": "f5038f1d9c43007f4b8f897c9b623319725a8ba6e0f7871be438d4d1c0a5c53b",
   "runtime_files": 436,
   "license": "GPL-3.0-or-later",
   "files": [
@@ -42,8 +42,8 @@
     },
     {
       "file": "CHANGELOG.md",
-      "sha256": "15dbd8030f9050f0a9796b30c9651b77ff199eef4f84b8aaa609329bb98153ab",
-      "bytes": 6124
+      "sha256": "172149ccdabe6ce2bc8878ff362b1c89f62bc0fa98f0ea427baac559fdeeef25",
+      "bytes": 6298
     },
     {
       "file": "CONTRIBUTING.md",
@@ -57,12 +57,12 @@
     },
     {
       "file": "README.md",
-      "sha256": "996a468122e8bdcb661f6913878697110b2f88e504b179f7576d0fb2bffb6728",
+      "sha256": "ff616df392cb7c1a32d247a923a1d6a473640e045a9a97c89174a4004b678b3e",
       "bytes": 7582
     },
     {
       "file": "README.zh-CN.md",
-      "sha256": "d529cd718fdfb62914621e1e6635112af4abb57163e5a74f4d6b987e62a5581f",
+      "sha256": "a526982d17288b25a381ef8e9b34bc52f1483c5c80656f6271f10bb21d31bb81",
       "bytes": 6395
     },
     {
@@ -107,8 +107,13 @@
     },
     {
       "file": "docs/MATERIAL_WORKFLOW.md",
-      "sha256": "69af8711020be426cdd0d5184b83f9962cd35bb70449b5f0dafeaec8a6b0ab60",
-      "bytes": 5032
+      "sha256": "3dde1110925d73db8ded557cd55f7664b0f7b80ec68e6de98d18071a0ae11e94",
+      "bytes": 5370
+    },
+    {
+      "file": "docs/PROCEDURAL_MATERIALS.md",
+      "sha256": "b06b0760ac14fab8ba4bc44b2675f63fc430005183ce68da0fc4f365251fe8b7",
+      "bytes": 7556
     },
     {
       "file": "docs/PRODUCTION.md",
@@ -377,8 +382,8 @@
     },
     {
       "file": "docs/cli/schemas/execution-contract.schema.json",
-      "sha256": "6ab79463896df95d6acabbaa1d790ded61d059afa0c76e95d6ad54a20b366125",
-      "bytes": 24846
+      "sha256": "749f22437c50259d941a07be600265fba40d18bc4faa4e0b41cc0c808892eb7b",
+      "bytes": 35823
     },
     {
       "file": "docs/cli/schemas/extension-approval-receipt.schema.json",
@@ -539,6 +544,31 @@
       "file": "docs/cli/schemas/material-compact-result.schema.json",
       "sha256": "67132fca3f5201345bc3632f35a0832676b208fb20f3e753bcff0d7e77ce9c10",
       "bytes": 1263
+    },
+    {
+      "file": "docs/cli/schemas/material-procedural-export-request.schema.json",
+      "sha256": "8292fbb64677b48d8d8c249379aba1baf0cbaeeccc1ab48db9ed31c06a540a86",
+      "bytes": 10822
+    },
+    {
+      "file": "docs/cli/schemas/material-procedural-export-settings.schema.json",
+      "sha256": "900b06922432c49c8ac4495f4babac5aa9185f10293d33bbe1cb79ad8674aa90",
+      "bytes": 1111
+    },
+    {
+      "file": "docs/cli/schemas/material-procedural-manifest.schema.json",
+      "sha256": "93e78d777faf19be34c44941231d301ce1510bed3fe7ca2b5bf520121a04e2c6",
+      "bytes": 53167
+    },
+    {
+      "file": "docs/cli/schemas/material-procedural-report.schema.json",
+      "sha256": "17cb5ca2a52cc785b5f5d2ae1dfde254db0b2c24b225d4dd277bdb83c7b621a0",
+      "bytes": 1921
+    },
+    {
+      "file": "docs/cli/schemas/material-procedural-run-request.schema.json",
+      "sha256": "5dc80632c60637d332f02e047f58cd12338c2e58142d7c912f4d689404a7808c",
+      "bytes": 70884
     },
     {
       "file": "docs/cli/schemas/material-run-request.schema.json",
@@ -717,8 +747,8 @@
     },
     {
       "file": "docs/cli/schemas/request.schema.json",
-      "sha256": "73c5e089f5d37b72ec1507fcb0a9b3d0a9c6dfcd17f327674ac487d3328ff5f6",
-      "bytes": 1293692
+      "sha256": "961ced6042ff5659774068c84fe416e4dad4202faaf6fc6fa2f9a38cb17c7361",
+      "bytes": 1294573
     },
     {
       "file": "docs/cli/schemas/resource-budget.schema.json",
@@ -987,7 +1017,7 @@
     },
     {
       "file": "scripts/verify_release.py",
-      "sha256": "a31a1fbade7dec40657b539cb42bf6e0ccab0768226cdedc8a711415ad23a520",
+      "sha256": "52a3d9c07430f67b53357404c0e0053f0edf2ba7a80fcda8d403b878966fbdaf",
       "bytes": 4934
     },
     {
@@ -1128,7 +1158,7 @@
     {
       "file": "skills/blender-rigging/SKILL.md",
       "sha256": "e5dbd189a2b25a742a2ebf56a2dc34f4a22f2e6a7fde68f6fd6181053bc1bb5c",
-      "bytes": 14325
+      "bytes": 16171
     },
     {
       "file": "skills/blender-rigging/agents/openai.yaml",
@@ -1143,7 +1173,7 @@
     {
       "file": "skills/blender-rigging/references/face-correctives-and-controls.md",
       "sha256": "fabd81bf131d58b5517855d0baa1651e1635945e98afb601636cf98bf7cb2480",
-      "bytes": 7118
+      "bytes": 9206
     },
     {
       "file": "skills/blender-rigging/references/game-assets-and-runtime.md",
@@ -1153,7 +1183,7 @@
     {
       "file": "skills/blender-rigging/references/garments-accessories-and-dynamics.md",
       "sha256": "e5b0381cf568babb8b2ff4c48d5208bb9ee1c6e0bf0aed582e24880998b166c4",
-      "bytes": 6928
+      "bytes": 14463
     },
     {
       "file": "skills/blender-rigging/references/retargeting-and-cli-operations.md",
@@ -1418,7 +1448,7 @@
     {
       "file": "skills/manifest.json",
       "sha256": "ed1d63367a6dc43b13c794c8e1778431d1b99f869bab15ee16afabf95f095697",
-      "bytes": 1771
+      "bytes": 1804
     },
     {
       "file": "skills/requirements-images.txt",
@@ -1447,7 +1477,7 @@
     },
     {
       "file": "templates/video/template_library.py",
-      "sha256": "0a0e67367a7adecb0e1ea62419edf6f8e4a0a16e6edefb9ec8e1e49f987c972e",
+      "sha256": "c5df477352e168736065239c894f0158ff247840af24d763efffacddefa6e3ff",
       "bytes": 32601
     },
     {
@@ -1499,6 +1529,16 @@
       "file": "tests/test_job_bridge.py",
       "sha256": "41bdd6e7df2174aca56d7075ffc494a348b49a17d2faea908cd429e36f82407c",
       "bytes": 8838
+    },
+    {
+      "file": "tests/test_material_procedural_routes.py",
+      "sha256": "2ae1245572306b5d6b014f079e924a7056feb03688797e03720f5be3d0c1f9e3",
+      "bytes": 18945
+    },
+    {
+      "file": "tests/test_material_procedural_signals.py",
+      "sha256": "9da56b6fe1eaf755db5c2a011b36cff4d4c30df3b68f98f792ba8e1c9fef4ba2",
+      "bytes": 29154
     },
     {
       "file": "tests/test_production_hard_surface.py",
@@ -1732,8 +1772,8 @@
     },
     {
       "file": "tools/blenderctl/cli.py",
-      "sha256": "f69ec3c8bf76096369010e80fed3401c890ce7bb53c85dc9439832bc73198810",
-      "bytes": 55592
+      "sha256": "ae50fb08d98534371cb9c5670975f7f0b0a0ed6d76d2c1f2f816a998a9e4e983",
+      "bytes": 57368
     },
     {
       "file": "tools/blenderctl/collection_local.py",
@@ -2613,7 +2653,7 @@
     {
       "file": "tools/blenderctl/nodes.py",
       "sha256": "199218a7e6b94bb16ec97f20f27c1648308ffec057ee0ebb4a2fd98ab435f649",
-      "bytes": 28983
+      "bytes": 29097
     },
     {
       "file": "tools/blenderctl/operations.py",
@@ -2782,7 +2822,7 @@
     },
     {
       "file": "tools/blenderctl/protocol.py",
-      "sha256": "85324defb1df11ee429875bcec1225cb7a2e07fd596c8919da52353e6086ce22",
+      "sha256": "63671a44f1367b68637d2c5da10ef7693e84b7bc05b38cdf8f6b3018b0de1ea4",
       "bytes": 40622
     },
     {
@@ -2883,7 +2923,7 @@
     {
       "file": "tools/blenderctl/rendering.py",
       "sha256": "66e7d4a8f062d8dfa59dc55cf800f842661b3d21a69706decced3926f40f3d8d",
-      "bytes": 35406
+      "bytes": 35596
     },
     {
       "file": "tools/blenderctl/resource_leases.py",
@@ -3094,6 +3134,11 @@
       "file": "tools/blenderctl/telemetry.py",
       "sha256": "d705892949f28c13dfc91e20072989a7e7537aa77407c9e6fed1abe4554cf452",
       "bytes": 2578
+    },
+    {
+      "file": "tools/blenderctl/tests/material_procedural_optics.py",
+      "sha256": "3ae81fa36c27d7333786034cb285b6a294054d4e45591910650a68051dbab2bf",
+      "bytes": 11244
     },
     {
       "file": "tools/blenderctl/timing.py",

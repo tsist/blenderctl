@@ -106,7 +106,9 @@
         "compositing.template-run",
         "compositing.batch",
         "compositing.study",
-        "production.run"
+        "production.run",
+        "material.procedural-run",
+        "material.procedural-export"
       ]
     },
     "params": {
@@ -32345,6 +32347,44 @@
               "domain",
               "request"
             ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "material.procedural-run"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "params"
+        ],
+        "properties": {
+          "params": {
+            "$ref": "material-procedural-run-request.schema.json#/properties/params"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "material.procedural-export"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "params"
+        ],
+        "properties": {
+          "params": {
+            "$ref": "material-procedural-export-request.schema.json#/properties/params"
           }
         }
       }

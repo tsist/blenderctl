@@ -7,7 +7,7 @@ from pathlib import Path
 import time
 import uuid
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 SCHEMA = "1.0"
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_BLENDER = ROOT / "runtime/blender/releases/5.3.0/blender-5.3.0-windows-x64/blender.exe"

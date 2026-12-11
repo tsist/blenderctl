@@ -1,3 +1,7 @@
+# 1.0.1
+
+- Restore the `material procedural-run` and `material procedural-export` CLI commands, their public request schemas, and host-only discovery for Linux and Windows.
+
 # 1.0.0 — 2026-12-01
 
 - Connect Hard Surface Workflow 0.3.8 signed loop previews and new-edge selection to the public model commands. The inspected file, topology and planned geometry are checked at commit time.
