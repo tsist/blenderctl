@@ -6,6 +6,12 @@ from _blendfile_header import BlendFileHeader, BlendHeaderError
 from protocol import Failure
 
 
+def open_trusted_full_scene(path):
+    from linux_file_guard import require_self_contained_blend
+    bpy.ops.wm.open_mainfile(filepath=path, load_ui=False, use_scripts=False)
+    require_self_contained_blend(bpy)
+
+
 def unsupported(message):
     raise Failure("UNSUPPORTED", "Linux rig fixture: " + message)
 

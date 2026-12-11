@@ -62,8 +62,8 @@ def main(blender, proof):
     argv = [sys.executable, '-B', str(CLI), '--blender', str(blender), '--jobs-dir', str(proof/'jobs')]
     checks = {}
 
-    def call(domain, label, file, expected, reason=None, extra_env=None):
-        args = [*argv, domain, 'inspect', str(file)]
+    def call(domain, label, file, expected, reason=None, extra_env=None, *, action='inspect'):
+        args = [*argv, domain, action, str(file)]
         if expected:
             args += ['--expected-sha256', expected]
         res = subprocess.run(args, env=extra_env or env, capture_output=True, text=True, timeout=45)
@@ -75,10 +75,11 @@ def main(blender, proof):
             assert f'{domain}-report.json' not in result['artifacts'], result
         else:
             assert result['ok'] and res.returncode == 0, result
+            assert result['command'] == f'{domain}.{action}', result
             assert result['data']['source_unchanged'] and result['data']['source_sha256'] == expected
             assert Path(result['artifacts'][f'{domain}-report.json']).is_file()
-        if domain == 'rig' and expected is None:
-            assert reason == 'UNSUPPORTED' and result['artifacts'] == {}, result
+        if expected is None and (domain == 'rig' or action == 'inspect-trusted'):
+            assert result['artifacts'] == {}, result
             checks[label] = result['error']
             return None
         job = Path(result['artifacts']['job_directory'])
@@ -107,6 +108,33 @@ def main(blender, proof):
         call(domain, f'{domain}-external', external, external_sha, 'UNSUPPORTED')
         with admitted_source.open('r+b'):
             call(domain, f'{domain}-writer', admitted_source, admitted_sha, 'CONFLICT')
+    call('scene', 'scene-compressed', source, source_sha, 'UNSUPPORTED')
+    alias = proof / 'source-alias.blend'
+    alias.symlink_to(source)
+    for domain in ('scene', 'rig'):
+        trusted = 'inspect-trusted'
+        report = call(domain, f'{domain}-trusted', source, source_sha, action=trusted)
+        if domain == 'scene':
+            assert {'InspectRig', 'Cube'} <= {obj['name'] for obj in report['objects']}
+        else:
+            assert any(r['object'] == 'InspectRig' and r['bones'][0]['name'] == 'WitnessBone'
+                       for r in report['rigs'])
+        call(domain, f'{domain}-trusted-missing-sha', source, None, 'INVALID_REQUEST', action=trusted)
+        call(domain, f'{domain}-trusted-wrong-sha', source, '0'*64, 'CONFLICT', action=trusted)
+        call(domain, f'{domain}-trusted-symlink', alias, source_sha, 'CONFLICT', action=trusted)
+        call(domain, f'{domain}-trusted-external', external, external_sha, 'UNSUPPORTED', action=trusted)
+        call(domain, f'{domain}-trusted-ocio', source, source_sha, 'UNSUPPORTED',
+             dict(env, OCIO=str(proof/'must-not-be-read.ocio')), action=trusted)
+        with source.open('r+b'):
+            call(domain, f'{domain}-trusted-writer', source, source_sha, 'CONFLICT', action=trusted)
+    request = proof / 'trusted.request.json'
+    request.write_text(json.dumps({'schema_version':'1.0', 'command':'scene.inspect-trusted',
+                                   'params':{'file':str(source), 'expected_sha256':source_sha}}))
+    programmatic = subprocess.run([*argv, 'request', str(request)], env=env, capture_output=True,
+                                  text=True, timeout=45, check=True)
+    programmatic = json.loads(programmatic.stdout)
+    assert programmatic['ok'] and programmatic['command'] == 'scene.inspect-trusted'
+    assert programmatic['data']['source_sha256'] == source_sha
     call('model','model-external-ocio',source,source_sha,'UNSUPPORTED',
          dict(env,OCIO=str(proof/'must-not-be-read.ocio')))
     assert sha(source) == source_sha and sha(external) == external_sha and sha(rig_source) == rig_sha

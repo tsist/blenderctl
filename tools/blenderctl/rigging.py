@@ -401,8 +401,12 @@ def open_read_target(path):
     else:
         bpy.ops.wm.open_mainfile(filepath=path,load_ui=False,use_scripts=False)
 
-def inspect(params,job):
-    open_read_target(params['file'])
+def inspect(params, job, *, trusted_full_scene=False):
+    if trusted_full_scene:
+        from linux_rig_reads import open_trusted_full_scene
+        open_trusted_full_scene(params['file'])
+    else:
+        open_read_target(params['file'])
     if 'context' in params:scenes.activate(params['context'])
     update();report=state()
     import drivers

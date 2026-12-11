@@ -239,6 +239,12 @@ def main():
         elif command in ("asset.prepare", "asset.index"):
             import assets
             data = getattr(assets, command.split(".")[1])(request["params"], job)
+        elif command in ('scene.inspect-trusted', 'rig.inspect-trusted'):
+            if command == 'scene.inspect-trusted':
+                from scenes import inspect
+            else:
+                from rigging import inspect
+            data = inspect(request['params'], job, trusted_full_scene=True)
         elif command in ('scene.prepare','scene.inspect'):
             import scenes
             data=getattr(scenes,command.split('.')[1])(request['params'],job)

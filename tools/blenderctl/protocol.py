@@ -21,6 +21,11 @@ HOST_COMMANDS = ("pipeline.plan", "pipeline.run", "pipeline.resume", "asset.plan
 COMMANDS = ("doctor", "capabilities", "inspect", "query", "diff", "dependency.audit", "validate", "identity.prepare", "asset.prepare", "asset.index", "scene.prepare", "scene.inspect", "model.prepare", "model.inspect", "node.prepare", "node.inspect", "material.preview", "texture.bake", "rig.prepare", "rig.inspect", "rig.package", "animation.sample", "simulation.prepare", "simulation.inspect", "simulation.bake", "render.devices", "render.run", "media.prepare", "media.export", "exchange.formats", "exchange.analyze", "exchange.export", "exchange.import", "exchange.convert", "extension.inspect", "extension.prepare", "extension.run", "probe", *HOST_COMMANDS)
 
 
+TRUSTED_INSPECTIONS = {
+    "scene.inspect-trusted": "scene.inspect",
+    "rig.inspect-trusted": "rig.inspect",
+}
+COMMANDS = (*COMMANDS, *TRUSTED_INSPECTIONS)
 HOST_COMMANDS = (*HOST_COMMANDS, 'asset.preview.batch')
 COMMANDS = (*COMMANDS, 'asset.preview.prepare', 'asset.preview.batch', 'dependency.plan-relink', 'dependency.prepare', 'project.link.prepare', 'project.override.prepare', 'project.override.resync')
 COMMANDS = (*COMMANDS, 'tracking.prepare', 'tracking.inspect', 'tracking.solve')
@@ -149,6 +154,12 @@ def validate(request):
     if not isinstance(command, str) or command not in COMMANDS:
         raise Failure("INVALID_REQUEST", f"Unknown command: {command}")
     params = request.get("params", {})
+    if command in TRUSTED_INSPECTIONS:
+        if sys.platform != "linux":
+            raise Failure("UNSUPPORTED", "The trusted full-scene inspection profile requires Linux")
+        if not isinstance(params, dict) or not params.get("expected_sha256"):
+            raise Failure("INVALID_REQUEST", "Trusted full-scene inspection requires expected_sha256")
+        command = TRUSTED_INSPECTIONS[command]
     if command == 'hair.run':
         from hair_public import normalize
         return {'schema_version': SCHEMA, 'command': command, 'params': normalize(params)}
@@ -558,7 +569,7 @@ def validate(request):
                 selector["library"] = os.path.normcase(str(Path(selector["library"]).resolve()))
     if command == "probe" and params.get("case") not in ("scene", "geometry", "nodes", "animation", "render", "exchange"):
         raise Failure("INVALID_REQUEST", "probe case must be scene/geometry/nodes/animation/render/exchange")
-    return {"schema_version": SCHEMA, "command": command, "params": params}
+    return {"schema_version": SCHEMA, "command": request["command"], "params": params}
 
 
 def timeout_value(value):

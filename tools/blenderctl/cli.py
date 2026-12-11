@@ -85,8 +85,13 @@ def parser():
     build.add_argument('--manifest',type=Path,required=True)
     build.add_argument('--file',help='optional existing blend; requires --expected-sha256')
     build.add_argument('--expected-sha256')
-    scene_inspect=scene_actions.add_parser('inspect',help='read scene/view-layer/instance state; never saves')
-    scene_inspect.add_argument('file');scene_inspect.add_argument('--expected-sha256');scene_inspect.add_argument('--context',type=Path,help='explicit read-only scene/view-layer/frame/selection context JSON')
+    for action, description in (
+            ('inspect', 'read scene/view-layer/instance state; never saves'),
+            ('inspect-trusted', 'Linux: open a trusted self-contained full scene for inspection')):
+        scene_inspect = scene_actions.add_parser(action, help=description)
+        scene_inspect.add_argument('file')
+        scene_inspect.add_argument('--expected-sha256')
+        scene_inspect.add_argument('--context', type=Path, help='explicit read-only scene/view-layer/frame/selection context JSON')
     model=sub.add_parser('model',help='bounded mesh/modifier/UV candidates and geometry diagnostics')
     model_actions=model.add_subparsers(dest='action',required=True,parser_class=Parser)
     model_build=model_actions.add_parser('prepare',help='model in a new candidate; existing input requires SHA256')
@@ -115,8 +120,14 @@ def parser():
     rig_actions=rig.add_subparsers(dest='action',required=True,parser_class=Parser)
     rig_build=rig_actions.add_parser('prepare');rig_build.add_argument('--manifest',type=Path,required=True);rig_build.add_argument('--file');rig_build.add_argument('--expected-sha256')
     rig_build.add_argument('--driver-profile',type=Path,help='source-bound native driver profile for explicit S08 adapters')
-    rig_inspect=rig_actions.add_parser('inspect');rig_inspect.add_argument('file');rig_inspect.add_argument('--expected-sha256');rig_inspect.add_argument('--context',type=Path)
-    rig_inspect.add_argument('--suggest-mapping',type=Path,help='JSON source/target armatures; suggestions are never applied')
+    for action, description in (
+            ('inspect', 'read skeleton, pose and binding reports'),
+            ('inspect-trusted', 'Linux: inspect a rig in a trusted self-contained full scene')):
+        rig_inspect = rig_actions.add_parser(action, help=description)
+        rig_inspect.add_argument('file')
+        rig_inspect.add_argument('--expected-sha256')
+        rig_inspect.add_argument('--context', type=Path)
+        rig_inspect.add_argument('--suggest-mapping', type=Path, help='JSON source/target armatures; suggestions are never applied')
     rig_package=rig_actions.add_parser('package',help='whole native rig project, byte-identical candidate and evaluated reopen witnesses')
     rig_package.add_argument('file');rig_package.add_argument('--expected-sha256',required=True);rig_package.add_argument('--manifest',type=Path,required=True);rig_package.add_argument('--driver-profile',type=Path,required=True);rig_package.add_argument('--simulation-receipt',type=Path)
     simulation=sub.add_parser('simulation',help='bounded physics/special-data candidates and verified cache receipts')
@@ -484,7 +495,7 @@ def main(argv=None):
                             params[field] = read_json(path)
                 if args.file:params['file']=args.file
                 if args.expected_sha256:params['expected_sha256']=args.expected_sha256
-                if args.action=='inspect' and args.context:params['context']=read_json(args.context)
+                if args.action in ('inspect', 'inspect-trusted') and args.context:params['context']=read_json(args.context)
                 if getattr(args,'resources',None):params['resources']=read_json(args.resources)
                 if getattr(args,'driver_profile',None):params['driver_profile']=read_json(args.driver_profile)
                 if getattr(args,'suggest_mapping',None):params['suggest_mapping']=read_json(args.suggest_mapping)

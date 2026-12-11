@@ -26,6 +26,21 @@ namespace checks protect input acceptance. An existing writer, changed or
 missing expected SHA, external references, required external resources, or an
 OCIO override is refused. This is not permission to open untrusted Blender files.
 
+For a trusted full project, the explicit Linux commands accept compressed
+Blender files and mixed scenes with materials, armatures, cameras and lights.
+They hold a read lease, verify the expected SHA-256, open the file in a fresh
+Blender process with scripts disabled, then check for external references.
+Only use this profile with trusted files. The default `scene inspect` and
+`rig inspect` retain their pre-open saved-block checks and bounded input rules.
+
+```sh
+python3 -B tools/blenderctl/cli.py --blender "$BLENDER" --jobs-dir "$JOBS" scene inspect-trusted "$FILE" --expected-sha256 "$SHA"
+python3 -B tools/blenderctl/cli.py --blender "$BLENDER" --jobs-dir "$JOBS" rig inspect-trusted "$FILE" --expected-sha256 "$SHA"
+```
+
+JSON clients can use `scene.inspect-trusted` or `rig.inspect-trusted` as the
+request command, with `file`, `expected_sha256` and the normal inspection context.
+
 Hard Surface release-bound selectors/geometry previews and any project writes,
 rendering, GPU or desktop actions are not enabled by this change. These
 inspectors describe the declared data; they do not certify self-intersections,

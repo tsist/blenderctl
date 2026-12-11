@@ -9,7 +9,7 @@ import time
 import traceback
 import uuid
 
-from protocol import (CODES, DEFAULT_BLENDER, DEFAULT_JOBS, DEFAULT_TRANSACTIONS, HOST_COMMANDS, OPERATIONS, Failure, atomic_json,
+from protocol import (CODES, TRUSTED_INSPECTIONS, DEFAULT_BLENDER, DEFAULT_JOBS, DEFAULT_TRANSACTIONS, HOST_COMMANDS, OPERATIONS, Failure, atomic_json,
                       DEPTH_COMMANDS,ESTIMATE_COMMANDS,RELIGHT_COMMANDS,SESSION_COMMANDS,SEQUENCE_COMMANDS,digest, envelope, read_json, timeout_value, validate)
 from processes import ProcessTree
 
@@ -261,7 +261,7 @@ def _execute_worker(job, parent_checkpoint=None):
     linux_native_inspect = sys.platform == "linux" and request["command"] in (
         "model.inspect", "node.inspect", "rig.inspect")
     linux_native = linux_native_inspect or (sys.platform == "linux" and
-        request["command"] in ("scene.inspect", "video.inspect", "video.run"))
+        request["command"] in ("scene.inspect", "video.inspect", "video.run", *TRUSTED_INSPECTIONS))
     linux_static_workflow = sys.platform == "linux" and request["command"] in (
         "compositing.inspect", "geometry.run", "lighting.run")
     linux_guarded = linux_native or linux_static_workflow or (sys.platform == "linux" and
@@ -338,7 +338,7 @@ def _execute_worker(job, parent_checkpoint=None):
             for d in (request['params']['manifest']['before'],request['params']['manifest']['after']):
                 protect(d,input_guards,checkpoint)
                 input_hashes[d['file']]=d['expected_sha256']
-        if request["command"] in ("modeling.run", "modeling.import-local", "camera.inspect", "compositing.run", "compositing.inspect", "compositing.template-save", "compositing.template-run", "compositing.batch", "compositing.study", "lighting.run", "lighting.inspect", "lighting.template-save", "lighting.template-edit", "lighting.batch", "uv.run", "uv.inspect", "uv.grid-transfer", "geometry.run", "geometry.inspect", "toon.run", "toon.inspect", "toon.template-save", "toon.template-edit", "toon.template-apply", "inspect", "project.verify", "project.prepare_copy", "tracking.prepare", "tracking.inspect", "tracking.solve", "asset.preview.prepare", "query", "diff", "dependency.audit", "dependency.plan-relink", "dependency.prepare", "project.link.prepare", "project.override.prepare", "project.override.resync", "validate", "identity.prepare", "asset.prepare", "asset.index", "scene.prepare", "scene.inspect", "model.prepare", "model.inspect", "qa.inspect", "video.run", "video.inspect", "node.prepare", "node.inspect", "material.preview", "material.run", "material.template-save", "material.batch", "material.study", "material.procedural-run", "material.procedural-export", "material.projection-bake", "texture.bake", "rig.prepare", "rig.inspect", "rig.package", "animation.sample", "animation.inspect", "animation.run", "animation.clip-apply", "simulation.prepare", "simulation.inspect", "simulation.bake", "render.run", "media.prepare", "media.export", "exchange.analyze", "exchange.export", "exchange.import", "exchange.convert", "extension.run", "extension.prepare"):
+        if request["command"] in (*TRUSTED_INSPECTIONS, "modeling.run", "modeling.import-local", "camera.inspect", "compositing.run", "compositing.inspect", "compositing.template-save", "compositing.template-run", "compositing.batch", "compositing.study", "lighting.run", "lighting.inspect", "lighting.template-save", "lighting.template-edit", "lighting.batch", "uv.run", "uv.inspect", "uv.grid-transfer", "geometry.run", "geometry.inspect", "toon.run", "toon.inspect", "toon.template-save", "toon.template-edit", "toon.template-apply", "inspect", "project.verify", "project.prepare_copy", "tracking.prepare", "tracking.inspect", "tracking.solve", "asset.preview.prepare", "query", "diff", "dependency.audit", "dependency.plan-relink", "dependency.prepare", "project.link.prepare", "project.override.prepare", "project.override.resync", "validate", "identity.prepare", "asset.prepare", "asset.index", "scene.prepare", "scene.inspect", "model.prepare", "model.inspect", "qa.inspect", "video.run", "video.inspect", "node.prepare", "node.inspect", "material.preview", "material.run", "material.template-save", "material.batch", "material.study", "material.procedural-run", "material.procedural-export", "material.projection-bake", "texture.bake", "rig.prepare", "rig.inspect", "rig.package", "animation.sample", "animation.inspect", "animation.run", "animation.clip-apply", "simulation.prepare", "simulation.inspect", "simulation.bake", "render.run", "media.prepare", "media.export", "exchange.analyze", "exchange.export", "exchange.import", "exchange.convert", "extension.run", "extension.prepare"):
             if linux_guarded:
                 from functools import partial
                 from linux_file_guard import LinuxFileGuard, LinuxGuardMonitor
