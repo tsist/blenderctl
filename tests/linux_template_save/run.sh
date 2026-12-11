@@ -4,7 +4,7 @@ umask 077
 root=$(realpath "$1")
 blender=$(realpath "$2")
 here=$(dirname "$(realpath "$0")")
-out=$(mktemp -d /tmp/material-case.XXXXXX)
+out=$(mktemp -d "${TMPDIR:-/tmp}/material-case.XXXXXX")
 mkdir -p "$out/config" "$out/resources"
 export BLENDER_USER_CONFIG="$out/config" BLENDER_USER_RESOURCES="$out/resources"
 "$blender" -b -t 1 --factory-startup --disable-autoexec --offline-mode --python-exit-code 5 -P "$here/fixture.py" -- "$root" "$out"

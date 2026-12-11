@@ -91,8 +91,22 @@ def parser():
     model_actions=model.add_subparsers(dest='action',required=True,parser_class=Parser)
     model_build=model_actions.add_parser('prepare',help='model in a new candidate; existing input requires SHA256')
     model_build.add_argument('--manifest',type=Path,required=True);model_build.add_argument('--file');model_build.add_argument('--expected-sha256')
+    model_build.add_argument('--flow-selection', type=Path)
     model_inspect=model_actions.add_parser('inspect',help='inspect base/evaluated geometry and UV; never saves')
     model_inspect.add_argument('file');model_inspect.add_argument('--expected-sha256');model_inspect.add_argument('--context',type=Path)
+    for name in ('flow-selection', 'geometry-audit', 'face-flow', 'surface-sweep', 'review-grid'):
+        model_inspect.add_argument('--' + name, type=Path, help='read-only hard-surface request JSON')
+    model_inspect.add_argument('--loop-cut', type=Path, help='preview a loop cut using a seed face or world-space ray')
+    flow_tools = model_actions.add_parser('flow-tools', help='describe the qualified hard-surface tool contract offline')
+    flow_mode = flow_tools.add_mutually_exclusive_group()
+    flow_mode.add_argument('--tool')
+    for name in ('review-grid', 'geometry-audit', 'face-flow'):
+        flow_mode.add_argument('--' + name, action='store_true')
+    panel = model_actions.add_parser('panel-controls', help='inspect or replay a saved Hard Surface Workflow panel request')
+    panel.add_argument('--params', required=True, type=Path, help='JSON request, with edition 0.3.8 for new work')
+    panel.add_argument('--output', type=Path, help='new .blend candidate for a mutating request')
+    from hard_surface_discovery import add_arguments as add_discover_arguments
+    add_discover_arguments(sub.add_parser('discover', help='list Hard Surface Workflow 0.3.8 actions and release requirements'))
     node=sub.add_parser('node',help='material/shader/compositor/geometry node candidates and reports')
     node_actions=node.add_subparsers(dest='action',required=True,parser_class=Parser)
     node_build=node_actions.add_parser('prepare');node_build.add_argument('--manifest',type=Path,required=True);node_build.add_argument('--file');node_build.add_argument('--expected-sha256');node_build.add_argument('--resources',type=Path)
@@ -317,6 +331,22 @@ def main(argv=None):
             args.blender = DEFAULT_BLENDER
         if args.compact and args.full:
             raise Failure('INVALID_REQUEST', 'Choose --compact or --full')
+        if args.command == 'discover':
+            from hard_surface_discovery import discover
+            print(json.dumps(envelope('discover', data=discover(args)), ensure_ascii=False, allow_nan=False))
+            return 0
+        if args.command == 'model' and args.action == 'flow-tools':
+            from flow_contract import describe
+            print(json.dumps(describe(args.tool, review_grid=args.review_grid, geometry_audit=args.geometry_audit,
+                                      face_flow=args.face_flow), ensure_ascii=False, allow_nan=False))
+            return 0
+        if args.command == 'model' and args.action == 'panel-controls':
+            if args.background or args.compact:
+                raise Failure('INVALID_REQUEST', 'Panel controls returns its own synchronized evidence envelope')
+            from panel_controls import run
+            result = run(args)
+            print(json.dumps(result, ensure_ascii=False, allow_nan=False))
+            return 0 if result['ok'] else CODES.get(result['error']['code'], 8)
         if args.command == 'video' and args.action == 'describe':
             if args.background or args.compact:raise Failure('INVALID_REQUEST','--async/--compact does not apply to video describe')
             from video_interface import describe
@@ -448,6 +478,10 @@ def main(argv=None):
                 request={'schema_version':SCHEMA,'command':'tracking.'+args.action,'params':params}
             elif args.command in ('scene','model','node','rig','simulation'):
                 params={'manifest':read_json(args.manifest)} if args.action in ('prepare','bake','package') else {}
+                if args.command == 'model':
+                    for field in ('flow_selection', 'geometry_audit', 'face_flow', 'surface_sweep', 'review_grid', 'loop_cut'):
+                        if path := getattr(args, field, None):
+                            params[field] = read_json(path)
                 if args.file:params['file']=args.file
                 if args.expected_sha256:params['expected_sha256']=args.expected_sha256
                 if args.action=='inspect' and args.context:params['context']=read_json(args.context)
