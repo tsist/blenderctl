@@ -2372,8 +2372,8 @@
     },
     {
       "file": "tools/linux_suite_overlay/README.md",
-      "sha256": "320429812758719da6d2f71b73ea636dc0cf9e57cd70937f30aae1aa73d4d492",
-      "bytes": 2611
+      "sha256": "9be7e5c192ac85da29108e3ef26a88495bccf7c6700dc68b4f116a466b9750a5",
+      "bytes": 3666
     },
     {
       "file": "tools/linux_suite_overlay/bin/blenderctl",
