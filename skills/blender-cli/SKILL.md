@@ -1,57 +1,153 @@
 ---
 name: blender-cli
-description: 使用 blenderctl 创建、检查、修改 Blender 工作副本，执行渲染、动画、模拟、格式交换与可恢复流水线；用于实际操作已保存工程并验证产物，不用于实时 GUI 操控或纯知识解释。
+description: 通过项目公共入口 blenderctl 查找动作、读取工程、在工作副本上执行修改、等待长作业、接手现场窗口并做独立重开与发布事务。只要实际读写 .blend、调度自研插件后台动作或核验交付产物就用它。
 metadata:
-  version: "0.2.0"
+  version: "1.3.0"
 ---
 
-# Blender CLI
+# Blender CLI 调用手册
 
-用公开 blenderctl 完成目标，以实际产物验收。配套基线为 CLI **0.54.1**、Material Workflow **0.7.0**，原生运行已验 Windows / Blender **5.2.1 LTS**；注册存在不代表功能、视觉或跨平台通过。
+本技能管怎么调 `./blenderctl.ps1`。本指南的硬表面生产流程在 Windows Blender `5.3.0` 验证。公开源码检出使用 `--blender` 指向已安装的 Blender，按当前发行说明准备专项运行时。下文中工作区内部目录、其他专项动作与现场联动属于对应工作区或独立发行的示例，使用前看当前发行的命令帮助。各工艺见对应专项技能，跨部门顺序见 [blender-work-methodology](../blender-work-methodology/SKILL.md)。
 
-## 定位工具
+## 第一步：用 discover 找到准确入口
 
-仓库根采用用户指定目录或 `BLENDERCTL_ROOT`，不假定个人磁盘布局；须含 `tools/blenderctl/cli.py` 与 `docs/cli/schemas/`。Python 3.12+；Blender 必须通过 `--blender` 显式绑定本机可执行文件；`BLENDER_PATH` 仅可作为传给该参数的 shell 变量，本快照不会自动读取它。缺运行时如实报告，不擅自下载、安装或替换环境。
+公开 1.0.0 的 `discover` 覆盖硬表面。先查动作与参数，再用当前发行的启动器执行。
 
 ```powershell
-$root = $env:BLENDERCTL_ROOT
-$ctl = Join-Path $root 'blenderctl.ps1'
-& $ctl --version
-python '<技能目录>\scripts\discover.py' --root $root --command material.run
-& $ctl material describe --operation study --section study
+$ctl = './blenderctl.ps1'
+
+# 查看硬表面动作
+& $ctl discover --product hard-surface --actions
+
+# 精确查询环切动作并运行返回的参数帮助
+$d = & $ctl discover --action hard_surface.execute/native.loop_cut_slide | ConvertFrom-Json
+$item = $d.data.actions.items[0]
+$launcher = $item.launchers[0]
+$helpArgv = $launcher.argv
+$program = $helpArgv[0]
+$helpArgs = $helpArgv[1..($helpArgv.Count - 1)]
+& $program @helpArgs
 ```
 
-发现脚本读取公开合同，不启动 Blender或认证 GUI 状态；安装到其他目录后仍用显式 root/环境变量。按需查[领域导航](references/domains.md)、当前帮助与 Schema，不重复灌入全量节点树或默认字段。
+1. 读 `launchers` 中各入口的 `arguments`、`request_schema` 与 `output`。有多版本时用 `--edition` 查看指定版。无可调用入口时读取动作说明。
+2. 沿 `command_argv` 提供所需参数。用 `request` 执行时，按 `request_command`、`request_schema` 和 `request_fields_path` 构造 JSON，或直接采用预览返回的提交请求。
+3. 其他部门先查询当前安装发行的子命令 `--help`，再按可用的 `describe` 与 Schema 确定参数。
 
-先从当前索引、领域describe或命令help的真实返回确认接口，再定位真实Schema路径；不猜命令、文件名或报告字段层级。同任务记录已读接口、版本、Schema路径/SHA和适用输入，未变化时保留摘要与引用；版本、输入或外部文件变化后复读受影响章节。`--compact`仅按实际支持的材质接口使用，不假定extension.run、project.verify等支持。
+### 环切的签名预览与冷开回选
 
-## 材质工作单元
+通过 `discover --product hard-surface --actions`、`model flow-tools --tool native.loop_cut_slide` 查实际可用版本和字段。Hard Surface Workflow 0.3.8 可从面号、有向边或世界射线做只读环切预览，由签名请求提交新候选，再用 `model inspect --flow-selection` 在单独作业回选新增边。公开示例生成三条环线并核对 12 条新边与源文件哈希。[签名环切与可运行示例](references/loop-cut.md)
 
-单目标 `material.run`，明确多对象/槽/面清单 `material.batch`，有限数值对照 `material.study`，结构导出 `material.template-save`。先 `material describe` 获取相关章节或完整请求；`--section` 与 `--schema` 不同时给。
+### 贴面扫掠的只读预览与提交
 
-study 点名 assignment/layer，最多8候选、每候选6视图、总32视图。参数仅含 normal_strength、roughness、metallic、ior、coat_weight、coat_roughness、coat_ior；White 只隔离点名层颜色。先读差异/语义风险/无效旋钮和进度，再看图人工判断。贴图覆盖 roughness 常量时，scale/bias 用 run/batch。
+Hard Surface Workflow `0.3.7` 在 Windows Blender `5.3.0` build `02f0899d78e3` 上提供 `surface_sweep`。锁站、圆弯、斜接、矩形和空心管的世界毫米配方见 [硬表面扫掠实跑例](https://github.com/tsist/blender-hard-surface-workflow/blob/main/skills/blender-hard-surface-modeling/SKILL.md#用命名站位做贴面扫掠)。
 
-材质执行/读取优先 `--compact`，完整结果仍在磁盘，摘要含 file/SHA/bytes 引用。显示失败不重新制作。长任务用同一 jobs 根的 `job wait <id> --wait-seconds 30`（0–55秒），仍运行时读真实阶段/恢复引用，不重复提交。
+```powershell
+$ctl = './blenderctl.ps1'
+& $ctl discover --product hard-surface
+& $ctl model flow-tools --tool surface_sweep
 
-## 执行与验收
+# $src 为源 .blend，$reqJson 为 {object, params} 请求，$manifest 为新的清单文件
+# $context 从model inspect 核对，含 scene、view_layer、frame、mode、active_object、selected_objects
+$sha = (Get-FileHash -LiteralPath $src -Algorithm SHA256).Hash.ToLowerInvariant()
+$inspection = & $ctl model inspect $src --expected-sha256 $sha --surface-sweep $reqJson | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0 -or -not $inspection.ok) { throw ($inspection.error | ConvertTo-Json -Compress) }
+$request = Get-Content -LiteralPath $reqJson -Raw | ConvertFrom-Json -AsHashtable
+$request.params.expected_preview_signature = $inspection.data.surface_sweep.preview_signature
+$null = $request.params.Remove('preview')
+@{context = $context; operations = @(@{
+    op = 'hard_surface.stack'
+    object = $request.object
+    tool = 'surface_sweep'
+    params = $request.params
+})} | ConvertTo-Json -Depth 32 | Set-Content -LiteralPath $manifest -Encoding utf8
+& $ctl model prepare --file $src --expected-sha256 $sha --manifest $manifest
+```
 
-先核对 Scene/View Layer、对象/槽/面、模式、共享数据、依赖及实际名称。CLI 的 `SAVED_DISK_V1` 看不到未保存 GUI 编辑，跨入口用独立持久快照。
+`model inspect` 预览回执给出 `preview_signature`，填入提交的 `params.expected_preview_signature`。更新已有扫掠时，预览请求还需在 `params.expected_signature` 带上该输出最近提交的 `signature`，保持站位名、顺序和锁定边界，每次只改单个未锁站；提交时仍须使用刚预览的签名。按 `artifacts` 打开候选，检查几何与新签名。预览后若母壳或配方变化，重新预览并核对差异。
 
-输入绝对路径、真实 SHA 和完整资源清单，不默认空资源。修改产生新候选，源保持不变。新批次指定独立 `--jobs-dir`，事务另指定并复用 `--transactions-dir`；全局选项在子命令之前，复杂请求用 UTF-8 JSON。
+在已存盘的工程中接手续改，`model panel-controls --params $inspectJson` 使用 `operation: "inspect-sweep"`、`edition: "0.3.7"`、绝对 `file`、`expected_sha256` 和 `object`（受管网格或其命名 Empty）。可加 `station_positions_mm` 指定一个站名及世界毫米坐标，例如 `{"Editable elbow":[-4,-5,36]}`。审看 `data.sweep_preview`，将 `data.commit_request` 原样存为 JSON 后运行 `model panel-controls --params $commitJson --output $newBlend`。该请求带 `operation: "commit-sweep"` 和 `expected.preview_sha256`。`$newBlend` 使用尚不存在的绝对路径，核对 `data.sweep_execution` 与 `data.independent_reopen.sweep`。 已存盘交接请求样例（`work/audit/<batch>/`）
 
-参数化复用实际存在的请求生成器/报告适配器，按当前Schema验证输出；缺失构建器是待开发能力，不编造命令或强制每例开发。UV修改优先当前model.prepare合同的uv.layer/uv.set，不为普通UV操作自写通用RNA签名。资源live/orphan分类须有引用证据并标未知项，孤立不等于可删除；封包保留相对依赖与复制关系，按实际修改影响面核对非目标数据。
+## 第二步：建批次目录，先读后改
 
-完整JSON留盘，交互返回实际报告路径、SHA及本次决策必要字段，按真实字段层级投影；不隐藏错误、异步未完状态或保护信息。
+每次任务在 `work/audit/<batch>/>/` 下建独立的 `jobs` 和 `transactions` 目录，全局参数统一放在子命令前面。
 
-同时检查退出码、JSON ok/error、整体及逐项状态、异步终态。提交成功/文件存在不等于验收；只消费已验证产物。独立重开核对目标及非目标，实际解码查看图像，动画/模拟检查关键和必要中间状态，交换用目标读取器验。技术、视觉及用户反馈分开记录。
+```powershell
+$batch = 'work/audit/<batch>/'
+$jobs  = Join-Path $batch 'jobs'
+$tx    = Join-Path $batch 'transactions'
+New-Item -ItemType Directory -Path $jobs, $tx -Force | Out-Null
 
-具体执行见[执行与验收](references/execution.md)。仅把当前 ALLOWED 命令放入 DAG；材质、事务、宿主管理及审阅入口独立。恢复/取消见[恢复与发布](references/recovery.md)：绑定源、资源、实现、任务和视图身份，不改旧 SHA；取消只作用于本任务作业。
+$src = '<PROJECT_ROOT>\work\lamp\source.blend'
+$sha = (Get-FileHash -LiteralPath $src -Algorithm SHA256).Hash.ToLowerInvariant()
 
-计时区分总墙钟、顶层作业和内部阶段；嵌套case/view已包含父级时不重复累加。工具秒数不能解释全部会话时间，缺遥测区间标未测，不归因模型、等待或GPU。历史耗时复盘仅提出待匹配验证的优化候选，原证未公开，不代表已实现提速；见[效率章节](../blender-work-methodology/references/efficient-work-units.md)。
+# 先只读摸清对象名、材质槽与外部引用
+& $ctl --jobs-dir $jobs inspect $src --expected-sha256 $sha
+& $ctl --jobs-dir $jobs scene inspect $src --expected-sha256 $sha
+```
 
-交付保留 blend、纹理、frames/VDB/usdc、缓存、回执及上游作业。先检查消费者再清理，缺全局反向消费者索引时注明影响面。资产命名/入库转[资产管理](../blender-asset-manager/SKILL.md)。无隔离不冒称隔离，未验平台/断电一致性/硬配额不得宣称支持，安全拒绝不能换入口绕过。
+先读结构报告再写修改请求，对象名、集合名、UV 层名和帧域全都从报告里实取。所有编辑命令都在新作业目录里生成工作候选（如 `model-candidate.blend`），原文件保持完好留作对照。
 
+## 第三步：提交请求与等待长作业
 
-## Video workflow in CLI 0.63.0
+- **短参数直接走命令行，复杂参数写 UTF-8 JSON**：写好 `{"schema_version": "1.0", "command": "领域.动作", "params": {...}}` 后运行 `& $ctl --jobs-dir $jobs request $reqFile`。命令行用空格和连字符（`project prepare-copy`），JSON 请求里用点号和下划线（`project.prepare_copy`）。
+- **用 `--compact` 省上下文**：跑 `material`、`geometry` 和 `model inspect` 时加上 `--compact`，终端直接拿精简摘要、源 SHA 和报告路径，完整 JSON 照常留在作业目录供随时按需细查。
+- **长作业用 `job wait` 等结果**：提交耗时渲染、烘焙或参数对比后，运行 `& $ctl --jobs-dir $jobs --compact job wait $jobId --wait-seconds 30`（单次最长 55 秒），一次拿回终态或当前做到第几项进度；还在跑就顺着同一个 `$jobId` 接着等。
 
-Use `video describe` for the current schema and [video editing](../blender-video-editing/SKILL.md) for editorial execution. Its template library is at `templates/video/cli.py` under `BLENDERCTL_ROOT`. Preserve implementation hashes and use the exact source release; independent specialty snapshots may share a version string while differing in code.
+## 第四步：接手打开的 Blender 窗口
+
+后台命令读的是磁盘快照；用户在打开的 Blender 5.3.0 窗口里做了手调时，先走对应插件的现场交接入口把改动收进工作副本：
+
+- **材质手调**：目标窗口挂好会话后，运行 `& $ctl material handoff-live --session-dir $sDir --session-id $sId --operation inspect` 核对，再用 `--operation submit --mode SINGLE`（或 `BATCH`）生成带 SHA 的工作副本继续往下做。
+- **相机、几何节点、绑定、合成与剪辑**：分别走 `camera session-live`、`geometry session-live`、`rigging-workflow session-live`、`compositing session-live` 和 `video inspect-live`（先运行各自 `--help` 看会话目录参数）。
+
+## 第五步：一键真视口快检、几何体检与冷重开
+
+每次跑完同时看 `$LASTEXITCODE` 和返回 JSON 里的 `ok`。`ok` 为 `true` 时，顺着 `artifacts` 给出的路径取候选文件接着用；`ok` 为 `false` 时先读 `error` 和作业目录日志定位原因。
+
+1. **一键聚焦与真视口 4 视角快检（推荐优先）**：任何建模、绑定、UV、材质、布光迭代后，直接用隔离桌面真视口秒出预览图（0 弹窗/0 抢焦点，纯只读不改源 `.blend`，自动控图 ≤ 2048px）：
+   ```powershell
+   # 默认 Quad 四视角（顶/前-Y/右+X 正交 + 前3/4 透视）实体+45%半透明线框
+   & $ctl --jobs-dir $jobs --compact preview $candidate --output "$batch\quad_wire.png"
+
+   # 聚焦单个零件/集合：默认保留上下文查穿插；加 --isolate 独显目标但保留灯光世界
+   & $ctl --jobs-dir $jobs --compact preview $candidate --objects "Body,Handle" --isolate --mode matcap
+
+   # 同机位四阶段联检板（大形 / 半透明线框 / LookDev / Cycles DLSS 或 OptiX 回退）
+   & $ctl --jobs-dir $jobs --compact preview $candidate --compare-modes solid,solid_wire,material,rendered --view front_3q
+
+   # 其他专业检查模式与热会话复用
+   # --mode: wireframe(--xray) | solid(--solid-color random) | solid_wire(--wire-opacity 0.45) | matcap | face_orientation | material(--wire-overlay 0.35) | rendered(--render-engine cycles|eevee --denoiser auto|dlss|optix --strict-denoiser)
+   # 多轮迭代免冷启动：preview session start -> preview $file --session <id> [--framing-from prior.json] -> preview session stop <id>
+   ```
+2. **通用几何体检**：在白模里程碑、外部生成导入初筛或正式交付前，对保存好的 `.blend` 跑一次只读体检：
+   ```powershell
+   & $ctl --jobs-dir $jobs --compact model inspect $candidate --expected-sha256 $cSha --qa-profile game
+   ```
+   按用途选 `game`、`render`、`mobile_strict` 或 `print`。报告把负缩放、法线粗糙度贴图误设 `sRGB`、使用中的空材质槽、丢贴图归进 `hard_blockers`（先修清再往下交），把共面闪烁、浮空件、对称 UV 重叠、多边面归进 `review_signals` 供结合画面判断。属于无争议的纯数据贴图色彩空间或未用空材质槽，可在 `model prepare` 里加 `{"op": "qa.fix_safe", "profile": "game", "dry_run": false}` 在新副本上一键修好。
+3. **另起进程冷重开并看真图**：交付前对最终候选再跑一次 `inspect` 或 `project verify`（核对完整外部资源清单，包括贴图、VDB、USD 与模拟缓存），动画抽查关键帧数值，视觉任务用 `preview` 或正式渲染核对代表画面。
+
+## 第六步：中断续跑与正式发布
+
+- **续跑**：`pipeline` 或 `workflow` 中断后，用原 `--jobs-dir` 跑 `pipeline resume <job_id>` 或 `workflow resume` 重评未完步骤；单步命令修好输入后从源副本重新提交。
+- **发布到正式位置或资产库**：工作候选验收通过后，写新文件用 `project plan-copy`，覆盖已授权目标或发布进 `<ASSET_LIBRARY_ROOT>` 走 `asset plan` 加 `transaction apply`（全程保持同一个 `--transactions-dir`）。细节见 [恢复与发布](references/recovery.md)。
+
+## 例子：给一件道具做交付前体检并修好贴图色彩空间
+
+接到任务：「检查 `work/prop/dial.blend` 能不能按游戏资产交付，修好无争议的小毛病。」
+
+1. 建批次目录 `work/audit/<batch>/`，算出 `dial.blend` 的小写 SHA256。
+2. 查帮助确认参数：`& $ctl model inspect --help`。
+3. 跑体检：`& $ctl --jobs-dir $jobs --compact model inspect $src --expected-sha256 $sha --qa-profile game`。
+4. 看返回：`ok` 为 `true`，`qa-report.json` 提示法线贴图误标成了 `sRGB` 且多出两个未使用的空材质槽，其余拓扑与 UV 正常。
+5. 写一份 `manifest.json` 放入 `{"operations": [{"op": "qa.fix_safe", "profile": "game", "dry_run": false}]}`，运行 `& $ctl --jobs-dir $jobs model prepare --file $src --expected-sha256 $sha --manifest $manifest`。
+6. 从返回 `artifacts` 取出新生成的 `model-candidate.blend` 和它的新 SHA，另跑一次 `model inspect --qa-profile game` 冷重开复查，`hard_blockers` 清零，连同候选路径和体检报告交给资产入库部门。
+
+## 参考
+
+- [命令写法、请求 JSON 与建模 UV 扩展](references/execution.md)
+- [流水线、错误码、脚本回执与事务发布](references/recovery.md)
+- [子命令与专项分派速查表](references/domains.md)
+- [契约文档与 Schema 索引](references/sources.md)
+- 离线契约速查脚本：`scripts/discover.py` · 最小流水线样例：`assets/studio-pipeline.json`
+
+维护：唯一维护源是 `./.agents/skills/blender-cli/`，改完运行同步脚本更新各镜像。

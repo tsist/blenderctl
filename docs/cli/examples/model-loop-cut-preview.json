@@ -1,0 +1,10 @@
+{
+  "object": "CurvedOpen",
+  "seed_face": 2,
+  "params": {
+    "direction_vertices": [2, 3],
+    "cuts": 3,
+    "center": true,
+    "preserve_shape": true
+  }
+}
