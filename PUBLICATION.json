@@ -6,7 +6,7 @@
   "addon": "1.0.0",
   "template_library": "0.1.0",
   "skill_bundle": "0.10.0",
-  "runtime_identity": "45a3f178ddd1148034fb3213f8c6e3125ab9e6998714c8b85226a5932090ba0d",
+  "runtime_identity": "fb533fc86a85c25d453665702b6095078a74607b764d37fbfee4c7ff59ac0048",
   "runtime_files": 445,
   "license": "GPL-3.0-or-later",
   "files": [
@@ -147,8 +147,8 @@
     },
     {
       "file": "docs/VIDEO-EDITING.md",
-      "sha256": "19942aaaa8ad6cac8b5d5eb324aae760d7577a1d06cf00aa05241d9ab0b59562",
-      "bytes": 5702
+      "sha256": "a4515c758c746631e6ae14f2a68b5410a8d70698ad6558cae88b160972259ea6",
+      "bytes": 6816
     },
     {
       "file": "docs/VIEWPORT_PREVIEW.md",
@@ -987,7 +987,7 @@
     },
     {
       "file": "scripts/verify_release.py",
-      "sha256": "e48fd121f9674264d6d3cb9aba5a78967fd1ec476e355e1ae9e4b39349128dba",
+      "sha256": "3397bf95af265478b116670b1b81e11117dc586a0212dcd2a2784849e9b24c18",
       "bytes": 4935
     },
     {
@@ -1447,7 +1447,7 @@
     },
     {
       "file": "templates/video/template_library.py",
-      "sha256": "38be9c4a350b010b571d1f92c9bb0df73b6e0b3a55455f1fa91900c6049f23c7",
+      "sha256": "972677f0f3d62877ab597f5446764c4831aa7597a86161e5c0460dd12df37df9",
       "bytes": 32602
     },
     {
@@ -1539,6 +1539,11 @@
       "file": "tests/run_linux_static_scene_smoke.py",
       "sha256": "20d8f4946b3c675e0a24e4f2d2b4f329310d074f12b5bb14f696785f5a9e0cf0",
       "bytes": 4471
+    },
+    {
+      "file": "tests/run_linux_video_save_smoke.py",
+      "sha256": "8d840e6ab1a48445a70139726b14ef6550ad701f08b3befa48a975a5ee63843a",
+      "bytes": 6450
     },
     {
       "file": "tests/run_linux_workflow_inspect_smoke.py",
@@ -3087,8 +3092,8 @@
     },
     {
       "file": "tools/blenderctl/runner.py",
-      "sha256": "2c3b499d54ba80f22b11f119d41c028d09ba22193ccb41a068b06427775860b1",
-      "bytes": 68884
+      "sha256": "4b034c0061335c2e379463e090d54f18a78dfe49de80f669370035a46654ef46",
+      "bytes": 70099
     },
     {
       "file": "tools/blenderctl/scene_contract.py",
@@ -3737,13 +3742,13 @@
     },
     {
       "file": "tools/blenderctl/video_verifier.py",
-      "sha256": "fce01e67fb9eeff79133d2e51c8bf56842d729c1a264731925dd4cb0d4c08d63",
-      "bytes": 4626
+      "sha256": "0548c1ac071390ceaaf97697b529948fba096f1b0a98837a0249e4c74c3a51d8",
+      "bytes": 5432
     },
     {
       "file": "tools/blenderctl/video_workflow.py",
-      "sha256": "62eb50659234984290e1617c0860ad295b3093612bd037ca8a62f15a6f10adf2",
-      "bytes": 16807
+      "sha256": "ac437b785a79aeaa127bb49ddcc8f7d2fbc44c0dea64bcc0f8f5bf66a61c43e2",
+      "bytes": 19650
     },
     {
       "file": "tools/blenderctl/video_workflow_contract.py",
