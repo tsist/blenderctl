@@ -1,3 +1,9 @@
+# 1.0.1 (unreleased)
+
+- Enable guarded scene, model, node and rig inspection on qualified local Linux filesystems with Blender 5.3.0. Native COLOR video jobs can create, patch and independently reopen a candidate while leaving the source unchanged.
+- Avoid repeated scans of every leased runtime file during bulk hashing so concurrent Linux Video Sequencer jobs can finish within their existing timeout.
+- Restore the installed video skill helpers. Template compilation and SRT conversion can use a matching source checkout from any working directory.
+
 # 1.0.0 — 2026-12-01
 
 - Connect Hard Surface Workflow 0.3.8 signed loop previews and new-edge selection to the public model commands. The inspected file, topology and planned geometry are checked at commit time.
