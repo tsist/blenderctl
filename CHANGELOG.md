@@ -1,3 +1,7 @@
+# 1.0.2
+
+- Integrate Physics Workbench 1.0.0-rc.1, its installable extension and the Geometry Nodes task controls in the public CLI. [Physics commands](docs/PHYSICS_NODES_WORKFLOW.md)
+
 # 1.0.1
 
 - Restore the `material procedural-run` and `material procedural-export` CLI commands, their public request schemas, and host-only discovery for Linux and Windows.

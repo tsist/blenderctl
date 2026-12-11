@@ -320,7 +320,14 @@
                   "rigging-workflow.session",
                   "animation.inspect",
                   "animation.run",
-                  "animation.clip-apply"
+                  "animation.clip-apply",
+                  "physics.describe",
+                  "physics.run",
+                  "physics.sweep",
+                  "physics.batch",
+                  "physics.status",
+                  "physics.cancel",
+                  "physics.resume"
                 ]
               },
               "classification": {
@@ -474,8 +481,8 @@
           }
         ]
       },
-      "minItems": 71,
-      "maxItems": 71,
+      "minItems": 78,
+      "maxItems": 78,
       "allOf": [
         {
           "contains": {
@@ -1462,6 +1469,104 @@
             "properties": {
               "command": {
                 "const": "rig.inspect-trusted"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "physics.describe"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "physics.run"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "physics.sweep"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "physics.batch"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "physics.status"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "physics.cancel"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "physics.resume"
               }
             },
             "required": [

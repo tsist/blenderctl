@@ -1,0 +1,4 @@
+interface:
+  display_name: "Blender Physics Workflow"
+  short_description: "用物理工作台与配套 CLI 烘焙刚体、布料、粒子和原生流体，交付定格网格与烟气 VDB"
+  default_prompt: "用 $blender-physics-workflow 查清物理预设，在独立工作副本试跑和烘焙，再冷开核验定格网格或密度 VDB。"

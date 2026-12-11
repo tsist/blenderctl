@@ -1,0 +1,16 @@
+schema_version = "1.0.0"
+
+id = "physics_nodes_workflow_addon"
+version = "1.0.0-rc.1"
+name = "物理模拟工作台"
+tagline = "几何节点物理、布料、破碎与原生流体"
+maintainer = "Blender AI Pipeline"
+type = "add-on"
+
+blender_version_min = "5.2.0"
+
+license = [
+  "SPDX:GPL-3.0-or-later",
+]
+
+tags = ["Physics", "Geometry Nodes", "Bake"]
