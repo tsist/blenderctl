@@ -387,8 +387,8 @@
     },
     {
       "file": "docs/cli/schemas/execution-contract.schema.json",
-      "sha256": "749f22437c50259d941a07be600265fba40d18bc4faa4e0b41cc0c808892eb7b",
-      "bytes": 35823
+      "sha256": "1ffd42ec3f978397f1a5798139ef6a2dddb9398ec3ab74c09eebe163fc2692ef",
+      "bytes": 36559
     },
     {
       "file": "docs/cli/schemas/extension-approval-receipt.schema.json",
@@ -752,8 +752,8 @@
     },
     {
       "file": "docs/cli/schemas/request.schema.json",
-      "sha256": "961ced6042ff5659774068c84fe416e4dad4202faaf6fc6fa2f9a38cb17c7361",
-      "bytes": 1294573
+      "sha256": "014abc6b9540d3a4ada8cbed35684a261179ec82763d48241a0135d1190eed77",
+      "bytes": 1300797
     },
     {
       "file": "docs/cli/schemas/resource-budget.schema.json",

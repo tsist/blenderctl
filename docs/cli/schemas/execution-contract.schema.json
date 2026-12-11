@@ -343,7 +343,9 @@
               "command": {
                 "enum": [
                   "qa.inspect",
-                  "hair.run"
+                  "hair.run",
+                  "scene.inspect-trusted",
+                  "rig.inspect-trusted"
                 ]
               },
               "classification": {
@@ -472,8 +474,8 @@
           }
         ]
       },
-      "minItems": 69,
-      "maxItems": 69,
+      "minItems": 71,
+      "maxItems": 71,
       "allOf": [
         {
           "contains": {
@@ -1432,6 +1434,34 @@
             "properties": {
               "command": {
                 "const": "hair.run"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "scene.inspect-trusted"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "rig.inspect-trusted"
               }
             },
             "required": [
