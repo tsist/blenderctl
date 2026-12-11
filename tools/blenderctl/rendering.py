@@ -83,13 +83,14 @@ def image_report(path):
     if not images:raise Failure('VALIDATION_FAILED','No decoded image/subimage')
     return {'file':str(path),'sha256':digest(path),'bytes':path.stat().st_size,'images':images}
 
-def _geometry_cache(params,spec,stack,job):
+def _geometry_cache(params,spec,stack,job,*,file_guard=None):
     """Validate source-bound managed caches and retain read locks while rendering."""
     if 'cache_manifest' not in params:return set(),set(),None
     if spec['motion_blur']:raise Failure('UNSUPPORTED','Managed geometry caches cover integer frames, not motion-blur subframes')
     from geometry_temporal import validate_cache,validate_loaded_bindings
     from geometry_identity import implementation_sha256
-    from filesystem import FileGuard
+    if file_guard is None:
+        from filesystem import FileGuard as file_guard
     manifest=validate_cache(params['cache_manifest'],candidate={'file':params['file'],'sha256':params['expected_sha256']},identity=implementation_sha256())
     if spec['scene']!=bpy.context.scene.name or spec['view_layer']!=bpy.context.view_layer.name:
         raise Failure('CONFLICT','Managed geometry cache requires the saved active Scene/ViewLayer')
@@ -99,7 +100,7 @@ def _geometry_cache(params,spec,stack,job):
     members=[params['cache_manifest'],*[{'file':str((Path(manifest['root'])/row['path']).resolve()),'expected_sha256':row['sha256']} for row in manifest['files']]]
     hashes={}; guards={}
     for member in members:
-        guard=stack.enter_context(FileGuard(member['file']));actual=guard.sha256()
+        guard=stack.enter_context(file_guard(member['file']));actual=guard.sha256()
         if actual!=member['expected_sha256']:raise Failure('CONFLICT','Managed geometry cache member changed')
         hashes[member['file']]=actual
         guards[member['file']]=guard
@@ -168,12 +169,13 @@ def preflight(params,job,spec,stack):
         if spec['motion_blur']:raise Failure('UNSUPPORTED','Density/volume witnesses cover integer frames, not motion blur')
         atomic_json(job/'hair-volume-render-checks.json',{'density':hair_density.sample(spec['frames']),'volume':hair_volume.sample(spec['frames'])})
     if bpy.data.libraries:raise Failure('UNSUPPORTED','Render requires local or packed data; linked libraries need an explicit adapter')
-    hashes=nodes.resource_guards(params,stack)
-    managed_trees,cache_hashes,cache_input=_geometry_cache(params,spec,stack,job)
+    # Only the worker selects the provider. It is never sourced from request data.
+    from filesystem import FileGuard
+    hashes=nodes._resource_guards(params,stack,file_guard=FileGuard)
+    managed_trees,cache_hashes,cache_input=_geometry_cache(params,spec,stack,job,file_guard=FileGuard)
     hashes.update(cache_hashes)
     hashes.update({d['file']:d['expected_sha256'] for d in hair_volume.documents()})
     declared={str(Path(x['file']).resolve()):x['expected_sha256'] for x in params.get('resources',[])}
-    from filesystem import FileGuard
     for item in [*bpy.data.fonts,*bpy.data.volumes]:
         if any(o.name in volume_objects and o.data==item for o in bpy.context.scene.objects):continue
         path=getattr(item,'filepath','')
