@@ -29,7 +29,7 @@ def main(blender, proof):
     source_sha = sha(blend)
     cli = [sys.executable, str(CLI), '--blender', str(blender), '--jobs-dir', str(proof / 'jobs')]
 
-    def call(name, source, expected, manifest=None, extras=None, error=None):
+    def call(name, source, expected, manifest=None, extras=None, error=None, test_env=None):
         params = {'file': str(source), 'expected_sha256': expected, 'resources': []}
         if manifest is None:
             params.update(scene='VideoCut', workflow_id='cut01')
@@ -40,7 +40,7 @@ def main(blender, proof):
         params.update(extras or {})
         req = proof / (name + '.request.json')
         req.write_text(json.dumps(dict(schema_version='1.0', command=command, params=params)))
-        result = subprocess.run([*cli, 'request', str(req)], env=env, capture_output=True, text=True, timeout=60)
+        result = subprocess.run([*cli, 'request', str(req)], env=env if test_env is None else test_env, capture_output=True, text=True, timeout=60)
         (proof / (name + '.stderr')).write_text(result.stderr)
         (proof / (name + '.json')).write_text(result.stdout)
         response = json.loads(result.stdout)
@@ -71,6 +71,14 @@ def main(blender, proof):
              'duration': 4, 'color': [.6, .2, .1, 1]},
         ],
     }
+    scene = subprocess.run([sys.executable, '-B', str(CLI), '--blender', str(blender),
+                             '--jobs-dir', str(proof / 'jobs'), 'scene', 'inspect', str(blend),
+                             '--expected-sha256', source_sha], capture_output=True, text=True,
+                            timeout=90)
+    scene_reply = json.loads(scene.stdout)
+    assert scene.returncode == 0 and scene_reply['ok'], scene_reply
+    assert scene_reply['data']['source_unchanged']
+    assert sha(blend) == source_sha
     # Independent supervisors may hold read leases on one source at the same time.
     with ThreadPoolExecutor(2) as pool:
         jobs = [pool.submit(call, name, blend, source_sha, manifest) for name in ('create-a', 'create-b')]
@@ -90,6 +98,8 @@ def main(blender, proof):
     locked['edits'][0]['id'] = 'shot001'
     call('locked', candidate['file'], candidate['sha256'], locked, error='CONFLICT')
     call('wrong-sha', blend, '0' * 64, manifest, error='CONFLICT')
+    call('external-ocio', blend, source_sha, manifest, error='UNSUPPORTED',
+         test_env=dict(env, OCIO=str(proof / 'must-not-be-read.ocio')))
     with blend.open('r+b'):  # Existing writable FD conflicts even without a write.
         call('source-writer', blend, source_sha, manifest, error='CONFLICT')
     call('resume-unsupported', blend, source_sha, manifest,

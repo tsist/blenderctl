@@ -32,7 +32,7 @@ Check native exit code, JSON `ok`, job terminal state, report and output bytes. 
 
 ## Blender extension
 
-Download `video_editing_workflow_addon-0.1.1.zip`, install through Blender's **Install from Disk**, and enable Video Editing Workflow. This is a small shared VSE core and inspection/editing UI; the CLI works with source snapshots in the package without requiring global addon installation. An enabled addon does not prove a production case passed. Do not mix a different addon core into this SHA-bound source tree.
+Download `video_editing_workflow_addon-1.0.0.zip`, install through Blender's **Install from Disk**, and enable Video Editing Workflow. This is a small shared VSE core and inspection/editing UI; the CLI works with source snapshots in the package without requiring global addon installation. An enabled addon does not prove a production case passed. Do not mix a different addon core into this SHA-bound source tree.
 
 ## Agent skill
 
@@ -50,22 +50,22 @@ Base video workflow supports bounded retiming/freeze/replacement, candidates, or
 
 The compiler refuses output/custom-library locations inside the protected source root. Place project outputs in a sibling or other explicitly selected external directory. FFmpeg/ffprobe for MP4 or preparation helpers must be explicitly bound by their real executable paths and SHA-256; PNG-only examples do not need them. Some legacy native report fields still show `addon_version: 0.1-dev`; the authoritative addon version is the shipped `blender_manifest.toml` (0.1.1).
 
-## Linux native-save compatibility
+## Limited Linux native work
 
-On 64-bit Linux with matching Blender major/minor, public `video.run` supports
-trusted self-contained projects with `resources: []` and no `output`, resume,
-external media probe, OCIO override, or job resource limits. Technical smoke
-covers Blender 5.3.0 build `02f0899d78e3`, COLOR create/patch and cold inspection.
-The source and implementation stay guarded with local Linux leases and
-namespace monitoring. The candidate is staged privately, independently
-reopened, then linked into its job without overwriting any existing entry.
-Treat the public result and terminal job state as authoritative; a file by
-itself is not a successful job. This uses the existing local filesystem
-qualification; it is not OS isolation, a generic Linux transaction back end,
-or a power-loss guarantee. Do not use it to open untrusted blend files.
-Media inputs, output rendering/encoding and recovery are outside this scope.
+On the tested Blender 5.3.0 build `02f0899d78e3`, the ordinary Python CLI
+can inspect a trusted self-contained saved scene and create/patch a private
+VSE candidate using `video.run`. Supply `resources: []`, do not set an
+OCIO override, and use a local filesystem supporting the read lease,
+inotify checks and no-clobber publication. The Linux worker disables file
+auto-execution, independently reopens the staged candidate and does not
+overwrite the source. This is not sandboxing for untrusted Blender files.
 
-Run the bounded test on a qualified filesystem:
+Only the tested native COLOR workflow is qualified. Windows transaction
+publication, external media or fonts, previews/encoding, resume, and hard
+per-job resource limits are not qualified by these checks. An installed
+add-on or discoverable command does not prove a desktop/GPU workflow.
+
 ```sh
-python -B tests/run_linux_video_save_smoke.py --blender /path/to/blender --output /new/absolute/test-directory
+python3 -B tests/run_linux_video_save_smoke.py \
+  --blender /absolute/path/to/blender --output /new/local/proof-directory
 ```

@@ -1,0 +1,32 @@
+# Guarded Linux model, node and rig inspection
+
+A qualified Linux x86-64 host on a local supported filesystem can run the ordinary
+CLI on trusted, self-contained saved Blender files, with a SHA-256 from the saved
+source. The integration smoke uses Blender 5.3.0 build `02f0899d78e3`.
+
+```sh
+BLENDER=/absolute/path/to/blender
+JOBS=/absolute/path/to/new/jobs
+FILE=/absolute/path/to/saved/proof.blend
+SHA=$(sha256sum "$FILE" | cut -d' ' -f1)
+python3 -B tools/blenderctl/cli.py --blender "$BLENDER" --jobs-dir "$JOBS" model inspect "$FILE" --expected-sha256 "$SHA"
+python3 -B tools/blenderctl/cli.py --blender "$BLENDER" --jobs-dir "$JOBS" node inspect "$FILE" --expected-sha256 "$SHA"
+python3 -B tools/blenderctl/cli.py --blender "$BLENDER" --jobs-dir "$JOBS" rig inspect "$FILE" --expected-sha256 "$SHA"
+```
+
+Model inspection reports base and evaluated mesh and UV evidence. Node inspection
+reports node interfaces and actual material bindings. Rig inspection reports
+rest and pose data, bindings and driver audit. These operations open in a fresh
+background process and write only their job reports. A kernel read lease and
+namespace checks protect input acceptance. An existing writer, changed or
+missing expected SHA, external references, required external resources, or an
+OCIO override is refused. This is not permission to open untrusted Blender files.
+
+Hard Surface release-bound selectors/geometry previews and any project writes,
+rendering, GPU or desktop actions are not enabled by this change. These
+inspectors describe the declared data; they do not certify self-intersections,
+all UV overlap, sampled deformation, or a production asset.
+
+```sh
+python3 -B tests/run_linux_inspection_smoke.py --blender "$BLENDER" --output /new/local/proof-directory
+```

@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
 ADDON = 'tools/video_editing_workflow_addon/'
 BLOCKED = {'.git', '__pycache__', '.venv', 'audit', 'research', 'tests-output', 'dist'}
-IDENTITY = 'fb533fc86a85c25d453665702b6095078a74607b764d37fbfee4c7ff59ac0048'
+IDENTITY = 'a05b532b8d432e440258a5a51c66c5e8388c2778e00dfaec38c0b77828595cca'
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()

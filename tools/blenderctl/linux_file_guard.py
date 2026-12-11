@@ -524,3 +524,12 @@ def _after_fork():
 
 
 os.register_at_fork(after_in_child=_after_fork)
+
+
+def require_self_contained_blend(bpy):
+    """Post-open admission for trusted inputs; not a filesystem sandbox."""
+    factory_brush = (Path(bpy.utils.system_resource('DATAFILES')) /
+                     'assets/brushes/essentials_brushes-gp_draw.blend')
+    paths = bpy.utils.blend_paths(absolute=True, packed=False, local=False)
+    if bpy.data.libraries or any(Path(path) != factory_brush for path in paths):
+        raise Failure('UNSUPPORTED', 'Linux guarded workflow requires a trusted self-contained project')
