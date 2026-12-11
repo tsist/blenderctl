@@ -6,7 +6,7 @@
   "addon": "1.0.0",
   "template_library": "0.1.0",
   "skill_bundle": "0.10.0",
-  "runtime_identity": "ca2414121e32d61434be0e136914be7deedab522a17e1bad2f6b7d53e9fd6426",
+  "runtime_identity": "9d8fa97bcbc832f00ce4611960b6393f92c5a62628242749fcdc6992ef976689",
   "runtime_files": 445,
   "license": "GPL-3.0-or-later",
   "files": [
@@ -42,8 +42,8 @@
     },
     {
       "file": "CHANGELOG.md",
-      "sha256": "62cd3703c211e06f0c7f1a734607029d2b97c65c158124d8c4872439d544d892",
-      "bytes": 6677
+      "sha256": "190e905c1d134ba7e87845c651d15f91fd28dd1183f129bae7ba3aab9a935dfd",
+      "bytes": 7014
     },
     {
       "file": "CONTRIBUTING.md",
@@ -62,8 +62,8 @@
     },
     {
       "file": "README.zh-CN.md",
-      "sha256": "a649a070028df8f355ce7198cd98dd63e80b60fecead328f7d06a1236b1d3b49",
-      "bytes": 6479
+      "sha256": "4d23b2743fbe259fd80e414a57ed9664ae8a0b1907737d2290a3bf78bd7af22d",
+      "bytes": 6706
     },
     {
       "file": "RELEASE-VALIDATION.json",
@@ -112,8 +112,13 @@
     },
     {
       "file": "docs/MATERIAL_WORKFLOW.md",
-      "sha256": "69af8711020be426cdd0d5184b83f9962cd35bb70449b5f0dafeaec8a6b0ab60",
-      "bytes": 5032
+      "sha256": "3dde1110925d73db8ded557cd55f7664b0f7b80ec68e6de98d18071a0ae11e94",
+      "bytes": 5370
+    },
+    {
+      "file": "docs/PROCEDURAL_MATERIALS.md",
+      "sha256": "b06b0760ac14fab8ba4bc44b2675f63fc430005183ce68da0fc4f365251fe8b7",
+      "bytes": 7556
     },
     {
       "file": "docs/PRODUCTION.md",
@@ -132,8 +137,8 @@
     },
     {
       "file": "docs/RIGGING.md",
-      "sha256": "14c320474136d342dc108ec4a606f2b058beb2f079a3e0bfdf34c8f639d3a9be",
-      "bytes": 2336
+      "sha256": "b56cc001b473fbaea163fb2b0a00dcb745d62ee144141167efcbc1211f041115",
+      "bytes": 3696
     },
     {
       "file": "docs/RIGGING_WIN53.md",
@@ -382,8 +387,8 @@
     },
     {
       "file": "docs/cli/schemas/execution-contract.schema.json",
-      "sha256": "6ab79463896df95d6acabbaa1d790ded61d059afa0c76e95d6ad54a20b366125",
-      "bytes": 24846
+      "sha256": "749f22437c50259d941a07be600265fba40d18bc4faa4e0b41cc0c808892eb7b",
+      "bytes": 35823
     },
     {
       "file": "docs/cli/schemas/extension-approval-receipt.schema.json",
@@ -544,6 +549,31 @@
       "file": "docs/cli/schemas/material-compact-result.schema.json",
       "sha256": "67132fca3f5201345bc3632f35a0832676b208fb20f3e753bcff0d7e77ce9c10",
       "bytes": 1263
+    },
+    {
+      "file": "docs/cli/schemas/material-procedural-export-request.schema.json",
+      "sha256": "8292fbb64677b48d8d8c249379aba1baf0cbaeeccc1ab48db9ed31c06a540a86",
+      "bytes": 10822
+    },
+    {
+      "file": "docs/cli/schemas/material-procedural-export-settings.schema.json",
+      "sha256": "900b06922432c49c8ac4495f4babac5aa9185f10293d33bbe1cb79ad8674aa90",
+      "bytes": 1111
+    },
+    {
+      "file": "docs/cli/schemas/material-procedural-manifest.schema.json",
+      "sha256": "93e78d777faf19be34c44941231d301ce1510bed3fe7ca2b5bf520121a04e2c6",
+      "bytes": 53167
+    },
+    {
+      "file": "docs/cli/schemas/material-procedural-report.schema.json",
+      "sha256": "17cb5ca2a52cc785b5f5d2ae1dfde254db0b2c24b225d4dd277bdb83c7b621a0",
+      "bytes": 1921
+    },
+    {
+      "file": "docs/cli/schemas/material-procedural-run-request.schema.json",
+      "sha256": "5dc80632c60637d332f02e047f58cd12338c2e58142d7c912f4d689404a7808c",
+      "bytes": 70884
     },
     {
       "file": "docs/cli/schemas/material-run-request.schema.json",
@@ -722,8 +752,8 @@
     },
     {
       "file": "docs/cli/schemas/request.schema.json",
-      "sha256": "73c5e089f5d37b72ec1507fcb0a9b3d0a9c6dfcd17f327674ac487d3328ff5f6",
-      "bytes": 1293692
+      "sha256": "961ced6042ff5659774068c84fe416e4dad4202faaf6fc6fa2f9a38cb17c7361",
+      "bytes": 1294573
     },
     {
       "file": "docs/cli/schemas/resource-budget.schema.json",
@@ -992,7 +1022,7 @@
     },
     {
       "file": "scripts/verify_release.py",
-      "sha256": "2f4c9d9fadf787d978879bdb466bb54733a0f1eec92c4c2c66b14bd3ff5dbf35",
+      "sha256": "9acc4469801362c2d8be59cc30377af1dbe1d78f8f1c40baece693491ba2c970",
       "bytes": 4935
     },
     {
@@ -1277,7 +1307,7 @@
     },
     {
       "file": "skills/blender-video-editing/scripts/video_templates.py",
-      "sha256": "e85b78efaa967d5588bfcf4d15b1971bccff7be846a724a236ee5be24b9fc546",
+      "sha256": "38e75d03ca9c4be606ec9b297e81dad7c33ed0ef10708295ae426e3f08055a3f",
       "bytes": 1479
     },
     {
@@ -1452,7 +1482,7 @@
     },
     {
       "file": "templates/video/template_library.py",
-      "sha256": "27034f5004437962cfd4fc984dd6cb22ee24d4bed5d9a190eda4b9f3fe5637de",
+      "sha256": "e55bf861177fa96ad055e2f7ab86600b294522b129b57682b90900667e9447b6",
       "bytes": 32602
     },
     {
@@ -1562,8 +1592,8 @@
     },
     {
       "file": "tests/test_host.py",
-      "sha256": "0db38240865b3e162a488bd2c72fcf2ae133396803af784489872ed2fac79ae9",
-      "bytes": 8275
+      "sha256": "7f1f136fbaead39d6c2158c685bd1b79659c0ee8bb5cd26b402b34f0050606b0",
+      "bytes": 11319
     },
     {
       "file": "tests/test_job_bridge.py",
@@ -1574,6 +1604,16 @@
       "file": "tests/test_linux_guard_monitor.py",
       "sha256": "e0430ab6c3a7a7a5d4c8ddbc62a207919c8d0de257d16c7e4e228aaef58b3d3e",
       "bytes": 3660
+    },
+    {
+      "file": "tests/test_material_procedural_routes.py",
+      "sha256": "2ae1245572306b5d6b014f079e924a7056feb03688797e03720f5be3d0c1f9e3",
+      "bytes": 18945
+    },
+    {
+      "file": "tests/test_material_procedural_signals.py",
+      "sha256": "9da56b6fe1eaf755db5c2a011b36cff4d4c30df3b68f98f792ba8e1c9fef4ba2",
+      "bytes": 29154
     },
     {
       "file": "tests/test_production_hard_surface.py",
@@ -1807,8 +1847,8 @@
     },
     {
       "file": "tools/blenderctl/cli.py",
-      "sha256": "1f80b7195ddcbe8d6473110a07478403b842bd8bcdd074f64799ece241c73b09",
-      "bytes": 56062
+      "sha256": "3bbf07286be0359d73636b65659589c86665cedccf0e512ac217ad0a0c0fcedc",
+      "bytes": 57838
     },
     {
       "file": "tools/blenderctl/collection_local.py",
@@ -2697,8 +2737,8 @@
     },
     {
       "file": "tools/blenderctl/nodes.py",
-      "sha256": "5076e2576eed71101b43199747d440801501bd01c53bf650daad4b56b8c860b6",
-      "bytes": 29134
+      "sha256": "07c2b4ad332996650326a93422cadf92602ad88ceda32e2d7c39a696d07ef891",
+      "bytes": 29248
     },
     {
       "file": "tools/blenderctl/operations.py",
@@ -2967,8 +3007,8 @@
     },
     {
       "file": "tools/blenderctl/rendering.py",
-      "sha256": "b90dd468b228de40b99820ce8a1b19fae281fa1e846c0cbfa34d7232ef852118",
-      "bytes": 35406
+      "sha256": "66e7d4a8f062d8dfa59dc55cf800f842661b3d21a69706decced3926f40f3d8d",
+      "bytes": 35596
     },
     {
       "file": "tools/blenderctl/resource_leases.py",
@@ -3179,6 +3219,11 @@
       "file": "tools/blenderctl/telemetry.py",
       "sha256": "d705892949f28c13dfc91e20072989a7e7537aa77407c9e6fed1abe4554cf452",
       "bytes": 2578
+    },
+    {
+      "file": "tools/blenderctl/tests/material_procedural_optics.py",
+      "sha256": "3ae81fa36c27d7333786034cb285b6a294054d4e45591910650a68051dbab2bf",
+      "bytes": 11244
     },
     {
       "file": "tools/blenderctl/timing.py",
@@ -4341,6 +4386,116 @@
       "bytes": 65228
     },
     {
+      "file": "tools/linux_suite_overlay/CAMERA.zh.md",
+      "sha256": "ff2610a2e5f382c53ce9b52bae720d30f69bd869d378a0bbf9ad1a10844dce23",
+      "bytes": 4335
+    },
+    {
+      "file": "tools/linux_suite_overlay/CLI-LINUX.zh.md",
+      "sha256": "1d83c6ebdac3322619a10c7a4beeeb2945e3e58dbe84dd77a17cb76537ce1c1a",
+      "bytes": 1394
+    },
+    {
+      "file": "tools/linux_suite_overlay/README.md",
+      "sha256": "9be7e5c192ac85da29108e3ef26a88495bccf7c6700dc68b4f116a466b9750a5",
+      "bytes": 3666
+    },
+    {
+      "file": "tools/linux_suite_overlay/bin/blenderctl",
+      "sha256": "b711c29ea6d5387c1cf6680dd0510a22a6cf318ed8cdc910900456eba7a960af",
+      "bytes": 2460
+    },
+    {
+      "file": "tools/linux_suite_overlay/bin/blenderctl-prepare-v1",
+      "sha256": "c796f6888a24e93caa2a6a72c2e9c7da727af6cf64cb89173f54e59334c8c5ac",
+      "bytes": 2244
+    },
+    {
+      "file": "tools/linux_suite_overlay/bin/camera-advanced",
+      "sha256": "907e63e640194f352747db157be018dfe367f55d1e0fb7949099d9de50184f0d",
+      "bytes": 365
+    },
+    {
+      "file": "tools/linux_suite_overlay/bin/camera-checked",
+      "sha256": "b5101bd639c9b77fe34d9861a2c555ea436d822a7aff668c29e1d0ebcf09a27b",
+      "bytes": 1011
+    },
+    {
+      "file": "tools/linux_suite_overlay/bin/camera-shots",
+      "sha256": "f3ab8c7d12c03f1b8cc3db2075e346bb6f536372458cb4ac2020992bbc28e1c9",
+      "bytes": 371
+    },
+    {
+      "file": "tools/linux_suite_overlay/bin/linux-flow",
+      "sha256": "c511bd89a1c52dc2adf2a7fda1e79cd268c5c680d11ff9c2bb28f2b847f0e9e4",
+      "bytes": 1160
+    },
+    {
+      "file": "tools/linux_suite_overlay/source/camera_cli/camera_advanced_cli.py",
+      "sha256": "471a42e68797f5feab493c2a7e15d4eaeebfb6062663cdc50c98a11c310f871f",
+      "bytes": 7353
+    },
+    {
+      "file": "tools/linux_suite_overlay/source/camera_cli/shot_inspect/pinned_schema.py",
+      "sha256": "5b5692c4d5afc12e606a456bef4ba0479025f37d455754ab74ba953d5ab472c9",
+      "bytes": 1826
+    },
+    {
+      "file": "tools/linux_suite_overlay/source/camera_cli/shot_inspect/shot_inspect.py",
+      "sha256": "edb7ca0e8fa5e867b5ac2c2e575f6bcacd14973e90c5f8f3684c41962cc31e62",
+      "bytes": 4457
+    },
+    {
+      "file": "tools/linux_suite_overlay/source/camera_cli/shot_inspect/shot_table.py",
+      "sha256": "b02e2ed9b515b8c32be566072718d477f4facc8fd5a529b55d2117b5bff83773",
+      "bytes": 2839
+    },
+    {
+      "file": "tools/linux_suite_overlay/source/camera_cli/shot_inspect/shot_worker.py",
+      "sha256": "060fcebd82b4a4f023bca99bf6797b0c3b0fba1c4250afcce1df6da389c02d41",
+      "bytes": 923
+    },
+    {
+      "file": "tools/linux_suite_overlay/source/legacy_cli/dispatch.py",
+      "sha256": "eeace304821daf87f122c5bbffc87a9c7a16d9d38557341137250a37a172ca79",
+      "bytes": 3016
+    },
+    {
+      "file": "tools/linux_suite_overlay/source/legacy_cli/legacy-blenderctl.linux",
+      "sha256": "771e1a10df951f8f6b4edeb3d16869cbdd6de2df18ff895ff4653dd32b1b405b",
+      "bytes": 219
+    },
+    {
+      "file": "tools/linux_suite_overlay/source/linux-flow/jobs/README.md",
+      "sha256": "5347beba661bfd27cefc2a5f6e02561bf1d409e3b52c58bd69b4b7b038d4bbd1",
+      "bytes": 2768
+    },
+    {
+      "file": "tools/linux_suite_overlay/source/linux-flow/jobs/jobs.py",
+      "sha256": "42eb79be5070de1b03079c7684e86672a9e52a0199aae424276007e513426d5a",
+      "bytes": 15737
+    },
+    {
+      "file": "tools/linux_suite_overlay/source/linux-flow/keeper.py",
+      "sha256": "cfcbbff036107df4fba84439d5d817c0aeecae9ea6a4d041dbe66d4803abfb7c",
+      "bytes": 2501
+    },
+    {
+      "file": "tools/linux_suite_overlay/source/linux-flow/publish/README.md",
+      "sha256": "d85c022c10b3f072a6ac8ae0908e1c1ec27866e2d7a5ab02b71fb45b5b8ba35d",
+      "bytes": 2114
+    },
+    {
+      "file": "tools/linux_suite_overlay/source/linux-flow/publish/transaction.py",
+      "sha256": "cbc7de9bf308afc17ba344ab9e84246fa0b6a7618016e6d847927f71452bb6f8",
+      "bytes": 10420
+    },
+    {
+      "file": "tools/linux_suite_overlay/tests/camera-checked-smoke.py",
+      "sha256": "a1c36c4136f015f6b0c618b8555eeb7fc6d17abe3ee31814902b20e2509958a3",
+      "bytes": 2458
+    },
+    {
       "file": "tools/material_workflow_addon/LICENSE",
       "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
       "bytes": 35149
@@ -4622,8 +4777,8 @@
     },
     {
       "file": "tools/rigging_workflow_cli.py",
-      "sha256": "f5735e6c05e53081f6ddd63cba3202fa3591f14ba4e689fdcd41b503cb28b5e8",
-      "bytes": 4685
+      "sha256": "0332cf5eafeef577a6e4a07205ecc8a4fc7d91c006e1d137b974a8a573cc7d32",
+      "bytes": 7839
     },
     {
       "file": "tools/ui_kit/README.md",

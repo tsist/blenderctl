@@ -45,23 +45,8 @@
           "dependency.audit",
           "validate",
           "identity.prepare",
-          "asset.prepare",
-          "asset.index",
           "scene.prepare",
           "scene.inspect",
-          "model.prepare",
-          "model.inspect",
-          "node.prepare",
-          "node.inspect",
-          "material.preview",
-          "texture.bake",
-          "rig.prepare",
-          "rig.inspect",
-          "animation.sample",
-          "simulation.prepare",
-          "simulation.inspect",
-          "simulation.bake",
-          "render.run",
           "media.prepare",
           "media.export",
           "exchange.export",
@@ -69,11 +54,8 @@
           "exchange.convert",
           "extension.prepare",
           "extension.run",
-          "asset.preview.prepare",
           "dependency.plan-relink",
           "dependency.prepare",
-          "sculpt.replay",
-          "rig.package",
           "tracking.prepare",
           "tracking.inspect",
           "tracking.solve",
@@ -83,11 +65,42 @@
           "project.link.prepare",
           "project.override.prepare",
           "project.override.resync",
-          "exchange.analyze"
+          "exchange.analyze",
+          "production.run",
+          "asset.prepare",
+          "asset.index",
+          "asset.preview.prepare",
+          "compositing.inspect",
+          "compositing.run",
+          "node.prepare",
+          "node.inspect",
+          "geometry.inspect",
+          "geometry.run",
+          "model.prepare",
+          "model.inspect",
+          "lighting.inspect",
+          "lighting.run",
+          "material.preview",
+          "texture.bake",
+          "modeling.import-local",
+          "simulation.prepare",
+          "simulation.inspect",
+          "simulation.bake",
+          "uv.inspect",
+          "uv.run",
+          "animation.sample",
+          "rig.prepare",
+          "rig.inspect",
+          "rig.package",
+          "camera.inspect",
+          "toon.inspect",
+          "render.run",
+          "video.inspect",
+          "video.run"
         ]
       },
-      "minItems": 44,
-      "maxItems": 44,
+      "minItems": 57,
+      "maxItems": 57,
       "uniqueItems": true
     },
     "pipeline_exclusions": {
@@ -162,7 +175,9 @@
                   "pipeline.resume",
                   "asset.preview.batch",
                   "workflow.run",
-                  "workflow.resume"
+                  "workflow.resume",
+                  "uv.batch",
+                  "uv.batch-resume"
                 ]
               },
               "classification": {
@@ -282,20 +297,30 @@
                   "material.template-save",
                   "material.batch",
                   "material.study",
-                  "geometry.run",
-                  "geometry.inspect",
                   "geometry.session",
-                  "lighting.run",
-                  "lighting.inspect",
                   "lighting.template-save",
                   "lighting.template-edit",
                   "lighting.batch",
-                  "compositing.run",
-                  "compositing.inspect",
                   "compositing.template-save",
                   "compositing.template-run",
                   "compositing.batch",
-                  "compositing.study"
+                  "compositing.study",
+                  "material.procedural-run",
+                  "material.procedural-export",
+                  "material.projection-bake",
+                  "uv.grid-transfer",
+                  "modeling.run",
+                  "toon.run",
+                  "toon.template-save",
+                  "toon.template-edit",
+                  "toon.template-apply",
+                  "toon-image.run",
+                  "toon-image.inspect",
+                  "rigging-workflow.run",
+                  "rigging-workflow.session",
+                  "animation.inspect",
+                  "animation.run",
+                  "animation.clip-apply"
                 ]
               },
               "classification": {
@@ -310,11 +335,145 @@
               "classification",
               "reason"
             ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "command": {
+                "enum": [
+                  "qa.inspect",
+                  "hair.run"
+                ]
+              },
+              "classification": {
+                "const": "awaiting_dag_qualification"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "command",
+              "classification",
+              "reason"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "command": {
+                "enum": [
+                  "compositing.depth-estimate"
+                ]
+              },
+              "classification": {
+                "const": "host_depth_estimation"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "command",
+              "classification",
+              "reason"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "command": {
+                "enum": [
+                  "compositing.depth-relight"
+                ]
+              },
+              "classification": {
+                "const": "host_depth_relight"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "command",
+              "classification",
+              "reason"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "command": {
+                "enum": [
+                  "compositing.depth-sequence"
+                ]
+              },
+              "classification": {
+                "const": "host_depth_sequence"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "command",
+              "classification",
+              "reason"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "command": {
+                "enum": [
+                  "compositing.depth-session"
+                ]
+              },
+              "classification": {
+                "const": "host_depth_session"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "command",
+              "classification",
+              "reason"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "command": {
+                "enum": [
+                  "compositing.depth-prepare",
+                  "compositing.depth-inspect"
+                ]
+              },
+              "classification": {
+                "const": "host_depth_work_unit"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "command",
+              "classification",
+              "reason"
+            ]
           }
         ]
       },
-      "minItems": 49,
-      "maxItems": 49,
+      "minItems": 69,
+      "maxItems": 69,
       "allOf": [
         {
           "contains": {
@@ -754,63 +913,7 @@
           "contains": {
             "properties": {
               "command": {
-                "const": "geometry.run"
-              }
-            },
-            "required": [
-              "command"
-            ]
-          },
-          "minContains": 1,
-          "maxContains": 1
-        },
-        {
-          "contains": {
-            "properties": {
-              "command": {
-                "const": "geometry.inspect"
-              }
-            },
-            "required": [
-              "command"
-            ]
-          },
-          "minContains": 1,
-          "maxContains": 1
-        },
-        {
-          "contains": {
-            "properties": {
-              "command": {
                 "const": "geometry.session"
-              }
-            },
-            "required": [
-              "command"
-            ]
-          },
-          "minContains": 1,
-          "maxContains": 1
-        },
-        {
-          "contains": {
-            "properties": {
-              "command": {
-                "const": "lighting.run"
-              }
-            },
-            "required": [
-              "command"
-            ]
-          },
-          "minContains": 1,
-          "maxContains": 1
-        },
-        {
-          "contains": {
-            "properties": {
-              "command": {
-                "const": "lighting.inspect"
               }
             },
             "required": [
@@ -853,34 +956,6 @@
             "properties": {
               "command": {
                 "const": "lighting.batch"
-              }
-            },
-            "required": [
-              "command"
-            ]
-          },
-          "minContains": 1,
-          "maxContains": 1
-        },
-        {
-          "contains": {
-            "properties": {
-              "command": {
-                "const": "compositing.run"
-              }
-            },
-            "required": [
-              "command"
-            ]
-          },
-          "minContains": 1,
-          "maxContains": 1
-        },
-        {
-          "contains": {
-            "properties": {
-              "command": {
-                "const": "compositing.inspect"
               }
             },
             "required": [
@@ -993,6 +1068,370 @@
             "properties": {
               "command": {
                 "const": "probe"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "material.procedural-run"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "material.procedural-export"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "material.projection-bake"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "uv.grid-transfer"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "uv.batch"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "uv.batch-resume"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "compositing.depth-prepare"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "compositing.depth-inspect"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "compositing.depth-relight"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "compositing.depth-session"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "compositing.depth-estimate"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "compositing.depth-sequence"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "modeling.run"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "toon.run"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "toon.template-save"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "toon.template-edit"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "toon.template-apply"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "toon-image.run"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "toon-image.inspect"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "rigging-workflow.run"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "rigging-workflow.session"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "animation.inspect"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "animation.run"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "animation.clip-apply"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "qa.inspect"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "hair.run"
               }
             },
             "required": [
