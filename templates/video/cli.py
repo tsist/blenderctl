@@ -46,6 +46,17 @@ def _template_arguments(p):
     p.add_argument('--expected-template-sha')
 
 
+def _emit(payload):
+    # Preserve readable JSON on Unicode streams. Fall back before writing any
+    # bytes when a redirected legacy-codepage stream cannot represent a value.
+    line = json.dumps(payload, ensure_ascii=False, allow_nan=False)
+    try:
+        line.encode(sys.stdout.encoding or 'utf-8')
+    except UnicodeEncodeError:
+        line = json.dumps(payload, ensure_ascii=True, allow_nan=False)
+    print(line)
+
+
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
@@ -67,10 +78,10 @@ def main(argv=None):
         else:
             value = library.compile_batch(batch_file=args.batch, expected_batch_sha256=args.expected_batch_sha,
                                           output_dir=args.output_dir)
-        print(json.dumps({'ok': True, 'result': value}, ensure_ascii=False, allow_nan=False))
+        _emit({'ok': True, 'result': value})
         return 0
     except (library.TemplateError, OSError, ValueError) as exc:
-        print(json.dumps({'ok': False, 'error': {'code': getattr(exc, 'code', 'IO_ERROR'), 'message': str(exc)}}, ensure_ascii=False))
+        _emit({'ok': False, 'error': {'code': getattr(exc, 'code', 'IO_ERROR'), 'message': str(exc)}})
         return 1
 
 

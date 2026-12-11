@@ -265,11 +265,14 @@ def _execute_worker(job, parent_checkpoint=None):
     artifacts = {"job_directory": str(job), "request": str(job / "request.json"),
                  "stdout_log": str(job / "stdout.log"), "stderr_log": str(job / "stderr.log")}
     limits=launch.get('limits');usage={};last_resource_check=0;memory_observations=[]
-    def checkpoint():
-        nonlocal last_resource_check
-        if linux_guarded:
+    last_guard_scan = 0.0
+
+    def checkpoint(*, hashing=False):
+        nonlocal last_resource_check, last_guard_scan
+        if linux_guarded and (not hashing or time.monotonic() - last_guard_scan >= 1.0):
             from linux_file_guard import check_all_guards
             check_all_guards()
+            last_guard_scan = time.monotonic()
         if parent_checkpoint:
             parent_checkpoint()
         if (job / "cancel.request").exists():
@@ -288,6 +291,11 @@ def _execute_worker(job, parent_checkpoint=None):
         if time.time() - state["heartbeat_at"] >= 1:
             state["heartbeat_at"] = time.time()
             atomic_json(job / "status.json", state)
+    def hash_checkpoint():
+        # Each leased read validates its own file. Sweep the whole set periodically
+        # during bulk hashing and unconditionally at the end of each phase.
+        checkpoint(hashing=True)
+
     try:
         if request['command'] in ('animation.inspect', 'animation.run',
                                   'animation.clip-apply'):
@@ -488,9 +496,11 @@ def _execute_worker(job, parent_checkpoint=None):
                 if filename:
                     if filename not in input_hashes:
                         guard = input_guards.enter_context(FileGuard(filename))
-                        input_hashes[filename] = guard.sha256(checkpoint)
+                        input_hashes[filename] = guard.sha256(hash_checkpoint)
                     if document["expected_sha256"] != input_hashes[filename]:
                         raise Failure("CONFLICT", "Index/Catalog input hash changed")
+            if linux_guarded:
+                checkpoint()
             if request['command']=='asset.preview.prepare' and 'reuse_receipt' in request['params']:
                 from preview_contract import receipt_inputs
                 receipt=read_json(request['params']['reuse_receipt']['file'])
@@ -601,8 +611,10 @@ def _execute_worker(job, parent_checkpoint=None):
             data["source_unchanged"] = True
         if input_hashes:
             for filename, original in input_hashes.items():
-                if digest(filename, checkpoint) != original:
+                if digest(filename, hash_checkpoint) != original:
                     raise Failure("CONFLICT", "One of the query/diff inputs changed")
+            if linux_guarded:
+                checkpoint()
             data["input_hashes"] = input_hashes
         artifacts["worker_result"] = str(result_file)
     except KeyboardInterrupt:
