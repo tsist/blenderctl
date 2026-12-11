@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
 ADDON = 'tools/video_editing_workflow_addon/'
 BLOCKED = {'.git', '__pycache__', '.venv', 'audit', 'research', 'tests-output', 'dist'}
-IDENTITY = 'a7388921718591a0928ebdf8494479e3e0ef289705801099e9c5e55df718e893'
+IDENTITY = 'fb533fc86a85c25d453665702b6095078a74607b764d37fbfee4c7ff59ac0048'
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
@@ -49,7 +49,7 @@ def verify(root=ROOT):
         if sha(safe_file(root, row['file']).read_bytes()) != row['sha256']:
             raise ValueError('Inventory hash mismatch: ' + row['file'])
     runtime_paths = set((root / 'tools/blenderctl').glob('*.py'))
-    runtime_paths.update((root / ADDON).glob('*.py'))
+    runtime_paths.update((root / ADDON).rglob('*.py'))
     runtime_paths.add(root / ADDON / 'blender_manifest.toml')
     runtime = [{'file': p.relative_to(root).as_posix(), 'expected_sha256': sha(p.read_bytes())}
                for p in sorted(runtime_paths)]
