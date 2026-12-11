@@ -33,6 +33,10 @@ A request has `schema_version: "1.0"`, a dotted command and `params`. Material m
 | `material.batch` | Explicit object/slot/face assignments, independent failure isolation, checkpoints and verified resume |
 | `material.study` | At most 8 parameter candidates, 6 views each and 32 total views; input semantic warnings, effective parameter differences and comparison sheets |
 | `material.template-save` | Export managed material template, separate bindings and content identities |
+| `material.procedural-run` | Build and reopen an editable procedural material from a typed signal graph |
+| `material.procedural-export` | Bake declared channels and reconstruct the target material from disk maps |
+
+See the [procedural material guide](PROCEDURAL_MATERIALS.md) for host discovery, required inputs and execution examples.
 
 Run the [generated fixture test](../tests/run_blender_smoke.py) to obtain a complete original request, texture, candidate, image and report under a new local output directory. No proprietary texture or `.blend` is needed. The fixture is a numerical smoke test rather than a photorealism example.
 
