@@ -1,0 +1,2306 @@
+[
+  {
+    "action_id": "hard_surface.loop_cut_preflight",
+    "label": "环切预览与签名提交请求",
+    "scope": "只读预检",
+    "cli_command": "model inspect --loop-cut",
+    "status": "已实跑",
+    "core": "native.loop_cut_slide",
+    "route": {
+      "kind": "inspect",
+      "flag": "--loop-cut",
+      "tool": "native.loop_cut_slide"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "cli_read_only_preflight",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "6dc8f121d1ba583e7b47ed9ee5459cdcacdcc03048e39404739fef0c15e88b18"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/surface_sweep",
+    "label": "贴面扫掠 · 生成或改型",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "surface_sweep",
+    "route": {
+      "kind": "prepare",
+      "tool": "surface_sweep",
+      "operation": "hard_surface.stack"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "cli_submit_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "f4024e6e885dba15fefa2bfb1c3027515799aa2db9026e37978afbf5b11cfdc0"
+    }
+  },
+  {
+    "action_id": "hard_surface.surface_sweep_preflight",
+    "label": "贴面扫掠 · 只读预检",
+    "scope": "专项面板",
+    "cli_command": "model inspect --surface-sweep",
+    "status": "已实跑",
+    "core": "surface_sweep",
+    "route": {
+      "kind": "inspect",
+      "flag": "--surface-sweep",
+      "tool": "surface_sweep"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "cli_read_only_preflight",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "fae61be6397bc7891e3f4af44d2afbcd04b0636b3d6bcea34e527fa82a0e87a0"
+    }
+  },
+  {
+    "action_id": "hard_surface.surface_sweep_panel_inspect",
+    "label": "贴面扫掠 · 读取命名站位",
+    "scope": "专项面板",
+    "cli_command": "model panel-controls",
+    "status": "已实跑",
+    "core": "surface_sweep",
+    "route": {
+      "kind": "panel",
+      "operation": "inspect-sweep"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "cli",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "684e2d7de735e353d291f569effec2adbd1dfda190f06fd55f7cb1296c28e3c9"
+    }
+  },
+  {
+    "action_id": "hard_surface.surface_sweep_panel_commit",
+    "label": "贴面扫掠 · 提交命名站位",
+    "scope": "专项面板",
+    "cli_command": "model panel-controls",
+    "status": "已实跑",
+    "core": "surface_sweep",
+    "route": {
+      "kind": "panel",
+      "operation": "commit-sweep"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "cli",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "f6a38c47e6c4fb7539555f73de5b1ea316e3efedaeaa08c0502aed9b1a434616"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/align.reference",
+    "label": "按世界基准定位选区",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "align.reference",
+    "route": {
+      "kind": "prepare",
+      "tool": "align.reference",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "c189a19b4a801baeec7b84869e1a4719c102cc0218982c0aa9a27880da78c032"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/mesh.snap_symmetry",
+    "label": "按固定侧吸附对称点",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "mesh.snap_symmetry",
+    "route": {
+      "kind": "prepare",
+      "tool": "mesh.snap_symmetry",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "c189a19b4a801baeec7b84869e1a4719c102cc0218982c0aa9a27880da78c032"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.split_face",
+    "label": "在凸平面内沿两角真实拆面",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "native.split_face",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.split_face",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "a8d15ce8cca2e4bbae21dcb342ea2b0a76968b32fa5c3e0e34932a1fe30f8170"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.loop_cut_slide",
+    "label": "实时与定向多环切割",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "native.loop_cut_slide",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.loop_cut_slide",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "cli_signed_submit_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "089a3150739797168e5753bd6549bbf7c8542396db0d62ab2beea4af6459561e"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.flange",
+    "label": "按站位矢量接续返边",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "native.flange",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.flange",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "a8d15ce8cca2e4bbae21dcb342ea2b0a76968b32fa5c3e0e34932a1fe30f8170"
+    }
+  },
+  {
+    "action_id": "hard_surface.pick_path_direction",
+    "label": "读取路径起点与下一站",
+    "scope": "专项面板",
+    "cli_command": "model panel-controls",
+    "status": "已实跑",
+    "core": "hard_surface.pick_path_direction → hard_surface.preview_selection",
+    "route": {
+      "kind": "panel",
+      "operation": "pick-path-direction"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "cli",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "0c39d2d154b4368b0bb53a6e86be4bb685c2622b71b9d7199254d0f97d5aeea2"
+    }
+  },
+  {
+    "action_id": "hard_surface.preview_selection/edge_loop",
+    "label": "选取菜单 · 边循环",
+    "scope": "专项面板",
+    "cli_command": "model panel-controls",
+    "status": "已实跑",
+    "core": "hard_surface.preview_selection",
+    "route": {
+      "kind": "panel",
+      "operation": "preview-selection",
+      "branch": "edge_loop"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "cli",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "7f561f26f0c432c052a71e08ff7416871e2ab1969d7d7d45b307db3d8c7c6b9a"
+    }
+  },
+  {
+    "action_id": "hard_surface.preview_selection/edge_ring",
+    "label": "选取菜单 · 边环",
+    "scope": "专项面板",
+    "cli_command": "model panel-controls",
+    "status": "已实跑",
+    "core": "hard_surface.preview_selection",
+    "route": {
+      "kind": "panel",
+      "operation": "preview-selection",
+      "branch": "edge_ring"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "cli",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "cbb1e9dc3fea85e90b93dc3f7f03f00b7338076a192d0a368c26f90c1f481a94"
+    }
+  },
+  {
+    "action_id": "hard_surface.preview_selection/vertex_loop",
+    "label": "选取菜单 · 顶点循环",
+    "scope": "专项面板",
+    "cli_command": "model panel-controls",
+    "status": "已实跑",
+    "core": "hard_surface.preview_selection",
+    "route": {
+      "kind": "panel",
+      "operation": "preview-selection",
+      "branch": "vertex_loop"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "cli",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "2f44ca41e42252f7264a3076a2a366b24fb9ae32ffef00639b2e3e6a41d619df"
+    }
+  },
+  {
+    "action_id": "hard_surface.preview_selection/face_loop",
+    "label": "选取菜单 · 面带",
+    "scope": "专项面板",
+    "cli_command": "model panel-controls",
+    "status": "已实跑",
+    "core": "hard_surface.preview_selection",
+    "route": {
+      "kind": "panel",
+      "operation": "preview-selection",
+      "branch": "face_loop"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "cli",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "65886034ce4e308995442db91141ff72f3984d927c78eaec65791a526b4b901b"
+    }
+  },
+  {
+    "action_id": "hard_surface.preview_selection/indices",
+    "label": "选取菜单 · 显式索引",
+    "scope": "专项面板",
+    "cli_command": "model panel-controls",
+    "status": "已实跑",
+    "core": "hard_surface.preview_selection",
+    "route": {
+      "kind": "panel",
+      "operation": "preview-selection",
+      "branch": "indices"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "cli",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9c0e8a1b8d95c99676f56c18a2f7dbefa2a0be7f8029a47fb2ff3e4813be3748"
+    }
+  },
+  {
+    "action_id": "hard_surface.preview_selection/box",
+    "label": "选取菜单 · XYZ 坐标框选",
+    "scope": "专项面板",
+    "cli_command": "model panel-controls",
+    "status": "已实跑",
+    "core": "hard_surface.preview_selection",
+    "route": {
+      "kind": "panel",
+      "operation": "preview-selection",
+      "branch": "box"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "cli",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "a6a2ab9aa20cecccf45fbdd211c13b991650d4fd6c6c578cb8ddcfaeb57700e0"
+    }
+  },
+  {
+    "action_id": "rna.hsw_settings/configure_tool",
+    "label": "按工具参数名修改面板数值与执行设置",
+    "scope": "专项面板",
+    "cli_command": "model panel-controls",
+    "status": "已实跑",
+    "core": "Scene.hsw_settings.params 和执行控件；按该版参数绑定写入",
+    "route": {
+      "kind": "panel",
+      "operation": "configure-tool"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "cli",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "0d5eb5f6ec8a04621def4e6795195d5da07784a8fa74249f5e23979a6b8e2c05"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute",
+    "label": "执行工具 · 接续已保存的面板参数和锁定选区",
+    "scope": "专项面板",
+    "cli_command": "model panel-controls",
+    "status": "已实跑",
+    "core": "bpy.ops.hard_surface.execute()",
+    "route": {
+      "kind": "panel",
+      "operation": "execute-preview"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "cli",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "db2c615450fbb0db52e1f6e6725c96ed8d793ec1c26fc932a79a4c16a7988223"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/align.axis",
+    "label": "执行工具 · 轴向对齐",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → align.axis",
+    "route": {
+      "kind": "prepare",
+      "tool": "align.axis",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "c189a19b4a801baeec7b84869e1a4719c102cc0218982c0aa9a27880da78c032"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/align.plane",
+    "label": "执行工具 · 对齐到选择平面",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → align.plane",
+    "route": {
+      "kind": "prepare",
+      "tool": "align.plane",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "bfccd697c57cf4011bad53180ae1f091e0b1b48d18d7b94be76df4f76f2f4d74"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/array.linear",
+    "label": "执行工具 · 线性重复",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → array.linear",
+    "route": {
+      "kind": "prepare",
+      "tool": "array.linear",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "bfccd697c57cf4011bad53180ae1f091e0b1b48d18d7b94be76df4f76f2f4d74"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/array.radial",
+    "label": "执行工具 · 旋转重复",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → array.radial",
+    "route": {
+      "kind": "prepare",
+      "tool": "array.radial",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "bfccd697c57cf4011bad53180ae1f091e0b1b48d18d7b94be76df4f76f2f4d74"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/edgeflow.set_curve",
+    "label": "执行工具 · EdgeFlow 重建曲线",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → edgeflow.set_curve",
+    "route": {
+      "kind": "prepare",
+      "tool": "edgeflow.set_curve",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/edgeflow.set_flow",
+    "label": "执行工具 · EdgeFlow 随形",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → edgeflow.set_flow",
+    "route": {
+      "kind": "prepare",
+      "tool": "edgeflow.set_flow",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/edgeflow.set_linear",
+    "label": "执行工具 · EdgeFlow 拉直",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → edgeflow.set_linear",
+    "route": {
+      "kind": "prepare",
+      "tool": "edgeflow.set_linear",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/edgeflow.set_vertex_curve",
+    "label": "执行工具 · EdgeFlow 顶点曲线",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → edgeflow.set_vertex_curve",
+    "route": {
+      "kind": "prepare",
+      "tool": "edgeflow.set_vertex_curve",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/edit_mesh_tools.offset_edges",
+    "label": "执行工具 · Edit Mesh Tools 偏移边",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → edit_mesh_tools.offset_edges",
+    "route": {
+      "kind": "prepare",
+      "tool": "edit_mesh_tools.offset_edges",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/form.hole",
+    "label": "执行工具 · 平面开圆孔",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → form.hole",
+    "route": {
+      "kind": "prepare",
+      "tool": "form.hole",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "c189a19b4a801baeec7b84869e1a4719c102cc0218982c0aa9a27880da78c032"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/form.lathe",
+    "label": "执行工具 · 截面回转",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → form.lathe",
+    "route": {
+      "kind": "prepare",
+      "tool": "form.lathe",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "bfccd697c57cf4011bad53180ae1f091e0b1b48d18d7b94be76df4f76f2f4d74"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/form.push_pull",
+    "label": "执行工具 · 选面法线推拉",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → form.push_pull",
+    "route": {
+      "kind": "prepare",
+      "tool": "form.push_pull",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "bfccd697c57cf4011bad53180ae1f091e0b1b48d18d7b94be76df4f76f2f4d74"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/form.recess",
+    "label": "执行工具 · 面内嵌沉台",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → form.recess",
+    "route": {
+      "kind": "prepare",
+      "tool": "form.recess",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "bfccd697c57cf4011bad53180ae1f091e0b1b48d18d7b94be76df4f76f2f4d74"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/looptools.bridge",
+    "label": "执行工具 · Bridge",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → looptools.bridge",
+    "route": {
+      "kind": "prepare",
+      "tool": "looptools.bridge",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/looptools.circle",
+    "label": "执行工具 · Circle",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → looptools.circle",
+    "route": {
+      "kind": "prepare",
+      "tool": "looptools.circle",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "registered_operator_and_shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "f273c9ff0afede2cf2dbe214b1514548080abf0896a9115459a96b3750a078a9"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/looptools.curve",
+    "label": "执行工具 · Curve",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → looptools.curve",
+    "route": {
+      "kind": "prepare",
+      "tool": "looptools.curve",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/looptools.flatten",
+    "label": "执行工具 · Flatten",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → looptools.flatten",
+    "route": {
+      "kind": "prepare",
+      "tool": "looptools.flatten",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/looptools.gstretch",
+    "label": "执行工具 · GStretch",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → looptools.gstretch",
+    "route": {
+      "kind": "prepare",
+      "tool": "looptools.gstretch",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "registered_operator_and_shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "f273c9ff0afede2cf2dbe214b1514548080abf0896a9115459a96b3750a078a9"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/looptools.loft",
+    "label": "执行工具 · Loft",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → looptools.loft",
+    "route": {
+      "kind": "prepare",
+      "tool": "looptools.loft",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/looptools.relax",
+    "label": "执行工具 · Relax",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → looptools.relax",
+    "route": {
+      "kind": "prepare",
+      "tool": "looptools.relax",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/looptools.remove_annotation",
+    "label": "执行工具 · Clear Annotation Frame",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → looptools.remove_annotation",
+    "route": {
+      "kind": "prepare",
+      "tool": "looptools.remove_annotation",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/looptools.remove_gpencil",
+    "label": "执行工具 · Clear Grease Pencil Frame",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → looptools.remove_gpencil",
+    "route": {
+      "kind": "prepare",
+      "tool": "looptools.remove_gpencil",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/looptools.space",
+    "label": "执行工具 · Space",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → looptools.space",
+    "route": {
+      "kind": "prepare",
+      "tool": "looptools.space",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.bevel",
+    "label": "执行工具 · 编辑网格倒角",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.bevel",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.bevel",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.bridge",
+    "label": "执行工具 · 桥接边环",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.bridge",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.bridge",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "a8d15ce8cca2e4bbae21dcb342ea2b0a76968b32fa5c3e0e34932a1fe30f8170"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.circularize",
+    "label": "执行工具 · 原生圆化",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.circularize",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.circularize",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "registered_operator_and_shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "f273c9ff0afede2cf2dbe214b1514548080abf0896a9115459a96b3750a078a9"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.dissolve_degenerate",
+    "label": "执行工具 · 溶解退化边",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.dissolve_degenerate",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.dissolve_degenerate",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.dissolve_edges",
+    "label": "执行工具 · 溶解边",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.dissolve_edges",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.dissolve_edges",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.dissolve_faces",
+    "label": "执行工具 · 溶解面",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.dissolve_faces",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.dissolve_faces",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.dissolve_limited",
+    "label": "执行工具 · 有限溶解",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.dissolve_limited",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.dissolve_limited",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.dissolve_verts",
+    "label": "执行工具 · 溶解顶点",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.dissolve_verts",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.dissolve_verts",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.edge_bevel_weight",
+    "label": "执行工具 · 设定边倒角权重",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.edge_bevel_weight",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.edge_bevel_weight",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.edge_crease",
+    "label": "执行工具 · 设定边折痕",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.edge_crease",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.edge_crease",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.edge_slide",
+    "label": "执行工具 · 原生边滑移",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.edge_slide",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.edge_slide",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.flatten",
+    "label": "执行工具 · 原生压平",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.flatten",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.flatten",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.flip_normals",
+    "label": "执行工具 · 翻转面朝向",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.flip_normals",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.flip_normals",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.grid_fill",
+    "label": "执行工具 · 网格填充",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.grid_fill",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.grid_fill",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.inset",
+    "label": "执行工具 · 面内插",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.inset",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.inset",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "a8d15ce8cca2e4bbae21dcb342ea2b0a76968b32fa5c3e0e34932a1fe30f8170"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.mark_seam",
+    "label": "执行工具 · 设定 UV 缝",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.mark_seam",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.mark_seam",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.mark_sharp",
+    "label": "执行工具 · 设定锐边",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.mark_sharp",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.mark_sharp",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.merge_by_distance",
+    "label": "执行工具 · 按距离合并",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.merge_by_distance",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.merge_by_distance",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.recalc_normals",
+    "label": "执行工具 · 重算面朝向",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.recalc_normals",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.recalc_normals",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.rotate_edge",
+    "label": "执行工具 · 旋转共边",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.rotate_edge",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.rotate_edge",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.select_loop",
+    "label": "执行工具 · 原生环选",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.select_loop",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.select_loop",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.shade_flat",
+    "label": "执行工具 · 平面着色",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.shade_flat",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.shade_flat",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.shade_smooth",
+    "label": "执行工具 · 光滑着色",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.shade_smooth",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.shade_smooth",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.smooth",
+    "label": "执行工具 · 顶点平滑",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.smooth",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.smooth",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.smooth_normal",
+    "label": "执行工具 · 沿顶点法向平滑",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.smooth_normal",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.smooth_normal",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.space_evenly",
+    "label": "执行工具 · 循环等距",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.space_evenly",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.space_evenly",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.subdivide",
+    "label": "执行工具 · 编辑网格细分",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.subdivide",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.subdivide",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.triangulate_faces",
+    "label": "执行工具 · 三角化面",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.triangulate_faces",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.triangulate_faces",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/native.tris_to_quads",
+    "label": "执行工具 · 三角合并为四边",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → native.tris_to_quads",
+    "route": {
+      "kind": "prepare",
+      "tool": "native.tris_to_quads",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/patch.quad_grid",
+    "label": "执行工具 · 四边面补片",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → patch.quad_grid",
+    "route": {
+      "kind": "prepare",
+      "tool": "patch.quad_grid",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/support.edge",
+    "label": "执行工具 · 边支持线",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → support.edge",
+    "route": {
+      "kind": "prepare",
+      "tool": "support.edge",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "bfccd697c57cf4011bad53180ae1f091e0b1b48d18d7b94be76df4f76f2f4d74"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/support.face",
+    "label": "执行工具 · 面区支持线",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → support.face",
+    "route": {
+      "kind": "prepare",
+      "tool": "support.face",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "bfccd697c57cf4011bad53180ae1f091e0b1b48d18d7b94be76df4f76f2f4d74"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/vertex.connect",
+    "label": "执行工具 · 连接选点",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → vertex.connect",
+    "route": {
+      "kind": "prepare",
+      "tool": "vertex.connect",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "bfccd697c57cf4011bad53180ae1f091e0b1b48d18d7b94be76df4f76f2f4d74"
+    }
+  },
+  {
+    "action_id": "hard_surface.execute/vertex.merge",
+    "label": "执行工具 · 合并选点到中心",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_execute.execute → vertex.merge",
+    "route": {
+      "kind": "prepare",
+      "tool": "vertex.merge",
+      "operation": "mesh.flow"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "c189a19b4a801baeec7b84869e1a4719c102cc0218982c0aa9a27880da78c032"
+    }
+  },
+  {
+    "action_id": "hard_surface.stack_params/stack_add/ADD",
+    "label": "Native Modifier · ADD",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_stack_params.execute → stack_add",
+    "route": {
+      "kind": "prepare",
+      "tool": "stack_add",
+      "operation": "hard_surface.stack",
+      "branch": "ADD"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.stack_params/stack_update/UPDATE",
+    "label": "Native Modifier · UPDATE",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_stack_params.execute → stack_update",
+    "route": {
+      "kind": "prepare",
+      "tool": "stack_update",
+      "operation": "hard_surface.stack",
+      "branch": "UPDATE"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.stack_quick/stack_reorder/UP",
+    "label": "Reorder or Toggle Modifier · UP",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_stack_quick.execute → stack_reorder",
+    "route": {
+      "kind": "prepare",
+      "tool": "stack_reorder",
+      "operation": "hard_surface.stack",
+      "branch": "UP"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.stack_quick/stack_reorder/DOWN",
+    "label": "Reorder or Toggle Modifier · DOWN",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_stack_quick.execute → stack_reorder",
+    "route": {
+      "kind": "prepare",
+      "tool": "stack_reorder",
+      "operation": "hard_surface.stack",
+      "branch": "DOWN"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.stack_quick/stack_toggle/VIEWPORT",
+    "label": "Reorder or Toggle Modifier · VIEWPORT",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_stack_quick.execute → stack_toggle",
+    "route": {
+      "kind": "prepare",
+      "tool": "stack_toggle",
+      "operation": "hard_surface.stack",
+      "branch": "VIEWPORT",
+      "branch_parameter": "viewport"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.stack_quick/stack_toggle/RENDER",
+    "label": "Reorder or Toggle Modifier · RENDER",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_stack_quick.execute → stack_toggle",
+    "route": {
+      "kind": "prepare",
+      "tool": "stack_toggle",
+      "operation": "hard_surface.stack",
+      "branch": "RENDER",
+      "branch_parameter": "render"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.stack_boolean/boolean_batch/BATCH",
+    "label": "Editable Boolean · BATCH",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_stack_boolean.execute → boolean_batch",
+    "route": {
+      "kind": "prepare",
+      "tool": "boolean_batch",
+      "operation": "hard_surface.stack",
+      "branch": "BATCH"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.stack_boolean/boolean_slice/SLICE",
+    "label": "Editable Boolean · SLICE",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_stack_boolean.execute → boolean_slice",
+    "route": {
+      "kind": "prepare",
+      "tool": "boolean_slice",
+      "operation": "hard_surface.stack",
+      "branch": "SLICE"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.stack_boolean/boolean_consumers/CONSUMERS",
+    "label": "Editable Boolean · CONSUMERS",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_stack_boolean.execute → boolean_consumers",
+    "route": {
+      "kind": "prepare",
+      "tool": "boolean_consumers",
+      "operation": "hard_surface.stack",
+      "branch": "CONSUMERS"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.stack_boolean/boolean_rebind/REBIND",
+    "label": "Editable Boolean · REBIND",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_stack_boolean.execute → boolean_rebind",
+    "route": {
+      "kind": "prepare",
+      "tool": "boolean_rebind",
+      "operation": "hard_surface.stack",
+      "branch": "REBIND"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.stack_preset/array_linear/array_linear",
+    "label": "Array or Revolve · array_linear",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_stack_preset.execute → array_linear",
+    "route": {
+      "kind": "prepare",
+      "tool": "array_linear",
+      "operation": "hard_surface.stack",
+      "branch": "array_linear"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.stack_preset/array_radial/array_radial",
+    "label": "Array or Revolve · array_radial",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_stack_preset.execute → array_radial",
+    "route": {
+      "kind": "prepare",
+      "tool": "array_radial",
+      "operation": "hard_surface.stack",
+      "branch": "array_radial"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.stack_preset/revolve/revolve",
+    "label": "Array or Revolve · revolve",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_stack_preset.execute → revolve",
+    "route": {
+      "kind": "prepare",
+      "tool": "revolve",
+      "operation": "hard_surface.stack",
+      "branch": "revolve"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.object_recipe/section_surface/section_surface",
+    "label": "Run Hard Surface Recipe · section_surface",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_object_recipe.execute → section_surface",
+    "route": {
+      "kind": "prepare",
+      "tool": "section_surface",
+      "operation": "hard_surface.stack",
+      "branch": "section_surface"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.object_recipe/surface_project_path/surface_project_path",
+    "label": "Run Hard Surface Recipe · surface_project_path",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_object_recipe.execute → surface_project_path",
+    "route": {
+      "kind": "prepare",
+      "tool": "surface_project_path",
+      "operation": "hard_surface.stack",
+      "branch": "surface_project_path"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.object_recipe/fillet_strip_refit/fillet_strip_refit",
+    "label": "Run Hard Surface Recipe · fillet_strip_refit",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_object_recipe.execute → fillet_strip_refit",
+    "route": {
+      "kind": "prepare",
+      "tool": "fillet_strip_refit",
+      "operation": "hard_surface.stack",
+      "branch": "fillet_strip_refit"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.object_recipe/boolean_seam_cleanup/boolean_seam_cleanup",
+    "label": "Run Hard Surface Recipe · boolean_seam_cleanup",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_object_recipe.execute → boolean_seam_cleanup",
+    "route": {
+      "kind": "prepare",
+      "tool": "boolean_seam_cleanup",
+      "operation": "hard_surface.stack",
+      "branch": "boolean_seam_cleanup"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.profile_dimension_create/profile_dimension_create",
+    "label": "Create Dimension Cutter · 创建尺寸刀体",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_profile_dimension_create.execute → profile_dimension_create",
+    "route": {
+      "kind": "prepare",
+      "tool": "profile_dimension_create",
+      "operation": "hard_surface.stack"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "6b751f3f9352b88ac5d59b6948fa5581458380fb81a8f5b6262449a7dc9d8213"
+    }
+  },
+  {
+    "action_id": "hard_surface.profile_dimension_inspect/profile_dimension_inspect",
+    "label": "Inspect Dimension Cutter · 检查尺寸刀体",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_profile_dimension_inspect.execute → profile_dimension_inspect",
+    "route": {
+      "kind": "prepare",
+      "tool": "profile_dimension_inspect",
+      "operation": "hard_surface.stack"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "6b751f3f9352b88ac5d59b6948fa5581458380fb81a8f5b6262449a7dc9d8213"
+    }
+  },
+  {
+    "action_id": "hard_surface.profile_dimension_resize/profile_dimension_resize",
+    "label": "Resize Dimension Cutter In Place · 原位修改刀体尺寸",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_profile_dimension_resize.execute → profile_dimension_resize",
+    "route": {
+      "kind": "prepare",
+      "tool": "profile_dimension_resize",
+      "operation": "hard_surface.stack"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "6b751f3f9352b88ac5d59b6948fa5581458380fb81a8f5b6262449a7dc9d8213"
+    }
+  },
+  {
+    "action_id": "hard_surface.profile_work_plane_create/profile_work_plane_create",
+    "label": "Create Editable Work Plane · 创建工作平面",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_profile_work_plane_create.execute → profile_work_plane_create",
+    "route": {
+      "kind": "prepare",
+      "tool": "profile_work_plane_create",
+      "operation": "hard_surface.stack"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "6b751f3f9352b88ac5d59b6948fa5581458380fb81a8f5b6262449a7dc9d8213"
+    }
+  },
+  {
+    "action_id": "hard_surface.profile_work_plane_inspect/profile_work_plane_inspect",
+    "label": "Inspect Editable Work Plane · 检查工作平面",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_profile_work_plane_inspect.execute → profile_work_plane_inspect",
+    "route": {
+      "kind": "prepare",
+      "tool": "profile_work_plane_inspect",
+      "operation": "hard_surface.stack"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "6b751f3f9352b88ac5d59b6948fa5581458380fb81a8f5b6262449a7dc9d8213"
+    }
+  },
+  {
+    "action_id": "hard_surface.profile_work_plane_update/profile_work_plane_update",
+    "label": "Update Editable Work Plane · 更新工作平面",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_profile_work_plane_update.execute → profile_work_plane_update",
+    "route": {
+      "kind": "prepare",
+      "tool": "profile_work_plane_update",
+      "operation": "hard_surface.stack"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "6b751f3f9352b88ac5d59b6948fa5581458380fb81a8f5b6262449a7dc9d8213"
+    }
+  },
+  {
+    "action_id": "hard_surface.reference_contour/reference_contour",
+    "label": "Import Reference Contour · Calibrated Reference Contour",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_reference_contour.execute → reference_contour",
+    "route": {
+      "kind": "prepare",
+      "tool": "reference_contour",
+      "operation": "hard_surface.stack"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.shell_extract/shell_extract",
+    "label": "Extract Selected Faces · Extract Cover Panel",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_shell_extract.execute → shell_extract",
+    "route": {
+      "kind": "prepare",
+      "tool": "shell_extract",
+      "operation": "hard_surface.stack"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.shell_panel_seat/shell_panel_seat",
+    "label": "Create Cover and Fixed Seat · Create Cover and Fixed Seat",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_panel_seat.execute → shell_panel_seat",
+    "route": {
+      "kind": "prepare",
+      "tool": "shell_panel_seat",
+      "operation": "hard_surface.stack"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.shell_panel_seat_resize/shell_panel_seat_resize",
+    "label": "Resize Cover and Fixed Seat · Resize Cover and Fixed Seat",
+    "scope": "专项面板",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "HSW_OT_panel_seat_resize.execute → shell_panel_seat_resize",
+    "route": {
+      "kind": "prepare",
+      "tool": "shell_panel_seat_resize",
+      "operation": "hard_surface.stack"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "cli.stack/stack_snapshot",
+    "label": "仅公共栈入口 · Read modifier stack",
+    "scope": "专项 CLI",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "model.prepare → stack_snapshot",
+    "route": {
+      "kind": "prepare",
+      "tool": "stack_snapshot",
+      "operation": "hard_surface.stack"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "cli.stack/surface_path_cutter",
+    "label": "仅公共栈入口 · Cutter from Surface Path",
+    "scope": "专项 CLI",
+    "cli_command": "model prepare",
+    "status": "已实跑",
+    "core": "model.prepare → surface_path_cutter",
+    "route": {
+      "kind": "prepare",
+      "tool": "surface_path_cutter",
+      "operation": "hard_surface.stack"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "shared_core_and_independent_reopen",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "9b8b1992d4deb741da1b773374fbd1ce9d79595623aa255b47a76499ef70ada6"
+    }
+  },
+  {
+    "action_id": "hard_surface.preview_selection",
+    "label": "预览选区",
+    "scope": "专项面板",
+    "cli_command": "model panel-controls",
+    "status": "已实跑",
+    "core": "HSW_OT_preview_selection.execute",
+    "route": {
+      "kind": "panel",
+      "operation": "preview-selection"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "cli",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "b6cc47c111786bd1bca78169a9c3b991abbec5ff2a125ea1cf4b4b0710b26513"
+    }
+  },
+  {
+    "action_id": "hard_surface.geometry_audit",
+    "label": "Inspect Geometry and Fit",
+    "scope": "专项面板",
+    "cli_command": "model inspect --geometry-audit",
+    "status": "已实跑",
+    "core": "HSW_OT_geometry_audit.execute",
+    "route": {
+      "kind": "inspect",
+      "flag": "--geometry-audit"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "cli",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "cc20c2ac0d060180444812db2f4d31dc80399abc5a007725fe921d1a64f185aa"
+    }
+  },
+  {
+    "action_id": "hard_surface.review_grid",
+    "label": "导出多视角 PNG",
+    "scope": "专项面板",
+    "cli_command": "model inspect --review-grid",
+    "status": "已实跑",
+    "core": "HSW_OT_review_grid.execute",
+    "route": {
+      "kind": "inspect",
+      "flag": "--review-grid"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "cli",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "46255e95d950f39372dd938aeacd7e5ebbc59eed233b900f3c450dc076c56a57"
+    }
+  },
+  {
+    "action_id": "hard_surface.use_active_object",
+    "label": "使用活动网格",
+    "scope": "专项面板",
+    "cli_command": "model panel-controls",
+    "status": "已实跑",
+    "core": "HSW_OT_use_active_object.execute",
+    "route": {
+      "kind": "panel",
+      "operation": "use-active-object"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "cli",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "b80358f4852f439ad04c88cb03f45ba5e7d40bf4397af53bd2ba9b34e3d46214"
+    }
+  },
+  {
+    "action_id": "hard_surface.choose_tool",
+    "label": "选择工具",
+    "scope": "专项面板",
+    "cli_command": "model panel-controls",
+    "status": "已实跑",
+    "core": "HSW_OT_choose_tool.execute",
+    "route": {
+      "kind": "panel",
+      "operation": "choose-tool"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "cli",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "79529180a2bac9d7923d194278a33b625416285e50dd24c631d90ebe82c303bf"
+    }
+  },
+  {
+    "action_id": "hard_surface.reset_params",
+    "label": "重置工具参数",
+    "scope": "专项面板",
+    "cli_command": "model panel-controls",
+    "status": "已实跑",
+    "core": "HSW_OT_reset_params.execute",
+    "route": {
+      "kind": "panel",
+      "operation": "reset-params"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "cli",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "8f39760106e17045d0e456216377d2eaa59601eb3946205f26438227f1df3464"
+    }
+  },
+  {
+    "action_id": "hard_surface.profile_reload",
+    "label": "Reload Profile Parameters",
+    "scope": "专项面板",
+    "cli_command": "model panel-controls",
+    "status": "已实跑",
+    "core": "HSW_OT_profile_reload.execute",
+    "route": {
+      "kind": "panel",
+      "operation": "reload-profile"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "cli",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "f076912a15231c520647a757e09a5aab651d93a9bd86bcab31443807601790c0"
+    }
+  },
+  {
+    "action_id": "hard_surface.enter_edit",
+    "label": "进入编辑模式",
+    "scope": "专项面板",
+    "cli_command": "model panel-controls",
+    "status": "已实跑",
+    "core": "HSW_OT_enter_edit.execute",
+    "route": {
+      "kind": "panel",
+      "operation": "enter-edit"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "cli",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "5a6f769c81868f83b62d48ae9eb209d86aa86d79fc39747e65f194e80ca9eb79"
+    }
+  },
+  {
+    "action_id": "hard_surface.exit_edit",
+    "label": "返回对象模式",
+    "scope": "专项面板",
+    "cli_command": "model panel-controls",
+    "status": "已实跑",
+    "core": "HSW_OT_exit_edit.execute",
+    "route": {
+      "kind": "panel",
+      "operation": "exit-edit"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "cli",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "3d90d679bd8e34bacde48d5b0306abb4300905387c261c89e44aca4d87fa2430"
+    }
+  },
+  {
+    "action_id": "hard_surface.clear_preview",
+    "label": "清除预览",
+    "scope": "专项面板",
+    "cli_command": "model panel-controls",
+    "status": "已实跑",
+    "core": "HSW_OT_clear_preview.execute",
+    "route": {
+      "kind": "panel",
+      "operation": "clear-preview"
+    },
+    "evidence": {
+      "environment": "project_workspace",
+      "method": "cli",
+      "blender": "5.3.0",
+      "build": "02f0899d78e3",
+      "sha256": "5fba9a383124a328b61cf42d26ac47492ebee594a11081db0d649cfb76e661b6"
+    }
+  }
+]
