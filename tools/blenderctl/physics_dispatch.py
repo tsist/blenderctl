@@ -2,11 +2,13 @@
 import argparse
 import json
 import os
+import shutil
 from pathlib import Path
 import sys
 import tempfile
+import tomllib
 
-from protocol import CODES, DEFAULT_JOBS, Failure, read_json
+from protocol import CODES, DEFAULT_BLENDER, DEFAULT_JOBS, Failure, read_json
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -52,8 +54,14 @@ def invoke(args, argv):
         if action not in JOBS | {'resume'} or '--timeout-seconds' in options:
             raise Failure('INVALID_REQUEST', 'Use one timeout for run, sweep, batch or resume')
         argv.extend(['--timeout-seconds', str(args.timeout)])
-    from physics_native import SCENE_OPERATIONS, describe, route_request, run
+    from physics_native import SCENE_OPERATIONS, describe, probe_host, route_request, run
 
+    if action in JOBS | {'resume'} and not any(opt in options for opt in ('-h', '--help')):
+        if not args.blender.is_file():
+            raise Failure('NOT_FOUND', 'Select Blender 5.3 or newer with --blender or BLENDER_PATH')
+        observed = probe_host(args.blender)
+        if args.host_version and args.host_version != '.'.join(map(str, observed['blender_version'])):
+            raise Failure('CONFLICT', 'Selected Blender version differs from the launcher version')
     native = route_request(argv)
     if native is not None and native.get('operation') not in SCENE_OPERATIONS:
         return run(args.blender, native, argv[1:])
@@ -61,6 +69,8 @@ def invoke(args, argv):
         from physics_workflow_cli_v1 import runner
 
         response = runner.describe().to_dict()
+        with (PRODUCT_TOOLS / 'physics_nodes_workflow_addon/blender_manifest.toml').open('rb') as manifest:
+            response['data']['addon_version'] = tomllib.load(manifest)['version']
         try:
             response['data']['native_fluid'] = describe(args.blender)
         except (Failure, OSError, ValueError) as exc:
@@ -72,19 +82,20 @@ def invoke(args, argv):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument('--blender', type=Path, required=True)
-    parser.add_argument('--host-version', required=True)
+    parser.add_argument('--blender', type=Path)
+    parser.add_argument('--host-version', help='Blender version reported by the launcher')
     parser.add_argument('--jobs-dir', type=Path)
     parser.add_argument('--timeout', type=int)
     parser.add_argument('domain', choices=('physics', 'request'))
     parser.add_argument('arguments', nargs=argparse.REMAINDER)
     args = parser.parse_args()
     try:
-        if tuple(map(int, args.host_version.split('.'))) < (5, 3, 0):
-            raise Failure('UNSUPPORTED', 'Physics Workflow requires Windows Blender 5.3 or newer')
         tools = PRODUCT_TOOLS
-        if not args.blender.is_file() or not (tools / 'physics_workflow_cli_v1/cli.py').is_file():
-            raise Failure('NOT_FOUND', 'Selected Blender executable or Physics Workflow release is missing')
+        if args.blender is None:
+            args.blender = Path(os.environ.get('BLENDER_PATH') or os.environ.get('BLENDERCTL_BLENDER')
+                                or (DEFAULT_BLENDER if DEFAULT_BLENDER.is_file() else shutil.which('blender') or DEFAULT_BLENDER))
+        if not (tools / 'physics_workflow_cli_v1/cli.py').is_file():
+            raise Failure('NOT_FOUND', 'Physics Workflow release is missing')
         # Both public solver families load the workspace add-on source.
         os.environ['BLENDER_PATH'] = str(args.blender.resolve())
         os.environ['PHYSICS_WORKFLOW_CLI_CORE_ROOT'] = str(ROOT / 'tools/blenderctl')

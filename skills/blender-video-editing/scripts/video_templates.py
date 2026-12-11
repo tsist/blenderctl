@@ -6,7 +6,7 @@ import uuid
 from pathlib import Path
 
 ROOT = Path(r'<PROJECT_ROOT>\runtime\video-editing\template-library\0.1.0')
-PIN = {'template_library.py': '5ba0031ba2db1dc27ce0c4996a925a49d94f38885a312c0ef60dfa4d609a550c',
+PIN = {'template_library.py': '159f32278854388aa98545e3d65a0c27ef510c539c8697e7e30407661eaa93cf',
        'cli.py': 'c3795affa3c91e74430c902f3a22d401d34ce901487196e5b60e276305b78127',
        'catalog.json': '9f41f0e04de4404d16c8c10d6bef8da3d59f514a82316d5d0c7252629681862f'}
 for name, expected in PIN.items():

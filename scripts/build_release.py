@@ -35,6 +35,10 @@ def build(out):
                'blender-video-editing-skill-' + p['distribution'] + '.zip': skill,
                'blender-video-templates-' + p['template_library'] + '.zip': template}
     if p['repository'] == 'blenderctl':
+        physics_root = 'tools/physics_nodes_workflow_addon/'
+        physics = [(n[len(physics_root):], data) for n, data in source if n.startswith(physics_root)]
+        physics.append(('LICENSE', license_data))
+        bundles['physics_nodes_workflow_addon-' + p['physics_workflow']['addon_version'] + '.zip'] = physics
         all_skills = [(n, b) for n, b in source if n.startswith('skills/')]
         all_skills.append(('install_skills.py', safe_file(ROOT, 'scripts/install_skills.py').read_bytes()))
         if not any(n == 'LICENSE' for n, _ in all_skills):

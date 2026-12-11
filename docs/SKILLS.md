@@ -1,5 +1,8 @@
 # Companion Blender skills
 
+Bundle 0.11.0 adds the Physics Workbench companion skill. [Physics guide](../skills/blender-physics-workflow/SKILL.md)
+
+
 Bundle 0.10.0 includes the 1.3.0 CLI skill with signed Hard Surface Workflow 0.3.8 loop cuts. The modeling companion lives in the extension repository. [CLI guide](../skills/blender-cli/references/loop-cut.md) · [Modeling skill](https://github.com/tsist/blender-hard-surface-workflow/tree/v0.3.8/skills/blender-hard-surface-modeling)
 
 ## Bundle 0.3.0

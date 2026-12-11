@@ -1,5 +1,7 @@
 # blenderctl + Blender workflows
 
+Physics Workbench 1.0.0-rc.1 supports Geometry Nodes jobs and persisted status, cancellation and resume. [Physics commands and installation](docs/PHYSICS_NODES_WORKFLOW.md)
+
 **1.0.0 with Hard Surface Workflow 0.3.8** lets an agent place one to 32 loop cuts by face and edge or by world-space ray. Preview the edges, submit the signed request, then reopen the candidate and reuse its new edge selection. The example builds its own test mesh and checks all 12 edges from a three-cut operation. [Install and run the example](docs/HARD_SURFACE.md) · [CLI skill](skills/blender-cli/references/loop-cut.md)
 
 **0.65.0** adds Hard Surface Workflow 0.3.7 production requests for named-station surface sweeps, signed previews, local revision and saved-control handoff. [Hard surface setup and requests](docs/HARD_SURFACE.md)
@@ -14,7 +16,7 @@
 
 Recoverable Blender automation for agents and people: explicit JSON inputs, SHA-256 protected source files, isolated background jobs, editable candidates, and a matching layered-material Blender extension.
 
-**CLI 1.0.1 · GPL-3.0-or-later**
+**CLI 1.0.2 · GPL-3.0-or-later**
 
 **[中文使用说明](README.zh-CN.md)** · [Getting started](docs/GETTING_STARTED.md) · [Material workflow](docs/MATERIAL_WORKFLOW.md) · [CLI reference](docs/CLI_REFERENCE.md) · [Compatibility](docs/COMPATIBILITY.md)
 

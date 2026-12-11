@@ -7,12 +7,13 @@ from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import sys
+import tomllib
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
 ADDON = 'tools/video_editing_workflow_addon/'
 BLOCKED = {'.git', '__pycache__', '.venv', 'audit', 'research', 'tests-output', 'dist'}
-IDENTITY = '11eb1245ed50fd3227cee58b271c93f8fac2df28b4c5e5ae67bd534489db64de'
+IDENTITY = 'dba75f59d78112022b92f942f809542bf3c80baa8b47cec5b11112e7143ea77b'
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
@@ -48,6 +49,14 @@ def verify(root=ROOT):
     for row in publication['files']:
         if sha(safe_file(root, row['file']).read_bytes()) != row['sha256']:
             raise ValueError('Inventory hash mismatch: ' + row['file'])
+    physics = publication['physics_workflow']
+    manifest = safe_file(root, 'tools/physics_nodes_workflow_addon/blender_manifest.toml')
+    if tomllib.loads(manifest.read_text(encoding='utf-8'))['version'] != physics['addon_version']:
+        raise ValueError('Physics add-on version differs from the pinned release')
+    physics_files = {row['file']: row['sha256'] for row in publication['files']
+                     if row['file'].startswith(('tools/physics_nodes_workflow_addon/', 'tools/physics_workflow_cli_v1/'))}
+    if sha(json.dumps(physics_files, sort_keys=True, separators=(',', ':')).encode()) != physics['source_sha256']:
+        raise ValueError('Physics Workbench sources differ from the pinned release')
     runtime_paths = set((root / 'tools/blenderctl').glob('*.py'))
     runtime_paths.update((root / ADDON).glob('*.py'))
     runtime_paths.add(root / ADDON / 'blender_manifest.toml')
