@@ -294,6 +294,11 @@
       "1.0.1": {
         "directory": "tools/toon_workflow_addon/toon_workflow",
         "manifest_sha256": "c1121ffd16e30e478779e85e3d7e27286b180df654e6db98883b69a93d2020c6"
+      },
+      "1.3.0": {
+        "directory": "runtime/toon-workflow/1.3.0/toon_workflow",
+        "manifest_sha256": "f69cafcac1692432dcada110c770f5eb0ce875e3bf24b2317475eb076ef2613e",
+        "bundle_env": "BLENDERCTL_TOON_1_3_0_BUNDLE"
       }
     },
     "new_jobs": {
@@ -321,7 +326,8 @@
       "toon": [
         "0.52.1",
         "0.52.3",
-        "1.0.1"
+        "1.0.1",
+        "1.3.0"
       ]
     }
   },

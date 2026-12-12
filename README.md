@@ -49,6 +49,17 @@ The path is an example: set it to your actual executable. All global options, in
 
 The historical material extension remains in the [v0.54.1 release](https://github.com/tsist/blenderctl/releases/tag/v0.54.1); download `material-workflow-0.7.0.zip` there separately and install it using Blender **Preferences → Extensions → Install from Disk**. Enable **Material Workflow**. Its backend project path is this repository; Blender and Python paths must point to your installed runtime. See [plugin installation and workflow](docs/MATERIAL_WORKFLOW.md).
 
+### Toon Workflow 1.3.0 RC1 on Windows
+
+Use the [matching extension and skill](https://github.com/tsist/blender-toon-workflow) with Blender 5.3 x64. From this checkout set `BLENDER_PATH` to the executable and `BLENDERCTL_TOON_1_3_0_BUNDLE` to the absolute path of the companion's **toon_workflow** directory. A versioned request checks the public manifest and launcher. Existing jobs keep their original version.
+
+```powershell
+$env:BLENDERCTL_TOON_1_3_0_BUNDLE = (Resolve-Path ../blender-toon-workflow/toon_workflow).Path
+& ./blenderctl.ps1 --blender $env:BLENDER_PATH --edition toon@1.3.0 toon-workflow describe --operation line-boil --schema
+```
+
+See the [line boil guide](https://github.com/tsist/blender-toon-workflow/blob/main/skills/blender-toon-workflow/references/line-boil.md) for saving a new copy and inspecting the result.
+
 ## Verify and build
 
 ```powershell

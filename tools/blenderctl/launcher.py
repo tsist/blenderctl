@@ -148,6 +148,8 @@ def launch(binary, version, raw):
         from toon_route import select_toon_bundle
         entry = select_toon_bundle(registry, edition_version if edition_domain == "toon" else None)
         env = {**os.environ, "TOON_WORKFLOW_CLI_CORE_ROOT": str(CORE)}
+        if edition_domain == "toon":
+            env["TOON_WORKFLOW_CANDIDATE_MANIFEST_SHA256"] = registry["toon_bundles"][edition_version]["manifest_sha256"]
         fields = {"selected_blender": {"version": version, "file": str(binary)}} if action == "describe" else None
         return invoke(entry, [*options, *(["--compact"] if compact and action != "describe" else []), *tail],
                       compact=compact and action == "describe", env=env, fields=fields)

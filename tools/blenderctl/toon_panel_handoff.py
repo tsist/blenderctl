@@ -35,6 +35,8 @@ NATIVE_EDITIONS = {CURRENT_EDITION}
 PRODUCTS = {
     '0.52.1': ((5, 3, 0), 'runtime/toon-workflow/0.52.1',
                'ba9b3d5a91705c6a7c9c0b68fe71f3efd6cdfef888b8a3d004ab60d450cfb336'),
+    '1.3.0': ((5, 3, 0), 'runtime/toon-workflow/1.3.0/toon_workflow',
+              'f69cafcac1692432dcada110c770f5eb0ce875e3bf24b2317475eb076ef2613e'),
     CURRENT_EDITION: ((5, 3, 0), 'tools/toon_workflow_addon/toon_workflow',
                       'c1121ffd16e30e478779e85e3d7e27286b180df654e6db98883b69a93d2020c6'),
 }
@@ -210,7 +212,8 @@ def validate_hair_request(params, guards):
 
 def native_product(request, guards, products=PRODUCTS):
     host, default, checksum = products[request['edition']]
-    override = os.environ.get('BLENDERCTL_TOON_BUNDLE')
+    variable = 'BLENDERCTL_TOON_1_3_0_BUNDLE' if request['edition'] == '1.3.0' else 'BLENDERCTL_TOON_BUNDLE'
+    override = os.environ.get(variable)
     bundle = canonical(override or ROOT / default)
     require(bundle.is_dir(), 'NOT_FOUND', 'Expected the matching Toon package directory')
     descriptor = guard_file(bundle / 'bundle.json', guards, checksum)
@@ -555,7 +558,7 @@ def worker(request_path, response_path):
     atomic_json(response_path, response)
 
 
-def execute(blender, job, request, stage, seconds):
+def execute(blender, job, request, stage, seconds, *, entry=ENTRY):
     params, response = job / (stage + '-params.json'), job / (stage + '-result.json')
     atomic_json(params, request)
     profile = job / (stage + '-profile')
@@ -564,7 +567,7 @@ def execute(blender, job, request, stage, seconds):
            if not key.startswith(('BLENDER_USER_', 'BLENDER_SYSTEM_', 'PYTHON'))}
     env.update(BLENDER_USER_RESOURCES=str(profile), PYTHONDONTWRITEBYTECODE='1')
     argv = [str(blender), '--background', '--factory-startup', '--offline-mode', '--disable-autoexec',
-            '--threads', '2', '--python-exit-code', '23', '--python', str(ENTRY), '--', str(params), str(response)]
+            '--threads', '2', '--python-exit-code', '23', '--python', str(entry), '--', str(params), str(response)]
     with (job / (stage + '.log')).open('xb') as log:
         process = ProcessTree(argv, cwd=str(job), env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
         try:

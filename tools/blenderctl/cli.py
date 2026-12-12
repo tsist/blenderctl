@@ -23,6 +23,7 @@ def parser():
     runtime.add_argument("--blender", type=Path)
     runtime.add_argument("--blender-version", choices=("5.2.1", "5.3.0"),
                          help="select a Windows portable Blender from BLENDERCTL_BLENDER_ROOT")
+    p.add_argument("--edition", choices=("toon@1.3.0",), help="select the optional Windows Toon bundle")
     p.add_argument("--jobs-dir", type=Path, default=DEFAULT_JOBS)
     p.add_argument("--transactions-dir", type=Path, default=DEFAULT_TRANSACTIONS)
     p.add_argument("--timeout", type=float, default=120)
@@ -31,6 +32,9 @@ def parser():
     p.add_argument("--compact", action="store_true", help="bounded evidence summary with hashed full reports; disk results stay complete")
     p.add_argument("--full", action="store_true", help="read full workflow envelope instead of its default evidence summary")
     sub = p.add_subparsers(dest="command", required=True, parser_class=Parser)
+    toon = sub.add_parser('toon-workflow', help='Versioned Windows Toon extension, requires --edition toon@1.3.0')
+    toon.add_argument('operation', choices=('describe', 'line-boil', 'run', 'inspect', 'edit', 'recover'))
+    toon.add_argument('arguments', nargs=argparse.REMAINDER, metavar='ARGS')
     physics = sub.add_parser('physics', help='Physics Workbench jobs, discovery and persistent task control')
     physics.add_argument('arguments', nargs=argparse.REMAINDER, metavar='ACTION',
                          help='describe, run, sweep, batch, status, cancel or resume')
@@ -351,8 +355,21 @@ def main(argv=None):
     code = 0
     try:
         args = parser().parse_args(argv)
+        if bool(args.edition) != (args.command == 'toon-workflow'):
+            raise Failure('INVALID_REQUEST', 'Use --edition toon@1.3.0 with toon-workflow only')
         if args.blender_version:
             args.blender = portable_blender(args.blender_version)
+        if args.command == 'toon-workflow':
+            if os.name != 'nt':
+                raise Failure('UNSUPPORTED', 'Toon 1.3.0 requires Windows x64')
+            from host_compat import probe_blender_identity
+            from launcher import launch
+            binary = (args.blender or DEFAULT_BLENDER).resolve()
+            try:
+                identity = probe_blender_identity(binary)
+            except subprocess.SubprocessError as exc:
+                raise Failure('VALIDATION_FAILED', 'Could not identify the selected Blender') from exc
+            return launch(str(binary), identity['blender_version'], sys.argv[1:] if argv is None else argv)
         if args.compact and args.full:
             raise Failure('INVALID_REQUEST', 'Choose --compact or --full')
         document = read_json(args.file) if args.command == 'request' else None

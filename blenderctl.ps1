@@ -14,7 +14,7 @@ if (!$cliPython) { throw 'Set BLENDERCTL_PYTHON to Python 3.12+ or the matching 
 if ($LASTEXITCODE -ne 0) { throw 'Python 3.12+ required. Set BLENDERCTL_PYTHON explicitly.' }
 
 $valueFlags = @(
-    '--blender', '--blender-version', '--jobs-dir', '--transactions-dir', '--timeout',
+    '--blender', '--blender-version', '--edition', '--jobs-dir', '--transactions-dir', '--timeout',
     '--rigging-package', '--rigging-package-sha256'
 )
 $commandIndex = 0

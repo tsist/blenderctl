@@ -49,6 +49,17 @@ python tools/blenderctl/cli.py material describe --operation run --schema
 
 完整操作参见 [快速开始](docs/GETTING_STARTED.md)、[材质工作流](docs/MATERIAL_WORKFLOW.md)、[命令索引](docs/CLI_REFERENCE.md) 与 [兼容范围](docs/COMPATIBILITY.md)。详细 JSON 合同位于 `docs/cli/schemas/`；全局参数必须放在子命令之前。
 
+### Windows 三渲二 1.3.0 RC1
+
+在 Windows Blender 5.3 x64 上使用[配套插件和技能](https://github.com/tsist/blender-toon-workflow)。将 `BLENDER_PATH` 设为 Blender 可执行文件的完整路径。下例假定两个仓库在同一目录下。选定版本后会核验公开清单和启动文件，旧作业继续使用原版。
+
+```powershell
+$env:BLENDERCTL_TOON_1_3_0_BUNDLE = (Resolve-Path ../blender-toon-workflow/toon_workflow).Path
+& ./blenderctl.ps1 --blender $env:BLENDER_PATH --edition toon@1.3.0 toon-workflow describe --operation line-boil --schema
+```
+
+保存独立副本与读回参数的示例见[手绘重描指南](https://github.com/tsist/blender-toon-workflow/blob/main/skills/blender-toon-workflow/references/line-boil.md)。
+
 ## 验证与限制
 
 ```powershell
