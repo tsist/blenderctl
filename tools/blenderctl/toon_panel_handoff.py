@@ -37,6 +37,8 @@ PRODUCTS = {
                'ba9b3d5a91705c6a7c9c0b68fe71f3efd6cdfef888b8a3d004ab60d450cfb336'),
     '1.3.0': ((5, 3, 0), 'runtime/toon-workflow/1.3.0/toon_workflow',
               'f69cafcac1692432dcada110c770f5eb0ce875e3bf24b2317475eb076ef2613e'),
+    '1.5.1': ((5, 3, 0), 'runtime/toon-workflow/1.5.1/toon_workflow',
+              '5ee6fcf60878df929f6c6818a9f0eb81b5b13d38173b33ce92aba7cb0fd88e9e'),
     CURRENT_EDITION: ((5, 3, 0), 'tools/toon_workflow_addon/toon_workflow',
                       'c1121ffd16e30e478779e85e3d7e27286b180df654e6db98883b69a93d2020c6'),
 }
@@ -212,7 +214,8 @@ def validate_hair_request(params, guards):
 
 def native_product(request, guards, products=PRODUCTS):
     host, default, checksum = products[request['edition']]
-    variable = 'BLENDERCTL_TOON_1_3_0_BUNDLE' if request['edition'] == '1.3.0' else 'BLENDERCTL_TOON_BUNDLE'
+    variable = {'1.3.0': 'BLENDERCTL_TOON_1_3_0_BUNDLE',
+                '1.5.1': 'BLENDERCTL_TOON_1_5_1_BUNDLE'}.get(request['edition'], 'BLENDERCTL_TOON_BUNDLE')
     override = os.environ.get(variable)
     bundle = canonical(override or ROOT / default)
     require(bundle.is_dir(), 'NOT_FOUND', 'Expected the matching Toon package directory')

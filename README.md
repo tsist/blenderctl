@@ -16,11 +16,11 @@ Physics Workbench 1.0.0-rc.1 supports Geometry Nodes jobs and persisted status, 
 
 Recoverable Blender automation for agents and people: explicit JSON inputs, SHA-256 protected source files, isolated background jobs, editable candidates, and a matching layered-material Blender extension.
 
-**CLI 1.0.2 · GPL-3.0-or-later**
+**CLI 1.0.3 · GPL-3.0-or-later**
 
 **[中文使用说明](README.zh-CN.md)** · [Getting started](docs/GETTING_STARTED.md) · [Material workflow](docs/MATERIAL_WORKFLOW.md) · [CLI reference](docs/CLI_REFERENCE.md) · [Compatibility](docs/COMPATIBILITY.md)
 
-[Companion agent skills](skills/README.md) cover CLI operation, work methodology, rigging, video editing, material authoring and asset management. The separate **0.10.0** bundle includes installation guidance and helper scripts. [Skills verification](docs/SKILLS.md)
+[Companion agent skills](skills/README.md) cover CLI operation, work methodology, rigging, video editing, material authoring, asset management and physics. The separate **0.11.0** bundle includes installation guidance and helper scripts. [Skills verification](docs/SKILLS.md)
 
 ## What you get
 
@@ -49,16 +49,19 @@ The path is an example: set it to your actual executable. All global options, in
 
 The historical material extension remains in the [v0.54.1 release](https://github.com/tsist/blenderctl/releases/tag/v0.54.1); download `material-workflow-0.7.0.zip` there separately and install it using Blender **Preferences → Extensions → Install from Disk**. Enable **Material Workflow**. Its backend project path is this repository; Blender and Python paths must point to your installed runtime. See [plugin installation and workflow](docs/MATERIAL_WORKFLOW.md).
 
-### Toon Workflow 1.3.0 RC1 on Windows
+### Toon Workflow 1.5.1 on Windows
 
-Use the [matching extension and skill](https://github.com/tsist/blender-toon-workflow) with Blender 5.3 x64. From this checkout set `BLENDER_PATH` to the executable and `BLENDERCTL_TOON_1_3_0_BUNDLE` to the absolute path of the companion's **toon_workflow** directory. A versioned request checks the public manifest and launcher. Existing jobs keep their original version.
+Use [Toon Workflow](https://github.com/tsist/blender-toon-workflow) with Windows x64 and Blender 5.3.0. Place both checkouts next to each other. In PowerShell 7, set `BLENDER_PATH` to the executable and run these commands from the **blenderctl** checkout.
 
 ```powershell
-$env:BLENDERCTL_TOON_1_3_0_BUNDLE = (Resolve-Path ../blender-toon-workflow/toon_workflow).Path
-& ./blenderctl.ps1 --blender $env:BLENDER_PATH --edition toon@1.3.0 toon-workflow describe --operation line-boil --schema
+$env:BLENDERCTL_TOON_1_5_1_BUNDLE = (Resolve-Path ../blender-toon-workflow/toon_workflow -ErrorAction Stop).Path
+$env:PYTHONUTF8 = '1'
+$opts = @('--blender', $env:BLENDER_PATH, '--edition', 'toon@1.5.1', 'toon-workflow')
+& ./blenderctl.ps1 @opts describe --operation screen-smear --schema
+& ./blenderctl.ps1 @opts describe --operation line-boil --schema
 ```
 
-See the [line boil guide](https://github.com/tsist/blender-toon-workflow/blob/main/skills/blender-toon-workflow/references/line-boil.md) for saving a new copy and inspecting the result.
+[Screen smears and speed lines](https://github.com/tsist/blender-toon-workflow/blob/main/skills/blender-toon-workflow/references/smear-art-direction.md) use motion in the camera frame. [Line boil](https://github.com/tsist/blender-toon-workflow/blob/main/skills/blender-toon-workflow/references/line-boil.md) controls how often strokes are redrawn. The CLI checks the public manifest and launcher. To resume a 1.3.0 job, point `BLENDERCTL_TOON_1_3_0_BUNDLE` to the `toon_workflow` folder of the [matching checkout](https://github.com/tsist/blender-toon-workflow/tree/a0efa0a62e56e9e1797dc8fff92bf81bcfa074bf) and use `--edition toon@1.3.0`. The default bundle selection is unchanged.
 
 ## Verify and build
 

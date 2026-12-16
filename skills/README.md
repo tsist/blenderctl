@@ -3,7 +3,7 @@
 Bundle 0.11.0 adds the Physics Workbench companion skill. [Physics guide](blender-physics-workflow/SKILL.md)
 
 
-Seven companion skills for **blenderctl 1.0.2**, distributed under **GPL-3.0-or-later**. The current source bundle is **0.11.0**. Its hard-surface guide covers the signed loop-cut workflow with **Hard Surface Workflow 0.3.8**.
+Seven companion skills for **blenderctl 1.0.3**, distributed under **GPL-3.0-or-later**. The current source bundle is **0.11.0**. Its hard-surface guide covers the signed loop-cut workflow with **Hard Surface Workflow 0.3.8**.
 
 | Skill | Use |
 | --- | --- |
@@ -17,18 +17,18 @@ Seven companion skills for **blenderctl 1.0.2**, distributed under **GPL-3.0-or-
 
 ## Install in Codex
 
-Install from the current repository checkout. Keep all six skill folders as siblings because they link to each other. They use the standard `SKILL.md`, `agents/openai.yaml`, `references/`, `scripts/` and `assets/` structure; other agent hosts must support or adapt that structure themselves.
+Install from the current repository checkout. Keep all seven skill folders as siblings because they link to each other. They use the standard `SKILL.md`, `agents/openai.yaml`, `references/`, `scripts/` and `assets/` structure; other agent hosts must support or adapt that structure themselves.
 
 From the repository root:
 
 ```powershell
-# List the six skills without changing anything.
+# List the seven skills without changing anything.
 python scripts/install_skills.py --list
 # Use an explicit installation destination; existing skills are never replaced.
 python scripts/install_skills.py --destination '<CODEX_HOME>\skills'
 ```
 
-When `CODEX_HOME` is unset, Codex's personal skill location is `~/.codex/skills`. Replace the example with the actual absolute destination. The same installer is at the root of the skill ZIP. You can also copy the six folders manually, preserving their sibling layout. If a same-named skill already exists, compare versions and choose your migration explicitly; the installer refuses before copying any skill. Restart the agent session if needed for its host's discovery mechanism.
+When `CODEX_HOME` is unset, Codex's personal skill location is `~/.codex/skills`. Replace the example with the actual absolute destination. The same installer is at the root of the skill ZIP. You can also copy the seven folders manually, preserving their sibling layout. If a same-named skill already exists, compare versions and choose your migration explicitly; the installer refuses before copying any skill. Restart the agent session if needed for its host's discovery mechanism.
 
 From an extracted skill ZIP root, use `python install_skills.py --destination '<actual-skill-directory>'`. Installation copies the seven sibling directories only; it never replaces existing skills or automatically configures the CLI/runtime.
 

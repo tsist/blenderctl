@@ -16,9 +16,9 @@
 
 面向代理与人工的 Blender 自动化工具：用明确 JSON 清单与 SHA-256 保护源文件，通过独立后台作业产出可编辑候选，配套材质插件共用同一执行核心。
 
-**CLI 1.0.2 · GPL-3.0-or-later**
+**CLI 1.0.3 · GPL-3.0-or-later**
 
-配套技能包括 CLI 操作、制作方法论、材质制作、资产管理、绑定和剪辑。技能包 **0.10.0** 可独立安装。[六项技能](skills/README.md) · [安装与验证](docs/SKILLS.md)
+配套技能包括 CLI 操作、制作方法论、材质制作、资产管理、绑定、剪辑和物理模拟。技能包 **0.11.0** 可独立安装。[七项技能](skills/README.md) · [安装与验证](docs/SKILLS.md)
 
 ## 能力
 
@@ -49,16 +49,19 @@ python tools/blenderctl/cli.py material describe --operation run --schema
 
 完整操作参见 [快速开始](docs/GETTING_STARTED.md)、[材质工作流](docs/MATERIAL_WORKFLOW.md)、[命令索引](docs/CLI_REFERENCE.md) 与 [兼容范围](docs/COMPATIBILITY.md)。详细 JSON 合同位于 `docs/cli/schemas/`；全局参数必须放在子命令之前。
 
-### Windows 三渲二 1.3.0 RC1
+### Windows 三渲二 1.5.1
 
-在 Windows Blender 5.3 x64 上使用[配套插件和技能](https://github.com/tsist/blender-toon-workflow)。将 `BLENDER_PATH` 设为 Blender 可执行文件的完整路径。下例假定两个仓库在同一目录下。选定版本后会核验公开清单和启动文件，旧作业继续使用原版。
+使用 Windows x64、Blender 5.3.0 和[配套插件与技能](https://github.com/tsist/blender-toon-workflow)。将两个仓库并排放置。在 `blenderctl` 根目录打开 PowerShell 7，将 `BLENDER_PATH` 设为 Blender 可执行文件的完整路径。
 
 ```powershell
-$env:BLENDERCTL_TOON_1_3_0_BUNDLE = (Resolve-Path ../blender-toon-workflow/toon_workflow).Path
-& ./blenderctl.ps1 --blender $env:BLENDER_PATH --edition toon@1.3.0 toon-workflow describe --operation line-boil --schema
+$env:BLENDERCTL_TOON_1_5_1_BUNDLE = (Resolve-Path ../blender-toon-workflow/toon_workflow -ErrorAction Stop).Path
+$env:PYTHONUTF8 = '1'
+$opts = @('--blender', $env:BLENDER_PATH, '--edition', 'toon@1.5.1', 'toon-workflow')
+& ./blenderctl.ps1 @opts describe --operation screen-smear --schema
+& ./blenderctl.ps1 @opts describe --operation line-boil --schema
 ```
 
-保存独立副本与读回参数的示例见[手绘重描指南](https://github.com/tsist/blender-toon-workflow/blob/main/skills/blender-toon-workflow/references/line-boil.md)。
+[二维拖影与速度线](https://github.com/tsist/blender-toon-workflow/blob/main/skills/blender-toon-workflow/references/smear-art-direction.md)根据相机画面里的运动出笔，[手绘重描](https://github.com/tsist/blender-toon-workflow/blob/main/skills/blender-toon-workflow/references/line-boil.md)用于控制换笔节拍。命令行会核验公开清单与启动文件。续跑 1.3.0 作业时，将 `BLENDERCTL_TOON_1_3_0_BUNDLE` 指向[原版源码](https://github.com/tsist/blender-toon-workflow/tree/a0efa0a62e56e9e1797dc8fff92bf81bcfa074bf)的 `toon_workflow` 目录，并选用 `--edition toon@1.3.0`。原有默认选择保持不变。
 
 ## 验证与限制
 

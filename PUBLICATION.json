@@ -1,12 +1,12 @@
 {
   "repository": "blenderctl",
-  "release": "1.0.2",
-  "cli": "1.0.2",
+  "release": "1.0.3",
+  "cli": "1.0.3",
   "distribution": "0.1.3",
   "addon": "1.0.0",
   "template_library": "0.1.0",
   "skill_bundle": "0.11.0",
-  "runtime_identity": "9ac50d90b5559d01b9fe9dce3752fef6d2d182af26075b11b9eaae670a52a2a6",
+  "runtime_identity": "bf2b7653d184bf8db561d493937e440bbdce1fa2f8dd8c7a42bc4980b5b7012f",
   "runtime_files": 445,
   "license": "GPL-3.0-or-later",
   "files": [
@@ -42,8 +42,8 @@
     },
     {
       "file": "CHANGELOG.md",
-      "sha256": "cc08686582d5e76b3f97d16d15dd69f0a1fd1f4547410729ff3757dcac64c0c2",
-      "bytes": 7199
+      "sha256": "b043ef933600d45c5119eb9bd2a109bead81fff8d5366b9fffe0f9cbb3467c6f",
+      "bytes": 7518
     },
     {
       "file": "CONTRIBUTING.md",
@@ -57,13 +57,13 @@
     },
     {
       "file": "README.md",
-      "sha256": "5293e74f4e4347425f87642fd8451a336de879962389e48a62dfa2ae16ae5df3",
-      "bytes": 8696
+      "sha256": "f1ed51294b38c8296acdd1dac9c97494346d6e8a66edaba07c48c336ccc57570",
+      "bytes": 9218
     },
     {
       "file": "README.zh-CN.md",
-      "sha256": "c77dd79039a9a33297bf3cd12c9393e5b2b28bf29bdb7dfe072f013fc2f9f906",
-      "bytes": 7615
+      "sha256": "e999a50ad8c0200c5ac36ddc604e1ea0753d52187986974b4b9aaddc4e15dc62",
+      "bytes": 8191
     },
     {
       "file": "RELEASE-VALIDATION.json",
@@ -1027,7 +1027,7 @@
     },
     {
       "file": "scripts/verify_release.py",
-      "sha256": "cebae208175b5c4242dd5b51662ab0afc19d93ba222f575cc7e6e5ec424df99a",
+      "sha256": "1ad2c07e09d5743e2e4f5db85a546e4d9f9fda6835c673f8fc3b503b818696f0",
       "bytes": 5672
     },
     {
@@ -1037,8 +1037,8 @@
     },
     {
       "file": "skills/README.md",
-      "sha256": "0c2ae5d7955f181d22d57dbcf1398efd15c03073fbac010063bf3698927b8bdf",
-      "bytes": 4833
+      "sha256": "1af35e8df2ff4cee9c6d501bff1dbd273bf508361b3dfe3eaf641bdb1caaf782",
+      "bytes": 4839
     },
     {
       "file": "skills/blender-asset-manager/SKILL.md",
@@ -1347,7 +1347,7 @@
     },
     {
       "file": "skills/blender-video-editing/scripts/video_templates.py",
-      "sha256": "645e96f54ec885e27ae10c355fbbcf51ba99c8c4ed5429d72dae3e2c3e777d35",
+      "sha256": "16b0776af35b80a69410039c982620babe0e3d3c34f90209911a41d969872eca",
       "bytes": 1479
     },
     {
@@ -1492,7 +1492,7 @@
     },
     {
       "file": "skills/manifest.json",
-      "sha256": "5a24a8e1823c5d29eb90d1ad500b0a9a60d7115c5f3b687b07bad9f87e24cc2d",
+      "sha256": "abe0783c95e5056988c5bd4cbe58a108d1b3fcfc069bbf3b5f677f61322f3a2d",
       "bytes": 2014
     },
     {
@@ -1522,7 +1522,7 @@
     },
     {
       "file": "templates/video/template_library.py",
-      "sha256": "7d29e7450164601c12e413c1c6693fcd327e528bbd7b48fd6bdfd3af020997a5",
+      "sha256": "33e53bea1ec431d7f1d59a359896f960f55c16d643972fb8b08725be6b3ca662",
       "bytes": 32602
     },
     {
@@ -1687,8 +1687,8 @@
     },
     {
       "file": "tests/test_toon_edition.py",
-      "sha256": "e46a218f08bb0edff95fbce2996e4a0ed1c304bf46cefc028e9cba2b82f14916",
-      "bytes": 2732
+      "sha256": "fa6c168a284d827a4f4085bc05e5787346772057cda49780b4ba0553e3408f2e",
+      "bytes": 4912
     },
     {
       "file": "tests/test_viewport_preview.py",
@@ -1902,8 +1902,8 @@
     },
     {
       "file": "tools/blenderctl/cli.py",
-      "sha256": "2877f87825e8ebf0312dc92abfe2241cb6498b2f69b06a75dc5c1ccae1dde3da",
-      "bytes": 60357
+      "sha256": "e08b49dcf79214b697378f3b521d03c9addc4711a487c2c2c043b6ffa3e2df7c",
+      "bytes": 60630
     },
     {
       "file": "tools/blenderctl/collection_local.py",
@@ -2962,7 +2962,7 @@
     },
     {
       "file": "tools/blenderctl/protocol.py",
-      "sha256": "40be9c43c20ae94ba18635cd8ff34a264d3631de8c775b058fd85cc0a72becf6",
+      "sha256": "04afaab764e9023bd2fa3938cb7cfc071250c80ef6b4595e6203bf41d9708419",
       "bytes": 42133
     },
     {
@@ -2997,8 +2997,8 @@
     },
     {
       "file": "tools/blenderctl/registry.json",
-      "sha256": "5cc436490519c02c7de9f732bbc821dbdca5e7ed70de59dd2b76a8b99be3b365",
-      "bytes": 22446
+      "sha256": "3492328a2071440f5dde0e60a291b7c38f152ec4310382662370a6cc6655be20",
+      "bytes": 22703
     },
     {
       "file": "tools/blenderctl/relight_live_session.py",
@@ -3477,8 +3477,8 @@
     },
     {
       "file": "tools/blenderctl/toon_panel_handoff.py",
-      "sha256": "220f7a362e5bae859475e7c192cf890a59b5147ca4873a2b9be284f9047e3496",
-      "bytes": 38522
+      "sha256": "d0eb1630cd23fe9b87967ad70a736e6b3d9114647db73de24f1a86f7a8d207e6",
+      "bytes": 38730
     },
     {
       "file": "tools/blenderctl/toon_pencil_dialog_bindings.py",

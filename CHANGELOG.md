@@ -1,3 +1,7 @@
+# 1.0.3
+
+- Select the Windows [Toon Workflow 1.5.1 companion](https://github.com/tsist/blender-toon-workflow) with `--edition toon@1.5.1`. The new `screen-smear` command can analyze a saved shot, reuse motion, apply a look and render comparisons. Existing 1.3.0 jobs and default selection keep their original bundles.
+
 # 1.0.2
 
 - Integrate Physics Workbench 1.0.0-rc.1, its installable extension and the Geometry Nodes task controls in the public CLI. [Physics commands](docs/PHYSICS_NODES_WORKFLOW.md)

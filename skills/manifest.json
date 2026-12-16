@@ -1,7 +1,7 @@
 {
   "bundle_version": "0.11.0",
   "license": "GPL-3.0-or-later",
-  "cli_version": "1.0.2",
+  "cli_version": "1.0.3",
   "extension_version": "0.7.0",
   "skills": [
     {
