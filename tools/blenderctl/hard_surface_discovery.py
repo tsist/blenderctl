@@ -4,7 +4,7 @@ from collections import Counter
 import sys
 
 from protocol import Failure, ROOT, VERSION, read_json
-from production_contract import HARD_SURFACE, HARD_SURFACE_INVENTORIES, HARD_SURFACE_MODEL_RELEASE, hard_surface_inventory
+from production_contract import ANIMATION_RELEASE, HARD_SURFACE, HARD_SURFACE_INVENTORIES, HARD_SURFACE_MODEL_RELEASE, hard_surface_inventory
 
 CURRENT_EDITION = HARD_SURFACE_MODEL_RELEASE
 ACTION_FILE = ROOT / 'docs' / 'hard-surface-0.3.8-actions.json'
@@ -34,8 +34,8 @@ PANEL_FROM_INSPECTION = {
 
 
 def add_arguments(parser):
-    parser.add_argument('--product', default=HARD_SURFACE, choices=(HARD_SURFACE,))
-    parser.add_argument('--edition', choices=tuple(HARD_SURFACE_INVENTORIES), default=CURRENT_EDITION)
+    parser.add_argument('--product', default=HARD_SURFACE, choices=(HARD_SURFACE, 'animation'))
+    parser.add_argument('--edition', choices=(*HARD_SURFACE_INVENTORIES, ANIMATION_RELEASE))
     display = parser.add_mutually_exclusive_group()
     display.add_argument('--actions', action='store_true')
     display.add_argument('--action')
@@ -216,6 +216,12 @@ def action_launchers(route, edition):
 def discover(args):
     if not 1 <= args.limit <= 250 or args.offset < 0:
         raise Failure('INVALID_REQUEST', 'offset must be non-negative and limit between 1 and 250')
+    if args.product == 'animation':
+        from animation_production import discover as discover_animation
+        return discover_animation(args)
+    args.edition = args.edition or CURRENT_EDITION
+    if args.edition not in HARD_SURFACE_INVENTORIES:
+        raise Failure('INVALID_REQUEST', 'Choose an edition of Hard Surface Workflow')
     pin = hard_surface_inventory(args.edition)
     product = {'id': HARD_SURFACE, 'edition': args.edition, 'build': pin['blender_build'],
                'archive_sha256': pin.get('archive_sha256'), 'releases': list(HARD_SURFACE_INVENTORIES),
@@ -234,6 +240,10 @@ def discover(args):
                  'status': 'released', 'core': 'surface_sweep',
                  'route': {'kind': 'panel' if op in ('inspect-sweep', 'commit-sweep') else 'production', 'operation': op}}
                 for op in ('describe', 'preview', 'execute', 'inspect-sweep', 'commit-sweep')]
+    return page(args, product, data, base, rows, action_launchers, 'hard_surface.execute/native.loop_cut_slide')
+
+
+def page(args, product, data, base, rows, launchers, featured=None):
     if args.action:
         rows = [row for row in rows if row['action_id'] == args.action]
         if not rows:
@@ -252,8 +262,8 @@ def discover(args):
         selected = rows[args.offset:args.offset + args.limit]
         for row in selected:
             row.update(version=args.edition,
-                       launchers=action_launchers(row['route'], args.edition),
-                       entry_points=base if row['action_id'] == 'hard_surface.execute/native.loop_cut_slide' else {})
+                       launchers=launchers(row['route'], args.edition),
+                       entry_points=base if featured is None or row['action_id'] == featured else {})
         after = args.offset + len(selected)
         data['actions'] = {'matched': len(rows), 'offset': args.offset, 'limit': args.limit,
                            'next_offset': after if after < len(rows) else None, 'items': selected}

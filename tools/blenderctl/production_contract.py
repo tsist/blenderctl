@@ -14,6 +14,8 @@ COMPANIONS = {
     'video': 'video_editing_workflow_addon',
     'lighting': 'lighting_workflow_addon',
 }
+ANIMATION_RELEASE = '0.11.0'
+ANIMATION_INVENTORY = ROOT / 'docs' / f'animation-{ANIMATION_RELEASE}-package.json'
 HARD_SURFACE = 'hard-surface'
 HARD_SURFACE_RELEASE = '0.3.7'
 HARD_SURFACE_MODEL_RELEASE = '0.3.8'
@@ -46,8 +48,14 @@ def release_manifest(release):
     file = RELEASES / release / 'manifest.json'
     if not file.is_file():
         guide = 'HARD_SURFACE.md' if release in HARD_SURFACE_INVENTORIES else 'PRODUCTION.md'
+        if release == ANIMATION_RELEASE:
+            guide = 'ANIMATION.md'
         raise Failure('NOT_FOUND', f'Production bundle {release} is missing. See docs/{guide}.')
     manifest = read_json(file)
+    if release == ANIMATION_RELEASE:
+        if manifest != read_json(ANIMATION_INVENTORY):
+            raise Failure('CONFLICT', 'The installed animation manifest differs from its published inventory')
+        return manifest
     if release in HARD_SURFACE_INVENTORIES:
         pinned = hard_surface_inventory(release)
         if manifest != pinned:
@@ -83,7 +91,7 @@ def implementation_files(domain, release=None):
         files.append(member)
     actual = {
         file.relative_to(path).as_posix() for file in path.rglob('*')
-        if file.is_file() and '__pycache__' not in file.parts
+        if file.is_file() and (release == ANIMATION_RELEASE or '__pycache__' not in file.parts)
     }
     if actual != set(names):
         raise Failure('CONFLICT', f'Production release file inventory changed: {release}/{domain}')
@@ -131,6 +139,8 @@ def normalize_params(params):
         raise Failure('INVALID_REQUEST', 'Domain request must be an object')
     if 'release' in params:
         release_id(params['release'])
+    if params.get('release') == ANIMATION_RELEASE and domain != 'animation':
+        raise Failure('UNSUPPORTED', f'Production release {ANIMATION_RELEASE} supports only animation')
     if domain == HARD_SURFACE:
         from production_hard_surface import validate_request
         validate_request(params['request'])

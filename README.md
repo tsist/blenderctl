@@ -1,5 +1,7 @@
 # blenderctl + Blender workflows
 
+[Animation Workbench 0.11.0](docs/ANIMATION.md) adds opt-in timing edits, easing previews and snapshots from an attached Blender window. Select `animation production --release 0.11.0` after preparing the separate extension.
+
 Physics Workbench 1.0.0-rc.1 supports Geometry Nodes jobs and persisted status, cancellation and resume. [Physics commands and installation](docs/PHYSICS_NODES_WORKFLOW.md)
 
 **1.0.0 with Hard Surface Workflow 0.3.8** lets an agent place one to 32 loop cuts by face and edge or by world-space ray. Preview the edges, submit the signed request, then reopen the candidate and reuse its new edge selection. The example builds its own test mesh and checks all 12 edges from a three-cut operation. [Install and run the example](docs/HARD_SURFACE.md) · [CLI skill](skills/blender-cli/references/loop-cut.md)

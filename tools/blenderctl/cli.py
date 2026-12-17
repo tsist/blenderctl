@@ -118,7 +118,7 @@ def parser():
     panel.add_argument('--params', required=True, type=Path, help='JSON request, with edition 0.3.8 for new work')
     panel.add_argument('--output', type=Path, help='new .blend candidate for a mutating request')
     from hard_surface_discovery import add_arguments as add_discover_arguments
-    add_discover_arguments(sub.add_parser('discover', help='list Hard Surface Workflow 0.3.8 actions and release requirements'))
+    add_discover_arguments(sub.add_parser('discover', help='list hard-surface and animation actions and release requirements'))
     node=sub.add_parser('node',help='material/shader/compositor/geometry node candidates and reports')
     node_actions=node.add_subparsers(dest='action',required=True,parser_class=Parser)
     node_build=node_actions.add_parser('prepare');node_build.add_argument('--manifest',type=Path,required=True);node_build.add_argument('--file');node_build.add_argument('--expected-sha256');node_build.add_argument('--resources',type=Path)
@@ -146,8 +146,13 @@ def parser():
     simulation_bake=simulation_actions.add_parser('bake');simulation_bake.add_argument('file');simulation_bake.add_argument('--expected-sha256',required=True);simulation_bake.add_argument('--manifest',type=Path,required=True)
     simulation_bake.add_argument('--driver-profile',type=Path,help='source-bound native drivers for RIG_CLOTH_V1 or HAIR_CLOTH_V1')
     simulation_bake.add_argument('--resources',type=Path,help='hashed image dependencies for GEOMETRY_ZONE_V1')
-    animation=sub.add_parser('animation',help='read-only evaluated pose and mesh samples')
-    sample=animation.add_subparsers(dest='action',required=True,parser_class=Parser).add_parser('sample')
+    animation=sub.add_parser('animation',help='evaluated samples, protected production jobs and window handoff')
+    anim_actions=animation.add_subparsers(dest='action',required=True,parser_class=Parser)
+    from animation_production import add_arguments as add_animation_arguments
+    add_animation_arguments(anim_actions)
+    from animation_live import add_arguments as add_live_arguments
+    add_live_arguments(anim_actions.add_parser('live', help='inspect or snapshot an explicitly attached window'))
+    sample=anim_actions.add_parser('sample')
     sample.add_argument('file');sample.add_argument('--manifest',type=Path,required=True);sample.add_argument('--expected-sha256')
     sample.add_argument('--driver-profile',type=Path,help='explicit source-bound native simple-driver profile')
     video=sub.add_parser('video',help='protected saved-file native VSE editing; development candidate')
@@ -355,7 +360,7 @@ def main(argv=None):
     code = 0
     try:
         args = parser().parse_args(argv)
-        if bool(args.edition) != (args.command == 'toon-workflow'):
+        if args.command != 'discover' and bool(args.edition) != (args.command == 'toon-workflow'):
             raise Failure('INVALID_REQUEST', 'Use --edition toon@1.3.0 or toon@1.5.1 with toon-workflow only')
         if args.command == 'toon-workflow' and args.operation == 'screen-smear' and args.edition != 'toon@1.5.1':
             raise Failure('INVALID_REQUEST', 'screen-smear requires --edition toon@1.5.1')
@@ -389,6 +394,11 @@ def main(argv=None):
             return invoke('tools/blenderctl/physics_dispatch.py', [*options, *tail], compact=args.compact)
         if args.blender is None:
             args.blender = DEFAULT_BLENDER
+        if args.command == 'animation' and args.action == 'live':
+            if args.background:
+                raise Failure('INVALID_REQUEST', 'Live requests use a bounded wait')
+            from animation_live import dispatch
+            return dispatch(args)
         if args.command == 'discover':
             from hard_surface_discovery import discover
             print(json.dumps(envelope('discover', data=discover(args)), ensure_ascii=False, allow_nan=False))
@@ -445,6 +455,8 @@ def main(argv=None):
         if args.compact:
             if args.command in ('material', 'geometry', 'workflow', 'lighting', 'compositing', 'video'):
                 compact_command = args.command + '.' + args.action
+            elif args.command == 'animation' and args.action == 'production':
+                compact_command = 'production.run'
             elif args.command == 'request':
                 compact_request = document
                 if not isinstance(compact_request, dict):
@@ -617,6 +629,9 @@ def main(argv=None):
                     params['resume']={'file':str(args.resume.resolve()),'expected_sha256':args.resume_sha256}
                 elif getattr(args,'resume_sha256',None):raise Failure('INVALID_REQUEST','--resume-sha256 requires --resume')
                 request={'schema_version':SCHEMA,'command':'geometry.'+args.action,'params':params}
+            elif args.command == 'animation' and args.action == 'production':
+                from animation_production import production_params
+                request = {'schema_version': SCHEMA, 'command': 'production.run', 'params': production_params(args)}
             elif args.command=='animation':
                 params={'file':args.file,'manifest':read_json(args.manifest)}
                 if args.expected_sha256:params['expected_sha256']=args.expected_sha256

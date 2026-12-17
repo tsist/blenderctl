@@ -7,7 +7,7 @@ import sys
 import bpy
 
 from protocol import CODES, Failure, atomic_json, digest, read_json
-from production_contract import HARD_SURFACE, PACKAGES, implementation_files, implementation_identity, package_root, release_manifest
+from production_contract import ANIMATION_RELEASE, HARD_SURFACE, PACKAGES, implementation_files, implementation_identity, package_root, release_manifest
 from projects import canonical, file_paths
 
 
@@ -31,6 +31,25 @@ def _apply(domain, context, request, job):
         return apply(context, request)
     if domain == 'animation':
         module = importlib.import_module(package + '.production_operations')
+        if request.get('op') == 'easing':
+            command = request.get('command', 'apply')
+            if command not in {'batch', 'apply', 'capture', 'capture_timing', 'bake', 'reopen', 'status', 'preview'}:
+                raise ValueError('Use a complete easing operation. Interactive preview controls require the same Blender window.')
+            if command in {'apply', 'capture', 'capture_timing', 'preview'} and not request.get('channels'):
+                raise ValueError('Background easing requires explicit channels')
+            result = module.apply(context, request)
+            if result.get('status') == 'preview':
+                try:
+                    result = module.apply(context, {'op': 'easing', 'command': 'validate'})
+                    if command == 'reopen':
+                        result = module.apply(context, {'op': 'easing', 'command': 'commit'})
+                finally:
+                    module.apply(context, {'op': 'easing', 'command': 'cancel'})
+                if command == 'preview':
+                    result = {**result, 'active': False, 'preview_cancelled': True}
+            if result.get('status') == 'conflict':
+                raise Failure('CONFLICT', result['message'])
+            return result, result['status'] in {'committed', 'baked'}
         result = module.apply(context, request)
         return result, result.get('status') not in ('inspected', 'unchanged')
     if domain == 'compositing':
@@ -73,7 +92,9 @@ def run(params, job):
         raise Failure('UNSUPPORTED', 'Production operations require Blender 5.3.0 or later')
     domain, request = params['domain'], params['request']
     launch = read_json(job / 'launch.json')
-    release = launch.get('production_release', 'workspace')
+    release = launch['production_release']
+    if release == ANIMATION_RELEASE and release_manifest(release)['blender_build'] != bpy.app.build_hash.decode():
+        raise Failure('UNSUPPORTED', 'Animation Workbench requires the Blender build pinned by its release')
     if domain == HARD_SURFACE and release_manifest(release)['blender_build'] != bpy.app.build_hash.decode():
         raise Failure('UNSUPPORTED', 'Hard-surface production requires the Blender build pinned by its release')
     identity = implementation_identity(

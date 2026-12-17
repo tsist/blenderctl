@@ -1,5 +1,7 @@
 # blenderctl + Blender workflows
 
+[动画工作台 0.11.0](docs/ANIMATION.md) 支持选段调节、缓动预览和现场快照。准备好独立扩展后，用 `animation production --release 0.11.0` 指定版本。
+
 物理工作台 1.0.0-rc.1 支持几何节点作业、持久状态查询、取消和恢复。[命令与安装说明](docs/PHYSICS_NODES_WORKFLOW.md)
 
 **CLI 1.0.0 与硬表面工作台 0.3.8** 支持 agent 按面与边或世界射线定位，一次插入 1–32 环。预览生成带签名的提交请求，新候选可冷开并回选切边。随仓示例自行生成弯壳，核对三环产生的全部 12 条边。[安装及运行示例](docs/HARD_SURFACE.md) · [CLI 技能指南](skills/blender-cli/references/loop-cut.md)

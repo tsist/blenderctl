@@ -91,6 +91,10 @@
       "animation panel-events": {
         "entry": "tools/blenderctl/animation_panel_events.py"
       },
+      "animation live": {
+        "entry": "tools/blenderctl/animation_live.py",
+        "forward_subcommand": false
+      },
       "animation record-live": {
         "entry": "tools/blenderctl/animation_record_live.py"
       },
@@ -438,11 +442,8 @@
     },
     {
       "domain": "animation",
-      "version": "0.5.0",
-      "addon_dir": "tools/animation_curves_workflow_addon",
-      "offline_source_trees": [
-        "support_resources"
-      ],
+      "version": "0.11.0",
+      "addon_dir": "runtime/blender53-production/0.11.0/packages/animation_curves_workflow_addon",
       "cli_adapter": "tools/blenderctl/animation_production.py",
       "version_source": "bl_info",
       "smoke_test": null,
@@ -456,9 +457,8 @@
         "name": "动画曲线工作台",
         "tagline": "编辑角色姿态、曲线、事件卡点与视口预览",
         "license": [
-          "SPDX:LicenseRef-Upstream-Unspecified"
-        ],
-        "license_note": "The reviewed upstream archive does not declare a license. This local package preserves the existing terms and does not grant redistribution rights. Source: https://github.com/tsist/blender-animation-curves-workflow at v0.5.0.\n"
+          "SPDX:GPL-3.0-or-later"
+        ]
       }
     },
     {
@@ -638,8 +638,8 @@
   ],
   "production": {
     "animation": {
-      "workspace": "tools/animation_curves_workflow_addon",
-      "version": "0.5.0"
+      "workspace": "runtime/blender53-production/0.11.0/packages/animation_curves_workflow_addon",
+      "version": "0.11.0"
     },
     "compositing": {
       "workspace": "tools/compositing_workflow_addon",

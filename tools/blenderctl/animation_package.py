@@ -1,76 +1,65 @@
-"""Build the reproducible Animation Curves Workflow production add-on ZIP."""
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Verify the separately built Animation Curves Workflow Blender extension."""
 
-import argparse
-import hashlib
+from hashlib import sha256
+from io import BytesIO
 import json
-import os
 from pathlib import Path
-import sys
 import tempfile
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+import tomllib
+from zipfile import ZipFile
 
-from protocol import CODES, SCHEMA, Failure, ROOT, envelope
+from production_contract import ANIMATION_INVENTORY, ANIMATION_RELEASE, PACKAGES, RELEASES
+from protocol import ROOT
 
-
-ADDON = 'animation_curves_workflow_addon'
-VERSION = '0.5.0'
-MAX_BYTES = 2_000_000
-
-
-def _zip_entry(archive, name, data):
-    info = ZipInfo(f'{ADDON}/{name}', date_time=(1980, 1, 1, 0, 0, 0))
-    info.compress_type = ZIP_DEFLATED
-    info.external_attr = 0o100644 << 16
-    archive.writestr(info, data, compresslevel=9)
+ADDON = PACKAGES['animation']
+MAX_BYTES = 8 * 1024 * 1024
 
 
-def build(output):
-    source = ROOT / 'tools' / ADDON
-    ui_kit = source / '_ui_kit'
-    files = [*source.glob('*.py'), *(source / 'review_core').rglob('*.py'),
-             *(source / 'review_core').rglob('*.json'), *source.glob('README-*.md'),
-             source / 'support_preset.json', *ui_kit.glob('*.py'),
-             *(ui_kit / 'icons').glob('*.png')]
-    content = {file.relative_to(source).as_posix(): file.read_bytes() for file in sorted(files)}
-    if '__init__.py' not in content or 'production_operations.py' not in content:
-        raise Failure('NOT_FOUND', 'The canonical production add-on source is incomplete')
-    manifest = {name: hashlib.sha256(data).hexdigest() for name, data in content.items()}
-    payload = json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True).encode('utf-8') + b'\n'
-    destination = output.resolve()
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=destination.parent, prefix='.animation-package-') as scratch:
-        staged = Path(scratch) / 'package.zip'
-        with ZipFile(staged, 'x') as archive:
-            for name, data in sorted({**content, 'PACKAGE-MANIFEST.json': payload}.items()):
-                _zip_entry(archive, name, data)
-        size = staged.stat().st_size
-        if size >= MAX_BYTES:
-            raise Failure('VALIDATION_FAILED', 'Animation add-on ZIP exceeds the 2 MB production limit')
-        sha256 = hashlib.sha256(staged.read_bytes()).hexdigest()
-        try:
-            os.link(staged, destination)
-        except FileExistsError as error:
-            raise Failure('CONFLICT', f'Choose an unused animation package path: {destination}') from error
-    return {'file': str(destination), 'sha256': sha256,
-            'bytes': size, 'addon_version': VERSION, 'files': len(content) + 1}
+def install(archive_path):
+    manifest_bytes = ANIMATION_INVENTORY.read_bytes()
+    manifest = json.loads(manifest_bytes)
+    expected = manifest['products']['animation']['files']
+    if manifest['release'] != ANIMATION_RELEASE or set(manifest['products']) != {'animation'}:
+        raise ValueError('Invalid animation inventory')
+    with Path(archive_path).open('rb') as stream:
+        data = stream.read(MAX_BYTES + 1)
+    if len(data) > MAX_BYTES:
+        raise ValueError('Animation archive exceeds the size limit')
+    with ZipFile(BytesIO(data)) as archive:
+        members = archive.infolist()
+        if len(members) != len(expected) or set(archive.namelist()) != set(expected):
+            raise ValueError('Animation ZIP inventory mismatch')
+        if sum(item.file_size for item in members) > MAX_BYTES:
+            raise ValueError('Animation files exceed the size limit')
+        files = {}
+        for name, fingerprint in expected.items():
+            raw = archive.read(name)
+            if sha256(raw).hexdigest() != fingerprint:
+                raise ValueError(f'Animation ZIP member changed: {name}')
+            files[name] = raw
+    metadata = tomllib.loads(files['blender_manifest.toml'].decode('utf-8'))
+    if metadata.get('id') != ADDON or metadata.get('version') != ANIMATION_RELEASE:
+        raise ValueError('Unexpected animation extension ID or version')
 
-
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('output', type=Path)
-    args = parser.parse_args(argv)
-    command = 'animation.package'
-    try:
-        data = build(args.output)
-        result, code = envelope(command, data=data, artifacts={'archive': data['file']}), 0
-    except (Failure, OSError) as error:
-        reason = error.code if isinstance(error, Failure) else 'IO_ERROR'
-        result = envelope(command, error={'code': reason, 'message': str(error)})
-        code = CODES[reason]
-    result.setdefault('schema_version', SCHEMA)
-    print(json.dumps(result, ensure_ascii=False))
-    return code
-
-
-if __name__ == '__main__':
-    sys.exit(main())
+    release = RELEASES / ANIMATION_RELEASE
+    if not release.resolve().is_relative_to(ROOT):
+        raise ValueError('Animation runtime leaves this checkout')
+    if release.exists():
+        from production_contract import launch_binding
+        launch_binding({'domain': 'animation', 'release': ANIMATION_RELEASE})
+        return release
+    RELEASES.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=RELEASES, prefix='.animation-') as directory:
+        stage = Path(directory) / ANIMATION_RELEASE
+        package = stage / 'packages' / ADDON
+        for name, raw in files.items():
+            member = package / name
+            if not member.resolve().is_relative_to(package.resolve()):
+                raise ValueError('Unsafe animation member')
+            member.parent.mkdir(parents=True, exist_ok=True)
+            with member.open('xb') as stream:
+                stream.write(raw)
+        (stage / 'manifest.json').write_bytes(manifest_bytes)
+        stage.rename(release)
+    return release

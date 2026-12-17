@@ -33,6 +33,10 @@ $helpArgs = $helpArgv[1..($helpArgv.Count - 1)]
 2. 沿 `command_argv` 提供所需参数。用 `request` 执行时，按 `request_command`、`request_schema` 和 `request_fields_path` 构造 JSON，或直接采用预览返回的提交请求。
 3. 其他部门先查询当前安装发行的子命令 `--help`，再按可用的 `describe` 与 Schema 确定参数。
 
+### 动画工作台 0.11.0
+
+先用 `discover --product animation --edition 0.11.0 --actions` 查询工作台、缓动和现场交接入口。按[公开版安装与交接指南](https://github.com/tsist/blenderctl/blob/main/docs/ANIMATION.md)准备独立扩展，再用 `animation production --release 0.11.0 --file $src --expected-sha256 $sha --manifest $req`。清单先写 `{"op":"workbench","command":"inspect","object":"目标物体名"}`，核对动作槽后再改动，独立重开新候选检查。省略 `--release` 时仍用默认生产包 `1.0.0`。现场交接先在目标窗口挂接，再用 `animation live status` 取现场指纹供 `capture` 或 `detach` 使用。
+
 ### 环切的签名预览与冷开回选
 
 通过 `discover --product hard-surface --actions`、`model flow-tools --tool native.loop_cut_slide` 查实际可用版本和字段。Hard Surface Workflow 0.3.8 可从面号、有向边或世界射线做只读环切预览，由签名请求提交新候选，再用 `model inspect --flow-selection` 在单独作业回选新增边。公开示例生成三条环线并核对 12 条新边与源文件哈希。[签名环切与可运行示例](references/loop-cut.md)
