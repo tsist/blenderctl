@@ -6,8 +6,8 @@
   "addon": "1.0.0",
   "template_library": "0.1.0",
   "skill_bundle": "0.11.0",
-  "runtime_identity": "57acf32ab98e3a32cbdc3e1789285cddc41d9d539fbc2ef19651d5d40fa11da6",
-  "runtime_files": 446,
+  "runtime_identity": "d98b154ee66ab5e73ed5ee7005a04e5c16e909ce9282f425e1d5bef1914970eb",
+  "runtime_files": 447,
   "license": "GPL-3.0-or-later",
   "files": [
     {
@@ -57,8 +57,8 @@
     },
     {
       "file": "README.md",
-      "sha256": "319896125a66d8b5c8475022171cbc59dff12d0959e844fccabf941a7f8045b2",
-      "bytes": 9443
+      "sha256": "10e7e06e2b93a6a4fefc8fd9241f903a7885f699239dbe728a50e3a4b29e0175",
+      "bytes": 10281
     },
     {
       "file": "README.zh-CN.md",
@@ -1042,7 +1042,7 @@
     },
     {
       "file": "scripts/verify_release.py",
-      "sha256": "1013a855cd6d62c62c6b4f2ffb4e483f49eeed0316dbad6af632bf6ee0249b6a",
+      "sha256": "cd558cd9d3046bbf8b9c5f137d4d9bf6da03554887a8e52b783d2828b6830f6f",
       "bytes": 5672
     },
     {
@@ -1362,7 +1362,7 @@
     },
     {
       "file": "skills/blender-video-editing/scripts/video_templates.py",
-      "sha256": "0c44a36b97e695b12800a1601cc314ac737059b01d1c7fde4d68e260d3a78e91",
+      "sha256": "06bfb9da3c4d3ccaedfdec54b3ad0b528c9cf5f47b87d7606f42bbe7606da2af",
       "bytes": 1479
     },
     {
@@ -1537,7 +1537,7 @@
     },
     {
       "file": "templates/video/template_library.py",
-      "sha256": "83fbbc7a21c9d99180b1ec6027f7c1f73ffb67619b58149b3549bbee9d3e4316",
+      "sha256": "44089e341e8d40c69a34363c5a06ee518f84b69a6930baacb9fa7e0b147a59a9",
       "bytes": 32602
     },
     {
@@ -1659,6 +1659,11 @@
       "file": "tests/test_linux_guard_monitor.py",
       "sha256": "e0430ab6c3a7a7a5d4c8ddbc62a207919c8d0de257d16c7e4e228aaef58b3d3e",
       "bytes": 3660
+    },
+    {
+      "file": "tests/test_linux_still_route.py",
+      "sha256": "85e316b9351400dfba49acc43e35be656af5e50d8a7263a71d78354d0e54dec6",
+      "bytes": 1478
     },
     {
       "file": "tests/test_material_procedural_routes.py",
@@ -1927,8 +1932,8 @@
     },
     {
       "file": "tools/blenderctl/cli.py",
-      "sha256": "d21a10a07309595a8becf9d21e61eaf31c393cc516592c9ea31d465e6fe5663e",
-      "bytes": 61669
+      "sha256": "b7e40e86f0da623d940ae2957860691beb063f598c53b00f85b847a68618c087",
+      "bytes": 62517
     },
     {
       "file": "tools/blenderctl/collection_local.py",
@@ -2589,6 +2594,11 @@
       "file": "tools/blenderctl/linux_rig_reads.py",
       "sha256": "13bdb6e5bb8a4b23db48446f1fd8f664de41c120491b76883faf87cb396820a6",
       "bytes": 3966
+    },
+    {
+      "file": "tools/blenderctl/linux_still.py",
+      "sha256": "cc37eceaa8419a88ac64f67360fa43f3b146d9c9ec2de13ad0bd4b5b53962129",
+      "bytes": 1344
     },
     {
       "file": "tools/blenderctl/liquid.py",

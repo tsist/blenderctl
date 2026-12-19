@@ -15,7 +15,7 @@ import uuid
 VERSION = '0.1.0'
 ROOT = Path(__file__).resolve().parent
 RUNTIME_ROOT = Path(os.environ.get('BLENDERCTL_ROOT', str(ROOT.parents[1]))).resolve()
-RUNTIME_SHA256 = '57acf32ab98e3a32cbdc3e1789285cddc41d9d539fbc2ef19651d5d40fa11da6'
+RUNTIME_SHA256 = 'd98b154ee66ab5e73ed5ee7005a04e5c16e909ce9282f425e1d5bef1914970eb'
 PINNED_CATALOG_SHA256 = '9f41f0e04de4404d16c8c10d6bef8da3d59f514a82316d5d0c7252629681862f'
 MAX_JSON_BYTES = 16 * 1024 * 1024
 _CONTRACT = None

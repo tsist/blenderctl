@@ -70,6 +70,11 @@ def parser():
             if group=='exchange' and action in ('export','analyze'):a.add_argument('--simulation-receipt',type=Path,help='hashed RIG_CLOTH_V1 cache receipt for native physics source')
     for group,actions in [('render',('devices','run')),('media',('prepare','export'))]:
         act=sub.add_parser(group).add_subparsers(dest='action',required=True,parser_class=Parser)
+        if group == 'render' and sys.platform == 'linux':
+            still = act.add_parser('linux-still', help='render one protected CPU Cycles PNG with the Linux Render Batch runtime')
+            still.add_argument('--render-batch-root', required=True, type=Path, help='operator-selected trusted Render Batch checkout')
+            still.add_argument('--manifest', type=Path, required=True, help='cycles_cpu_still manifest')
+            still.add_argument('--job-id', help='optional 16-digit lowercase hexadecimal batch ID')
         for action in actions:
             a=act.add_parser(action)
             if action=='devices':continue
@@ -394,6 +399,11 @@ def main(argv=None):
             return invoke('tools/blenderctl/physics_dispatch.py', [*options, *tail], compact=args.compact)
         if args.blender is None:
             args.blender = DEFAULT_BLENDER
+        if args.command == 'render' and args.action == 'linux-still':
+            if args.background or args.compact or args.full:
+                raise Failure('INVALID_REQUEST', 'Use foreground execution and the native Render Batch receipt')
+            from linux_still import invoke
+            return invoke(args)
         if args.command == 'animation' and args.action == 'live':
             if args.background:
                 raise Failure('INVALID_REQUEST', 'Live requests use a bounded wait')

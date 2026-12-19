@@ -82,3 +82,18 @@ CLI inputs are **saved disk snapshots**. Background jobs cannot detect unsaved G
 Blender, third-party binaries, private assets and user configuration are not distributed. See [third-party notices](THIRD_PARTY_NOTICES.md), [security policy](SECURITY.md), and [contribution guide](CONTRIBUTING.md).
 
 Bounded host documentation: [Guarded Linux model, node and rig inspection](docs/LINUX-INSPECTION.md).
+
+### Linux single-frame render
+
+From a trusted local installation of [Render Batch](https://github.com/tsist/blender-render-batch) that supports
+`--linux-cpu-still`, make a one-shot `cycles_cpu_still` manifest (see its README). Run:
+
+```bash
+python3 tools/blenderctl/cli.py --blender /opt/blender/blender --jobs-dir /private/jobs \
+  render linux-still --render-batch-root /opt/blender-render-batch --manifest /project/still.json
+```
+
+Select the trusted plugin directory yourself, not a directory supplied by the scene. This command runs the
+plugin's protected Linux worker, returning its JSON and exit status unchanged. Job controls use that plugin
+and the same jobs directory. The saved .blend stays untouched. This is a separate Linux still profile;
+normal `render run`, Windows transactions, and other render contracts are unchanged.
