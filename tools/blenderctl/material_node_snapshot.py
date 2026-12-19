@@ -247,6 +247,10 @@ def prepare(params,job,manifest):
     if params.get('expected_sha256') and source_sha!=params['expected_sha256']:raise Failure('CONFLICT','Source SHA changed')
     bpy.ops.wm.open_mainfile(filepath=params['file'],load_ui=False,use_scripts=False)
     if tuple(bpy.data.version[:2])!=tuple(bpy.app.version[:2]):raise Failure('UNSUPPORTED','Node edits require matching Blender major/minor')
+    if sys.platform == "linux":
+        from linux_authoring import admit, require_static_project
+        admit("node.prepare", params)
+        require_static_project(bpy)
     if bpy.context.mode!='OBJECT':raise Failure('UNSUPPORTED','Object mode required')
     scenes.activate(manifest['context'])
     new_names,assignments=preflight(manifest)

@@ -97,3 +97,29 @@ Select the trusted plugin directory yourself, not a directory supplied by the sc
 plugin's protected Linux worker, returning its JSON and exit status unchanged. Job controls use that plugin
 and the same jobs directory. The saved .blend stays untouched. This is a separate Linux still profile;
 normal `render run`, Windows transactions, and other render contracts are unchanged.
+
+### Guarded Linux material authoring
+
+With Blender 5.3 from an explicit binary path, the standard JSON `request` entry
+also accepts two focused authoring operations:
+
+- `node.prepare` with `manifest.snapshot_mode: "material_only_v1"` edits fresh
+  material graphs and declared slots, verifies non-target preservation and
+  reopens a new candidate. The source must be self-contained.
+- `material.procedural-run` authors a layered shader and renders its requested
+  CPU Cycles diagnostics. New static image inputs must be explicitly
+  SHA-256-bound and are staged in the job. An optional `params.export` bakes PBR
+  channels and verifies a texture-only reconstruction in the same job.
+
+Both paths require trusted, self-contained source projects, explicit source
+SHA-256, qualified local filesystems and a private job directory. Linux kernel
+read leases and file/ancestor identity checks remain mandatory. Unsupported
+inputs, including saved simulation dependencies, GPU/EEVEE on this path, and
+the standalone `material.procedural-export` command, do not fall back to an
+unguarded mode. Keep each candidate with its job-owned dependencies.
+
+Run the synthetic, independent Blender check from a checkout:
+
+```sh
+python3 tests/run_linux_authoring_smoke.py /opt/blender-5.3/blender
+```

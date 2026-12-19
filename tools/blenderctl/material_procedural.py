@@ -8,6 +8,8 @@ import copy
 import os
 from pathlib import Path
 import time
+import sys
+from functools import partial
 
 import bpy
 
@@ -204,34 +206,38 @@ def _progress(job, stage, report):
                                                  if row.get('status') == 'pass'), None)})
 
 
-def _render_views(candidate, manifest, resources, job, label, report):
+def _render_views(candidate, manifest, resources, job, label, report, *, file_guard=None):
     """Use the existing bounded studio only after a persistent candidate exists."""
-    bpy.ops.wm.open_mainfile(filepath=candidate['file'], load_ui=False, use_scripts=False)
-    activate(manifest['context'])
-    obj = _target(manifest)
-    channel_author = report.get('channel_author')
-    if channel_author:
-        material = bpy.data.materials.get(channel_author)
-        if material is None:
-            raise Failure('VALIDATION_FAILED', 'Channel author disappeared from the saved preview input')
-        rig = preview.build_preview(manifest, obj, channel_material=material)
-    else:
-        rig = preview.build_preview(manifest, obj)
-    if manifest['preview']['engine'] == 'BLENDER_EEVEE':
-        # This owned studio needs screen-space ray tracing to exercise the
-        # authored transmission/refraction setting. It remains an Eevee
-        # approximation, not parity with Cycles or an external engine.
-        rig['scene'].eevee.use_raytracing = True
-        report['eevee_preview'] = {'ray_tracing': True, 'method': rig['scene'].eevee.ray_tracing_method,
-                                  'scope': 'screen-space reflection/refraction approximation'}
-    spec = render_spec(manifest, rig['scene'].name, rig['view_layer'].name, rig['camera'].name)
-    root = job / (label + '-views')
-    root.mkdir()
-    rows = []
-    from material_outputs import output_check
     with ExitStack() as guards:
         prepared = {'file': candidate['file'], 'resources': resources}
-        hashes = rendering.preflight(prepared, job, spec, guards)
+        if file_guard is not None:
+            bound = guards.enter_context(file_guard(candidate['file']))
+            if bound.sha256() != candidate['expected_sha256']:
+                raise Failure('CONFLICT', 'Saved material candidate changed before preview')
+        bpy.ops.wm.open_mainfile(filepath=candidate['file'], load_ui=False, use_scripts=False)
+        activate(manifest['context'])
+        obj = _target(manifest)
+        channel_author = report.get('channel_author')
+        if channel_author:
+            material = bpy.data.materials.get(channel_author)
+            if material is None:
+                raise Failure('VALIDATION_FAILED', 'Channel author disappeared from the saved preview input')
+            rig = preview.build_preview(manifest, obj, channel_material=material)
+        else:
+            rig = preview.build_preview(manifest, obj)
+        if manifest['preview']['engine'] == 'BLENDER_EEVEE':
+            # This owned studio needs screen-space ray tracing to exercise the
+            # authored transmission/refraction setting. It remains an Eevee
+            # approximation, not parity with Cycles or an external engine.
+            rig['scene'].eevee.use_raytracing = True
+            report['eevee_preview'] = {'ray_tracing': True, 'method': rig['scene'].eevee.ray_tracing_method,
+                                      'scope': 'screen-space reflection/refraction approximation'}
+        spec = render_spec(manifest, rig['scene'].name, rig['view_layer'].name, rig['camera'].name)
+        root = job / (label + '-views')
+        root.mkdir()
+        rows = []
+        from material_outputs import output_check
+        hashes = rendering.preflight(prepared, job, spec, guards, file_guard=file_guard)
         for view in manifest['preview']['views']:
             row = {'id': label + '_' + view['id'], 'view': view['id'], 'variant': label,
                    'lighting': view['lighting'], 'status': 'not_run'}
@@ -320,7 +326,7 @@ def _verify_rebuilt(material, files):
         raise Failure('VALIDATION_FAILED', 'Reconstruction contains no exported images')
 
 
-def _export_current(params, manifest, job, report):
+def _export_current(params, manifest, job, report, *, file_guard=None):
     from material_workflow_addon import procedural_bake
     activate(manifest['context'])
     obj = _target(manifest)
@@ -364,7 +370,8 @@ def _export_current(params, manifest, job, report):
     report['checks']['disk_only_reconstruction'] = 'pass'
     report['reconstructed_material'] = obj.material_slots[slot].material.name
     report['resources'] = resources
-    status = _render_views(report['reconstructed'], manifest, resources, job, 'reconstructed', report)
+    status = _render_views(report['reconstructed'], manifest, resources, job, 'reconstructed', report,
+                           file_guard=file_guard)
     report['checks']['reconstructed_render_decode'] = status
     report['comparison'] = {'status': 'requires_visual_review',
                             'scope': 'Matched saved author/reconstructed preview settings; no automatic aesthetic equivalence claim'}
@@ -380,17 +387,26 @@ def _execute(params, job, export_only):
                   'Static single-object, single-tile PBR; no external engine validation',
                   'Preview/reconstruction images require human aesthetic review'], 'resources': []}
     started = time.monotonic()
+    linux_authoring = sys.platform == 'linux' and not export_only
     try:
         params = normalize_export_params(params) if export_only else normalize_params(params)
         report['source'] = {'file': params['file'], 'expected_sha256': params['expected_sha256']}
         _progress(job, 'preflight', report)
         with ExitStack() as guards:
+            file_guard = FileGuard
+            if linux_authoring:
+                from linux_authoring import admit, require_static_project
+                from linux_file_guard import LinuxFileGuard, LinuxGuardMonitor
+                admit(operation, params)
+                file_guard = partial(LinuxFileGuard, monitor=guards.enter_context(LinuxGuardMonitor()))
             for document in [report['source'], *params['resources']]:
-                guard = guards.enter_context(FileGuard(document['file']))
+                guard = guards.enter_context(file_guard(document['file']))
                 if guard.sha256() != document['expected_sha256']:
                     raise Failure('CONFLICT', 'Material input changed before execution')
             verify_input_hashes(params)
             bpy.ops.wm.open_mainfile(filepath=params['file'], load_ui=False, use_scripts=False)
+            if linux_authoring:
+                require_static_project(bpy)
             if tuple(bpy.data.version[:2]) != tuple(bpy.app.version[:2]):
                 raise Failure('UNSUPPORTED', 'Procedural material requires matching Blender major/minor')
             if bpy.data.sounds or bpy.data.movieclips or bpy.data.cache_files or bpy.data.volumes or bpy.data.libraries:
@@ -417,7 +433,7 @@ def _execute(params, job, export_only):
                 obj = _target(manifest)
             check_spec = render_spec(manifest, manifest['context']['scene'],
                                      manifest['context']['view_layer'], 'preflight')
-            rendering.preflight(params, job, check_spec, guards)
+            rendering.preflight(params, job, check_spec, guards, file_guard=file_guard)
             before = snapshot()
             atomic_json(job / 'procedural-source-snapshot.json', before)
             mapping, resources = stage_resources(params, job)
@@ -438,12 +454,18 @@ def _execute(params, job, export_only):
                                            managed_material=None if 'channel_preview' in params else material.name)
             report['checks']['author_saved_reopen'] = 'pass'
             atomic_json(job / 'procedural-manifest.json', manifest)
-            author_status = _render_views(report['author'], manifest, report['resources'], job, 'author', report)
+            author_status = _render_views(report['author'], manifest, report['resources'], job, 'author', report,
+                                          file_guard=LinuxFileGuard if linux_authoring else None)
             report['checks']['author_render_decode'] = author_status
             export_status = 'pass'
             if export_only or params.get('export') is not None:
+                if linux_authoring:
+                    author_guard = guards.enter_context(LinuxFileGuard(report['author']['file']))
+                    if author_guard.sha256() != report['author']['expected_sha256']:
+                        raise Failure('CONFLICT', 'Saved author changed before CPU texture bake')
                 bpy.ops.wm.open_mainfile(filepath=report['author']['file'], load_ui=False, use_scripts=False)
-                export_status = _export_current(params, manifest, job, report)
+                export_status = _export_current(params, manifest, job, report,
+                                                file_guard=LinuxFileGuard if linux_authoring else None)
             verify_input_hashes(params)
             report['checks']['source_and_resource_sha_unchanged'] = 'pass'
             report['status'] = 'pass' if author_status == export_status == 'pass' else 'partial'
