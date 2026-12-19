@@ -34,7 +34,7 @@ PANEL_FROM_INSPECTION = {
 
 
 def add_arguments(parser):
-    parser.add_argument('--product', default=HARD_SURFACE, choices=(HARD_SURFACE, 'animation'))
+    parser.add_argument('--product', choices=(HARD_SURFACE, 'animation', 'observation'))
     parser.add_argument('--edition', choices=(*HARD_SURFACE_INVENTORIES, ANIMATION_RELEASE))
     display = parser.add_mutually_exclusive_group()
     display.add_argument('--actions', action='store_true')
@@ -213,9 +213,47 @@ def action_launchers(route, edition):
                                      'request': {'operation': route['operation']}})]
 
 
+OBSERVATIONS = {
+    'sculpt.pinpoint': ('sculpt pinpoint', 'Locate a mark and review a read-only selection', 'view-mark/1'),
+    'preview.reshoot': ('preview --reshoot', 'Reframe one or two saved-pose views', 'blender.reshoot/1'),
+    'model.reference-fit': ('model reference-fit', 'Freeze training estimates', 'reference.fit/1'),
+    'model.reference-check': ('model reference-check', 'Check a separate held-out view', 'reference.check/1'),
+    'model.reference-plan': ('model reference-plan', 'Compile an editable model manifest', 'reference.plan/1'),
+}
+
+
+def observation_launchers(route, edition):
+    if route['action'] == 'preview.reshoot':
+        entry = ROOT / 'tools' / 'viewport_preview' / 'cli.py'
+        prefix = [sys.executable, '-B', str(entry)]
+        return [dict(runner='public', file_present=entry.is_file(), argv=prefix + ['--help'],
+                     command_argv=prefix, arguments=[argument('file'), argument('expected_sha256', '--expected-sha256'),
+                                                     argument('reshoot', '--reshoot'), argument('output', '--output')],
+                     output='preview_board')]
+    cmd = OBSERVATIONS[route['action']][0].split()
+    return [launcher(cmd, cmd + ['--help'], [argument('manifest', '--manifest')], 'report_descriptor')]
+
+
+def observation_page(args):
+    if args.edition:
+        raise Failure('INVALID_REQUEST', 'Observation uses the source checkout without an edition flag')
+    args.edition = 'main'
+    product = dict(id='observation', edition=args.edition, platform='Windows x64', build='02f0899d78e3',
+                   skill=CLI_SKILL, documentation='examples/view_mark/README.md')
+    data = dict(cli_version=VERSION, product=product['id'], edition=args.edition, product_details=product)
+    rows = [dict(action_id=key, cli_command=cmd, label=label, contract=contract, status='source',
+                 route=dict(action=key)) for key, (cmd, label, contract) in OBSERVATIONS.items()]
+    return page(args, product, data, dict(pinpoint='blender-agent-sculpt companion', reference='Python with NumPy'),
+                rows, observation_launchers)
+
+
 def discover(args):
     if not 1 <= args.limit <= 250 or args.offset < 0:
         raise Failure('INVALID_REQUEST', 'offset must be non-negative and limit between 1 and 250')
+    if not args.product:
+        args.product = 'observation' if args.action in OBSERVATIONS else HARD_SURFACE
+    if args.product == 'observation':
+        return observation_page(args)
     if args.product == 'animation':
         from animation_production import discover as discover_animation
         return discover_animation(args)

@@ -1,5 +1,4 @@
 interface:
   display_name: "Blender CLI"
   short_description: "通过 blenderctl 查找动作、操作工作副本、接手现场窗口并核验交付"
-  default_prompt: "用 blenderctl 查找对应动作并在独立工作副本上执行与验收。"
-  default_prompt: "Use $blender-cli for this Blender workflow task."
+  default_prompt: "用 $blender-cli 查找动作、定位反馈或核对参考图，在独立副本上执行与验收。"

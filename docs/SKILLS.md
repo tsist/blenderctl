@@ -1,5 +1,7 @@
 # Companion Blender skills
 
+The source bundle 0.12.0 updates blender-cli to 1.4.0 with [image marks](../skills/blender-cli/references/view-mark.md), [targeted reshoots](../skills/blender-cli/references/reshoot.md) and [calibrated reference fitting](../examples/reference_fit/README.md). Pinpoint uses a separately checked out companion.
+
 Bundle 0.11.0 adds the Physics Workbench companion skill. [Physics guide](../skills/blender-physics-workflow/SKILL.md)
 
 

@@ -1,8 +1,8 @@
 ---
 name: blender-cli
-description: 通过项目公共入口 blenderctl 查找动作、读取工程、在工作副本上执行修改、等待长作业、接手现场窗口并做独立重开与发布事务。只要实际读写 .blend、调度自研插件后台动作或核验交付产物就用它。
+description: 通过项目公共入口 blenderctl 查找动作、读取工程、在图上定位和补拍、从标定参考图求参、在工作副本上执行修改、等待长作业、接手现场窗口并做独立重开与发布事务。只要实际读写 .blend、调度自研插件后台动作或核验交付产物就用它。
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
 ---
 
 # Blender CLI 调用手册
@@ -11,7 +11,7 @@ metadata:
 
 ## 第一步：用 discover 找到准确入口
 
-公开 1.0.0 的 `discover` 覆盖硬表面。先查动作与参数，再用当前发行的启动器执行。
+公开源码提供硬表面、动画与图像观察的动作发现。先查动作与参数，再用当前版本的启动器执行。
 
 ```powershell
 $ctl = './blenderctl.ps1'
@@ -32,6 +32,14 @@ $helpArgs = $helpArgv[1..($helpArgv.Count - 1)]
 1. 读 `launchers` 中各入口的 `arguments`、`request_schema` 与 `output`。有多版本时用 `--edition` 查看指定版。无可调用入口时读取动作说明。
 2. 沿 `command_argv` 提供所需参数。用 `request` 执行时，按 `request_command`、`request_schema` 和 `request_fields_path` 构造 JSON，或直接采用预览返回的提交请求。
 3. 其他部门先查询当前安装发行的子命令 `--help`，再按可用的 `describe` 与 Schema 确定参数。
+
+### 局部反馈与参考图
+
+用 `./blenderctl.ps1 discover --product observation --actions` 查看五个入口。Windows Blender 5.3.0 下按任务选择。
+
+- [定位与选区回显](references/view-mark.md)用 `sculpt pinpoint`，需匹配的独立雕刻源码。先核实原图、工程、落点与遮挡，再看控制面或受保护的雕刻范围。
+- [自动补拍与锁定复拍](references/reshoot.md)用 `preview --reshoot`。每次一到两格，按实际可见范围写结论。
+- [参考图求参与可调样件](https://github.com/tsist/blenderctl/tree/main/examples/reference_fit)依次用 `model reference-fit`、`model reference-check`、`model reference-plan`。Python 须带 NumPy。另用 `model prepare` 写出独立候选，换角度检查。缺标定只记图上比例及未解项。
 
 ### 动画工作台 0.11.0
 

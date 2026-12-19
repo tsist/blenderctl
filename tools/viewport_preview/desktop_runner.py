@@ -9,6 +9,7 @@ from __future__ import annotations
 import ctypes
 import os
 import subprocess
+import tempfile
 import time
 from typing import Sequence
 
@@ -16,6 +17,7 @@ from typing import Sequence
 _DESKTOP_ALL_ACCESS = 0x000F01FF
 _CREATE_NO_WINDOW = 0x08000000
 _CREATE_SUSPENDED = 0x00000004
+_CREATE_UNICODE_ENVIRONMENT = 0x00000400
 _WAIT_OBJECT_0 = 0x00000000
 _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x00002000
 _JobObjectExtendedLimitInformation = 9
@@ -136,6 +138,23 @@ def _win_apis():
     return user32, kernel32
 
 
+def _private_environment(log_path, *, oneshot=False):
+    """Isolate Blender's quit.blend even on startup failure or a normal GUI exit.
+
+    The desktop itself does not isolate the user's session recovery directory.
+    Only the child receives this environment. Do not mutate the caller's TEMP.
+    """
+    base = os.path.dirname(os.path.abspath(log_path)) if log_path else None
+    # The one-shot worker is waited on synchronously. Only discard files
+    # created inside its dedicated scratch directory once it has exited.
+    owner = tempfile.TemporaryDirectory(prefix="blender-tmp-", dir=base, ignore_cleanup_errors=True) if oneshot else None
+    directory = owner.name if owner else tempfile.mkdtemp(prefix="blender-tmp-", dir=base)
+    env = dict(os.environ)
+    env.update(TEMP=directory, TMP=directory, TMPDIR=directory)
+    block = "\0".join(f"{key}={env[key]}" for key in sorted(env, key=str.upper))
+    return ctypes.create_unicode_buffer(block + "\0"), owner
+
+
 def run_on_isolated_desktop(
     argv: Sequence[str],
     *,
@@ -152,6 +171,7 @@ def run_on_isolated_desktop(
         raise RuntimeError("Isolated desktop execution requires Windows")
 
     user32, kernel32 = _win_apis()
+    environment, scratch = _private_environment(log_path, oneshot=True)
     desk_name = f"{desktop_prefix}_{os.getpid()}_{int(time.time() * 1000) % 1000000}"
     hdesk = user32.CreateDesktopW(desk_name, None, None, 0, _DESKTOP_ALL_ACCESS, None)
     if not hdesk:
@@ -215,7 +235,7 @@ def run_on_isolated_desktop(
     pi = _PROCESS_INFORMATION()
     cmd_str = subprocess.list2cmdline([str(x) for x in argv])
     cmd_buf = ctypes.create_unicode_buffer(cmd_str)
-    flags = _CREATE_NO_WINDOW | _CREATE_SUSPENDED
+    flags = _CREATE_NO_WINDOW | _CREATE_SUSPENDED | _CREATE_UNICODE_ENVIRONMENT
 
     t0 = time.monotonic()
     ok = kernel32.CreateProcessW(
@@ -225,7 +245,7 @@ def run_on_isolated_desktop(
         None,
         inherit,
         flags,
-        None,
+        environment,
         cwd,
         ctypes.byref(si),
         ctypes.byref(pi),
@@ -263,6 +283,7 @@ def run_on_isolated_desktop(
         if hjob:
             kernel32.CloseHandle(hjob)
         user32.CloseDesktop(hdesk)
+        scratch.cleanup()
 
     return {
         "pid": pid,
@@ -287,6 +308,7 @@ def spawn_detached_desktop_host(
         raise RuntimeError("Isolated desktop execution requires Windows")
 
     user32, kernel32 = _win_apis()
+    environment, _ = _private_environment(log_path)
     hdesk = user32.CreateDesktopW(desktop_name, None, None, 0, _DESKTOP_ALL_ACCESS, None)
     if not hdesk:
         raise OSError(f"CreateDesktopW({desktop_name!r}) failed: err={ctypes.get_last_error()}")
@@ -332,8 +354,8 @@ def spawn_detached_desktop_host(
         None,
         None,
         inherit,
-        _CREATE_NO_WINDOW,
-        None,
+        _CREATE_NO_WINDOW | _CREATE_UNICODE_ENVIRONMENT,
+        environment,
         None,
         ctypes.byref(si),
         ctypes.byref(pi),

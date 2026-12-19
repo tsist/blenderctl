@@ -1,5 +1,7 @@
 # blenderctl + Blender workflows
 
+**main 源码新增三项建模能力**。按[双板示例](examples/view_mark/README.md)准备配套雕刻源码，先在图上定位控制面，再自动补拍原位间隙。按[有孔板示例](examples/reference_fit/README.md)从标定参考图求参，留出独立视角核对并在副本上改孔径。两套示例都用合成资料，在 Windows Blender 5.3.0 验证。用 `./blenderctl.ps1 discover --product observation --actions` 查五个入口。
+
 [动画工作台 0.11.0](docs/ANIMATION.md) 支持选段调节、缓动预览和现场快照。准备好独立扩展后，用 `animation production --release 0.11.0` 指定版本。
 
 物理工作台 1.0.0-rc.1 支持几何节点作业、持久状态查询、取消和恢复。[命令与安装说明](docs/PHYSICS_NODES_WORKFLOW.md)
@@ -20,7 +22,7 @@
 
 **CLI 1.0.3 · GPL-3.0-or-later**
 
-配套技能包括 CLI 操作、制作方法论、材质制作、资产管理、绑定、剪辑和物理模拟。技能包 **0.11.0** 可独立安装。[七项技能](skills/README.md) · [安装与验证](docs/SKILLS.md)
+配套技能包括 CLI 操作、制作方法论、材质制作、资产管理、绑定、剪辑和物理模拟。技能包 **0.12.0** 可独立安装。[七项技能](skills/README.md) · [安装与验证](docs/SKILLS.md)
 
 ## 能力
 

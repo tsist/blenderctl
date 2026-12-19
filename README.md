@@ -1,5 +1,7 @@
 # blenderctl + Blender workflows
 
+**On main** · [Locate a visible control face and inspect a gap](examples/view_mark/README.md) with a matching [Agent Sculpt checkout](https://github.com/tsist/blender-agent-sculpt/tree/ea91364d5549bd3dbd8ec65fb7243b7a4d0fa1c8). [Fit a calibrated plate and change its bore](examples/reference_fit/README.md) with Blender Python and NumPy. Both examples use synthetic inputs on Windows Blender 5.3.0. Run `./blenderctl.ps1 discover --product observation --actions` for the five source commands.
+
 [Animation Workbench 0.11.0](docs/ANIMATION.md) adds opt-in timing edits, easing previews and snapshots from an attached Blender window. Select `animation production --release 0.11.0` after preparing the separate extension.
 
 Physics Workbench 1.0.0-rc.1 supports Geometry Nodes jobs and persisted status, cancellation and resume. [Physics commands and installation](docs/PHYSICS_NODES_WORKFLOW.md)
@@ -22,7 +24,7 @@ Recoverable Blender automation for agents and people: explicit JSON inputs, SHA-
 
 **[中文使用说明](README.zh-CN.md)** · [Getting started](docs/GETTING_STARTED.md) · [Material workflow](docs/MATERIAL_WORKFLOW.md) · [CLI reference](docs/CLI_REFERENCE.md) · [Compatibility](docs/COMPATIBILITY.md)
 
-[Companion agent skills](skills/README.md) cover CLI operation, work methodology, rigging, video editing, material authoring, asset management and physics. The separate **0.11.0** bundle includes installation guidance and helper scripts. [Skills verification](docs/SKILLS.md)
+[Companion agent skills](skills/README.md) cover CLI operation, work methodology, rigging, video editing, material authoring, asset management and physics. The separate **0.12.0** bundle includes installation guidance and helper scripts. [Skills verification](docs/SKILLS.md)
 
 ## What you get
 

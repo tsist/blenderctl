@@ -1,3 +1,10 @@
+# Unreleased
+
+- Record viewport projection matrices and image hashes. Add one- or two-tile reshoots and locked comparisons in the Windows preview worker.
+- Route read-only `sculpt pinpoint` to the pinned Agent Sculpt companion. Retain the existing native review and replay commands.
+- Add `model reference-fit`, `reference-check` and `reference-plan` with isolated validation views, explicit uncertainty and a synthetic adjustable plate.
+- Add `discover --product observation --actions`, two runnable examples and the 1.4.0 CLI skill in source bundle 0.12.0.
+
 # 1.0.3
 
 - Select the Windows [Toon Workflow 1.5.1 companion](https://github.com/tsist/blender-toon-workflow) with `--edition toon@1.5.1`. The new `screen-smear` command can analyze a saved shot, reuse motion, apply a look and render comparisons. Existing 1.3.0 jobs and default selection keep their original bundles.

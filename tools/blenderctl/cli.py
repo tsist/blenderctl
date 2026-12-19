@@ -57,7 +57,7 @@ def parser():
     work.add_parser('preflight').add_argument('--requests',type=Path,required=True)
     work.add_parser('run').add_argument('--manifest',type=Path,required=True)
     work.add_parser('resume').add_argument('job_id')
-    for group,actions in [('exchange',('formats','export','import','convert','analyze')),('extension',('inspect','prepare','run','review','approve')),('sculpt',('review','replay'))]:
+    for group,actions in [('exchange',('formats','export','import','convert','analyze')),('extension',('inspect','prepare','run','review','approve')),('sculpt',('review','replay','pinpoint'))]:
         act=sub.add_parser(group).add_subparsers(dest='action',required=True,parser_class=Parser)
         for action in actions:
             a=act.add_parser(action)
@@ -101,6 +101,14 @@ def parser():
         scene_inspect.add_argument('--context', type=Path, help='explicit read-only scene/view-layer/frame/selection context JSON')
     model=sub.add_parser('model',help='bounded mesh/modifier/UV candidates and geometry diagnostics')
     model_actions=model.add_subparsers(dest='action',required=True,parser_class=Parser)
+    for action, description in (
+        ('reference-fit', 'Freeze estimates from labelled training views. No truth files or geometry edits.'),
+        ('reference-check', 'Compare a SHA-bound frozen fit with separate held-out measurements.'),
+        ('reference-plan', 'Compile dimensional controls to a model prepare manifest. Does not save a blend.'),
+    ):
+        reference = model_actions.add_parser(action, help=description, description=description,
+            epilog='See examples/reference_fit and the modeling reference and hard-surface skills.')
+        reference.add_argument('--manifest', required=True, type=Path, help='UTF-8 request JSON, absolute paths in resource descriptors')
     model_build=model_actions.add_parser('prepare',help='model in a new candidate; existing input requires SHA256')
     model_build.add_argument('--manifest',type=Path,required=True);model_build.add_argument('--file');model_build.add_argument('--expected-sha256')
     model_build.add_argument('--flow-selection', type=Path)
@@ -118,7 +126,7 @@ def parser():
     panel.add_argument('--params', required=True, type=Path, help='JSON request, with edition 0.3.8 for new work')
     panel.add_argument('--output', type=Path, help='new .blend candidate for a mutating request')
     from hard_surface_discovery import add_arguments as add_discover_arguments
-    add_discover_arguments(sub.add_parser('discover', help='list hard-surface and animation actions and release requirements'))
+    add_discover_arguments(sub.add_parser('discover', help='list hard-surface, animation and observation actions and requirements'))
     node=sub.add_parser('node',help='material/shader/compositor/geometry node candidates and reports')
     node_actions=node.add_subparsers(dest='action',required=True,parser_class=Parser)
     node_build=node_actions.add_parser('prepare');node_build.add_argument('--manifest',type=Path,required=True);node_build.add_argument('--file');node_build.add_argument('--expected-sha256');node_build.add_argument('--resources',type=Path)
@@ -402,6 +410,21 @@ def main(argv=None):
         if args.command == 'discover':
             from hard_surface_discovery import discover
             print(json.dumps(envelope('discover', data=discover(args)), ensure_ascii=False, allow_nan=False))
+            return 0
+        if args.command == 'sculpt' and args.action == 'pinpoint':
+            from view_mark_contract import pinpoint
+            return pinpoint(args)
+        if args.command == 'model' and args.action.startswith('reference-'):
+            if args.background or args.compact:
+                raise Failure('INVALID_REQUEST', 'Reference planning is synchronous and returns a bounded receipt')
+            try:
+                from reference_request import run_reference
+                result = run_reference(args.action, args.manifest, args.jobs_dir)
+            except ModuleNotFoundError as exc:
+                if exc.name != 'numpy':
+                    raise
+                raise Failure('UNSUPPORTED', 'Use a Python with NumPy, e.g. set BLENDERCTL_PYTHON to Blender Python') from exc
+            print(json.dumps(result, ensure_ascii=False, allow_nan=False))
             return 0
         if args.command == 'model' and args.action == 'flow-tools':
             from flow_contract import describe

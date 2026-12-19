@@ -669,7 +669,11 @@ class CaptureTask:
             raise ValueError(f"View layer {layer_name!r} not found in scene {scene.name!r}")
         bpy.context.window.view_layer = view_layer
 
-        if self.spec.get("frame") is not None:
+        task = self.spec.get("_observation")
+        if task:
+            import observation
+            self.spec["objects"] = observation.targets(task, scene, view_layer, bpy.app.build_hash.decode())
+        elif self.spec.get("frame") is not None:
             scene.frame_set(int(self.spec["frame"]))
         view_layer.update()
 
@@ -696,7 +700,10 @@ class CaptureTask:
 
         mode = str(self.spec.get("mode", "solid_wire")).lower()
         compare_modes = self.spec.get("compare_modes")
-        if mode == "render_pass":
+        if task:
+            self.tiles_plan, self.reference_boxes = observation.compose(self.spec, targets, depsgraph)
+            self.rows, self.cols = 1, len(self.tiles_plan)
+        elif mode == "render_pass":
             view = framing.parse_view_token(self.spec.get("view") or "FRONT_3Q", self.spec.get("projection"))
             aovs, unmeasured = inspection_modes.prepare_passes(view_layer, targets, self.restore_scene)
             pass_default = view_layer.use_pass_ambient_occlusion
@@ -826,19 +833,26 @@ class CaptureTask:
             sp.shading.render_pass = item.get("aov") or item["pass"]
             self.cur_mode_meta.update(channel=item["channel"], render_pass=sp.shading.render_pass, aov=item.get("aov"))
 
+        plan = item.get("plan")
         self.cur_view_meta = framing.apply_viewport_view(
             sp,
             sp.region_3d,
             view_spec,
             self.points,
-            self.center,
+            Vector(plan["center"]) if plan else self.center,
             self.span,
             margin=float(self.spec.get("margin", 0.10)),
             lens=float(self.spec.get("lens", 50.0)),
-            shared_ortho_half=self.shared_ortho_half,
+            shared_ortho_half=plan["half"] if plan else self.shared_ortho_half,
             fixed_framing=self.spec.get("framing"),
         )
-        if view_spec.get("projection") == "CAMERA":
+        if plan:
+            self.cur_view_meta["role"] = plan["role"]
+            self.cur_view_meta["label"] += " | " + plan["role"].upper()
+            if not self.tile_index:
+                self.framing_out.update(center=plan["center"], ortho_half_extent=plan["half"],
+                                        ortho_view_distance=self.cur_view_meta["view_distance"])
+        elif view_spec.get("projection") == "CAMERA":
             with bpy.context.temp_override(window=w, area=a, region=r):
                 try:
                     bpy.ops.view3d.view_center_camera()
@@ -977,6 +991,22 @@ class CaptureTask:
                 "frame_std": round(frame_std, 2),
                 "has_content": has_content,
                 "frame": int(bpy.context.scene.frame_current),
+                "subframe": float(bpy.context.scene.frame_subframe),
+                # Capture the actual viewport used for this screenshot. The
+                # framing summary may describe full bounds, even for a closeup.
+                "projection_record": {
+                    "version": 1,
+                    "region_wh": [int(r.width), int(r.height)],
+                    "crop": "center_square_align_corners",
+                    "world_to_clip": [list(row) for row in sp.region_3d.perspective_matrix],
+                    "world_to_view": [list(row) for row in sp.region_3d.view_matrix],
+                    "view_location": list(sp.region_3d.view_location),
+                    "is_perspective": bool(sp.region_3d.is_perspective),
+                    "xray": bool(sp.shading.show_xray),
+                    "clip_planes": bool(sp.region_3d.use_clip_planes),
+                    "backface_culling": bool(sp.shading.show_backface_culling),
+                    "local_view": bool(sp.local_view),
+                },
             },
         }
         if "turntable_index" in item:
@@ -1023,7 +1053,14 @@ class CaptureTask:
             self.cell_size,
             banner,
         )
+        task = self.spec.get("_observation")
+        if task:
+            import observation
+            observation.document(task, tile_rects, self.reference_boxes, self.targets_names)
+            if out_png.exists() or out_json.exists():
+                raise FileExistsError("Reshoot destination appeared during capture")
         saved_board = compositor_board.save_rgb_png(board_rgb, out_png)
+        saved_board["sha256"] = _sha256_file(out_png)
 
         saved_tiles = []
         if bool(self.spec.get("save_tiles", False)):
@@ -1031,7 +1068,9 @@ class CaptureTask:
             for idx, tile in enumerate(self.captured_tiles):
                 t_rgb = compositor_board.fit_tile_square(tile["rgb"], self.cell_size)
                 t_path = tiles_dir / f"tile_{idx + 1:02d}_{tile['meta'].get('mode', 'view')}.png"
-                saved_tiles.append(compositor_board.save_rgb_png(t_rgb, t_path))
+                saved_tile = compositor_board.save_rgb_png(t_rgb, t_path)
+                saved_tile["sha256"] = _sha256_file(t_path)
+                saved_tiles.append(saved_tile)
 
         self._cleanup_scene_overrides()
 
@@ -1056,12 +1095,17 @@ class CaptureTask:
             "output_tiles": saved_tiles,
             "report_file": str(out_json),
             "framing": self.framing_out,
+            "requested_framing": self.spec.get("framing"),
             "tiles": tile_rects,
             "elapsed_seconds": round(time.monotonic() - self.t0, 3),
             "font": compositor_board.board_font()[1],
             "overlays": self.spec.get("overlays", []),
             "inspection": self.inspection_meta,
         }
+        if task:
+            if not report["source_unchanged"]:
+                raise ValueError("Source changed during reshoot")
+            report["reshoot"] = task
         _atomic_json(out_json, report)
         self.on_done(report, self.loaded_file, self.loaded_sha)
         return None
@@ -1163,6 +1207,11 @@ def _run_session_daemon(session_dir: Path, idle_timeout: float) -> None:
 
 def main() -> None:
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    if "--job-spec" in argv or "--session-dir" in argv:
+        # Only suppress periodic backups. Exit recovery is isolated separately
+        # by the launcher because Blender can write it even with undo off.
+        bpy.context.preferences.edit.use_global_undo = False
+        bpy.context.preferences.filepaths.use_auto_save_temporary_files = False
     if "--job-spec" in argv:
         idx = argv.index("--job-spec")
         _run_oneshot(Path(argv[idx + 1]))

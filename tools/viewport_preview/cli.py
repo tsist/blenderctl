@@ -120,6 +120,11 @@ def _add_capture_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--margin", type=float, default=None, help="framing margin 0.03..0.40 (default 0.10)")
     p.add_argument("--lens", type=float, default=None, help="perspective focal length in mm (default 50)")
     p.add_argument("--framing-from", type=Path, help="lock identical framing center/scale from a prior preview.json")
+    p.add_argument("--reshoot", type=Path, help="sculpt pinpoint CLI receipt or report descriptor for 1-2 in-place solid ortho views. Use --framing-from alone to repeat a reshoot")
+    p.add_argument("--question", choices=["auto", "center", "gap", "detail", "layers"],
+                   help="observation goal, defaults to the recorded intent")
+    p.add_argument("--feature-mm", type=float, help="size of change to resolve in the close-up, in mm (not a measurement)")
+    p.add_argument("--shots", type=int, choices=[1, 2], help="reshoot budget including context (default 2)")
 
     # Display mode & overlays
     p.add_argument("--mode", default=None, choices=list(VALID_MODES),
@@ -272,12 +277,15 @@ def _build_spec(ns: argparse.Namespace, job_dir: Path) -> dict[str, Any]:
         spec["margin"] = ns.margin
     if ns.lens is not None:
         spec["lens"] = ns.lens
+    repeat = None
     if ns.framing_from:
         prior = json.loads(ns.framing_from.resolve().read_text(encoding="utf-8-sig"))
-        if isinstance(prior, dict) and isinstance(prior.get("framing"), dict):
-            spec["framing"] = prior["framing"]
+        if isinstance(prior, dict) and "reshoot" in prior.get("data", prior):
+            repeat = prior.get("data", prior)
+        elif isinstance(prior, dict) and isinstance(prior.get("framing"), dict):
+            spec["framing"] = prior.get("requested_framing") or prior["framing"]
         elif isinstance(prior, dict) and isinstance(prior.get("data"), dict) and isinstance(prior["data"].get("framing"), dict):
-            spec["framing"] = prior["data"]["framing"]
+            spec["framing"] = prior["data"].get("requested_framing") or prior["data"]["framing"]
         else:
             raise ValueError(f"No valid 'framing' object found in {ns.framing_from}")
 
@@ -331,6 +339,17 @@ def _build_spec(ns: argparse.Namespace, job_dir: Path) -> dict[str, Any]:
     if ns.force_reload is not None:
         spec["force_reload"] = ns.force_reload
 
+    if "_observation" in spec:
+        raise ValueError("Internal observation field. Use --reshoot or --framing-from.")
+    if ns.reshoot:
+        spec["reshoot"] = str(ns.reshoot.resolve())
+    for key in ("shots", "question", "feature_mm"):
+        if getattr(ns, key) is not None:
+            spec[key] = getattr(ns, key)
+    if repeat is not None or any(k in spec for k in ("reshoot", "question", "shots", "feature_mm")):
+        import reshoot
+        reshoot.prepare(spec, repeat, session=ns.session)
+
     # Defaults
     spec.setdefault("mode", "solid_wire")
     spec.setdefault("layout", "quad")
@@ -379,12 +398,25 @@ def _build_spec(ns: argparse.Namespace, job_dir: Path) -> dict[str, Any]:
         out_png = job_dir / "preview.png"
     if out_png.suffix.lower() != ".png":
         raise ValueError("Output path must end with .png")
-    if mode in special_modes or "frames" in spec:
+    if mode in special_modes or "frames" in spec or "_observation" in spec:
         if out_png.exists() or out_png.with_suffix(".json").exists():
-            raise ValueError("Inspection and filmstrip require a new output path")
+            raise ValueError("Inspection, filmstrip and reshoot require a new output path")
+    report = out_png.with_suffix(".json")
+    if report.exists():
+        # An ordinary re-capture can refresh its own report. An adjacent model
+        # manifest, including a request for this very capture, is user input.
+        try:
+            previous = json.loads(report.read_text(encoding="utf-8-sig"))
+            own_report = (isinstance(previous, dict) and previous.get("preview_version")
+                          and isinstance(previous.get("output_png"), dict)
+                          and previous["output_png"].get("file") == str(out_png))
+        except (OSError, ValueError):
+            own_report = False
+        if not own_report:
+            raise ValueError(f"Preview report would overwrite an unrelated file: {report}. Choose a new PNG name.")
     out_png.parent.mkdir(parents=True, exist_ok=True)
     spec["output"] = str(out_png)
-    spec["report_path"] = str(out_png.with_suffix(".json"))
+    spec["report_path"] = str(report)
 
     # Pre-validate views & modes early before launching Blender
     if spec.get("compare_modes"):
@@ -551,6 +583,7 @@ def _handle_capture(ns: argparse.Namespace) -> int:
             argv = [
                 blender_bin,
                 "--factory-startup",
+                *(["--offline-mode", "--disable-autoexec"] if "_observation" in spec else []),
                 "-noaudio",
                 "-p",
                 "0",
