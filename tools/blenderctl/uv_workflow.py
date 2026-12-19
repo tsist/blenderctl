@@ -21,6 +21,7 @@ import copy
 import json
 import os
 import subprocess
+import sys
 import time
 from contextlib import ExitStack
 from pathlib import Path
@@ -64,20 +65,21 @@ def _check_identity(params):
         raise Failure('CONFLICT', 'UV implementation changed after request normalization')
 
 
-def _guard_inputs(params, stack):
+def _guard_inputs(params, stack, *, file_guard=None):
     """Hold deny-write handles on the source and every declared resource."""
-    from filesystem import FileGuard
+    if file_guard is None:
+        from filesystem import FileGuard as file_guard
     source = Path(params['file'])
     if not source.is_file():
         raise Failure('NOT_FOUND', 'UV source not found: ' + str(source))
-    source_guard = stack.enter_context(FileGuard(source))
+    source_guard = stack.enter_context(file_guard(source))
     if source_guard.sha256() != params['expected_sha256']:
         raise Failure('CONFLICT', 'UV source SHA mismatch')
     for row in params['resources']:
         path = Path(row['file'])
         if not path.is_file():
             raise Failure('NOT_FOUND', 'UV resource not found: ' + str(path))
-        guard = stack.enter_context(FileGuard(path))
+        guard = stack.enter_context(file_guard(path))
         if guard.sha256() != row['expected_sha256']:
             raise Failure('CONFLICT', 'UV resource SHA mismatch: ' + str(path))
     return source_guard
@@ -268,8 +270,16 @@ def run(params, job, *, cancel_parent=None):
         _check_identity(params)
         progress('source_open')
         with ExitStack() as stack:
-            source_guard = _guard_inputs(params, stack)
+            from filesystem import FileGuard
+            if sys.platform == 'linux':
+                from linux_file_guard import LinuxFileGuard as FileGuard
+                from linux_uv_saved import admit, require_project, require_candidate, require_numeric
+                admit(params)
+            source_guard = _guard_inputs(params, stack, file_guard=FileGuard)
             _open_source(params)
+            if sys.platform == 'linux':
+                import bpy
+                require_project(bpy)
             closure = _resources(params)
             report['resources'] = closure
             from geometry_workflow import _retain_unlinked_ids
@@ -277,6 +287,8 @@ def run(params, job, *, cancel_parent=None):
             scene = _activate(manifest)
             objects = _targets(scene, manifest)
             core = _core()
+            if sys.platform == "linux":
+                require_candidate(core, scene, manifest)
             from uv_saved_protection import scene_fingerprint
             non_target_before = scene_fingerprint(
                 exclude_objects=manifest['objects'],
@@ -284,6 +296,8 @@ def run(params, job, *, cancel_parent=None):
             render_before = _render_bindings(objects)
             progress('apply', operation=operation)
             result = _call(core.execute, manifest, progress=progress)
+            if sys.platform == 'linux':
+                require_numeric(result)
             render_after = _render_bindings(objects)
             lost_render = {name: sorted(set(render_before[name]) - set(render_after[name]))
                            for name in render_before
@@ -339,7 +353,6 @@ def run(params, job, *, cancel_parent=None):
                 'candidate': candidate,
                 'note': 'The source remains unchanged; retain this candidate as the working copy.',
             }
-            from filesystem import FileGuard
             candidate_guard = stack.enter_context(FileGuard(candidate['file']))
             if candidate_guard.sha256() != candidate['sha256']:
                 raise Failure('CONFLICT', 'UV candidate changed before guarded verification')

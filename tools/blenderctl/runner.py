@@ -94,7 +94,7 @@ def prepare(request, blender=DEFAULT_BLENDER, root=DEFAULT_JOBS, timeout=120, tr
                                   **launch_binding({'domain': HARD_SURFACE, 'release': HARD_SURFACE_MODEL_RELEASE})}
     job = Path(root).resolve() / uuid.uuid4().hex
     from linux_authoring import COMMANDS as LINUX_AUTHORING
-    linux_candidate_write = sys.platform == "linux" and request["command"] in ("video.run", *LINUX_AUTHORING)
+    linux_candidate_write = sys.platform == "linux" and request["command"] in ("video.run", "uv.run", *LINUX_AUTHORING)
     job.mkdir(mode=0o700 if linux_candidate_write else 0o777, parents=True, exist_ok=False)
     atomic_json(job / "request.json", request)
     video_binding = {"video_binding": "registry"} if request["command"] in ("video.inspect", "video.run") else {}
@@ -269,7 +269,8 @@ def _execute_worker(job, parent_checkpoint=None):
         "compositing.inspect", "geometry.run", "lighting.run")
     from linux_authoring import COMMANDS as LINUX_AUTHORING
     linux_authoring = sys.platform == "linux" and request["command"] in LINUX_AUTHORING
-    linux_guarded = linux_native or linux_static_workflow or linux_authoring or (sys.platform == "linux" and
+    linux_uv = sys.platform == "linux" and request["command"] == "uv.run"
+    linux_guarded = linux_native or linux_static_workflow or linux_authoring or linux_uv or (sys.platform == "linux" and
         request["command"] in ("animation.sample", "material.template-save"))
     artifacts = {"job_directory": str(job), "request": str(job / "request.json"),
                  "stdout_log": str(job / "stdout.log"), "stderr_log": str(job / "stderr.log")}
@@ -523,6 +524,11 @@ def _execute_worker(job, parent_checkpoint=None):
                 if os.environ.get("OCIO"):
                     raise Failure("UNSUPPORTED", "Linux authoring requires the default Blender color configuration")
                 admit(request["command"], request["params"])
+            if linux_uv:
+                from linux_uv_saved import admit
+                if os.environ.get('OCIO'):
+                    raise Failure('UNSUPPORTED', 'Linux UV requires Blender default color configuration')
+                admit(request['params'])
             if request['command']=='asset.preview.prepare' and 'reuse_receipt' in request['params']:
                 from preview_contract import receipt_inputs
                 receipt=read_json(request['params']['reuse_receipt']['file'])
@@ -566,6 +572,13 @@ def _execute_worker(job, parent_checkpoint=None):
                 path.mkdir(parents=True)
                 env["BLENDER_USER_" + name] = str(path)
             env["BLENDER_USER_RESOURCES"] = str(config)
+            if linux_uv:
+                home = config / 'home'
+                home.mkdir(mode=0o700)
+                temp = config / 'tmp'
+                temp.mkdir(mode=0o700)
+                env.update(HOME=str(home), TMPDIR=str(temp), XDG_CONFIG_HOME=str(config),
+                           XDG_CACHE_HOME=str(config / 'cache'), XDG_DATA_HOME=str(config / 'data'))
             env["PYTHONIOENCODING"] = "utf-8"
             env["PYTHONUNBUFFERED"] = "1"
             command = [launch["blender"], "--background", "--factory-startup", "--disable-autoexec",
@@ -627,6 +640,10 @@ def _execute_worker(job, parent_checkpoint=None):
             output_monitor = input_guards.enter_context(LinuxGuardMonitor())
             accept(request['command'], request['params'], data, job, input_guards,
                    partial(LinuxFileGuard, monitor=output_monitor), checkpoint)
+        if linux_uv:
+            from linux_uv_saved import accept
+            output_monitor = input_guards.enter_context(LinuxGuardMonitor())
+            accept(data, job, input_guards, partial(LinuxFileGuard, monitor=output_monitor), checkpoint)
         if request['command'] in ('toon.template-save','toon.template-edit','toon.template-apply'):
             from toon_templates_host import accept
             data=accept(job,request,data,input_guards,checkpoint)

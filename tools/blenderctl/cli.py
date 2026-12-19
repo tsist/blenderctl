@@ -47,6 +47,11 @@ def parser():
             a=act.add_parser(action)
             if group=='resource':a.add_argument('domain')
             if group=='cache' or action=='init':a.add_argument('--manifest',type=Path,required=True)
+    if sys.platform == 'linux':
+        uv = sub.add_parser('uv', help='guarded Linux UV edits with a pinned companion')
+        actions = uv.add_subparsers(dest='action', required=True, parser_class=Parser)
+        actions.add_parser('describe')
+        actions.add_parser('run').add_argument('--params', type=Path, required=True)
     sub.add_parser("capabilities", help="runtime registrations; existence is not functional support")
     pipes=sub.add_parser('pipeline',help='bounded candidate DAGs, isolated failures and explicit resume').add_subparsers(dest='action',required=True,parser_class=Parser)
     for action in ('plan','run'):
@@ -456,6 +461,15 @@ def main(argv=None):
             print(json.dumps(result,ensure_ascii=False,allow_nan=False))
             error = result.get('error')
             return 0 if result.get('ok') else CODES.get(error.get('code'),8) if isinstance(error,dict) else 8
+        if args.command == 'uv' and args.action == 'describe':
+            if args.background or args.compact:
+                raise Failure('INVALID_REQUEST', '--async/--compact does not apply to uv describe')
+            from uv_workflow_contract import describe
+            from linux_uv_saved import OPERATIONS
+            data = describe()
+            data['linux_qualified'] = {'uv.run': {'operation': 'edit', 'actions': list(OPERATIONS)}}
+            print(json.dumps(envelope('uv.describe', data=data), ensure_ascii=False, allow_nan=False))
+            return 0
         if args.command == 'material' and args.action == 'describe':
             if args.background or args.compact:
                 raise Failure('INVALID_REQUEST', '--async/--compact does not apply to material describe')
@@ -647,6 +661,8 @@ def main(argv=None):
                 if args.expected_sha256:params['expected_sha256']=args.expected_sha256
                 if args.driver_profile:params['driver_profile']=read_json(args.driver_profile)
                 request={'schema_version':SCHEMA,'command':'animation.sample','params':params}
+            elif args.command == 'uv':
+                request = {'schema_version': SCHEMA, 'command': 'uv.run', 'params': read_json(args.params)}
             elif args.command == 'material' and args.action in ('procedural-run', 'procedural-export'):
                 params = {'file': args.file, 'expected_sha256': args.expected_sha256,
                           'resources': read_json(args.resources)}
