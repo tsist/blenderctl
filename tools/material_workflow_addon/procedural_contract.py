@@ -12,6 +12,7 @@ import math
 import struct
 
 from . import contract as _legacy
+from . import procedural_normal_png as _normal
 
 
 # Re-export the public error type and schema helpers used by callers/tests.
@@ -346,6 +347,12 @@ MANIFEST_SCHEMA = {
             },
             "preview": deepcopy(PREVIEW_SCHEMA),
             "height_distance": num(0, 1, 0.001),
+            "normal_image": obj({
+                **deepcopy(_legacy.FILE["properties"]),
+                "format": {"const": _normal.FORMAT},
+                "color_space": {"const": _normal.COLOR_SPACE},
+                "convention": {"const": _normal.CONVENTION},
+            }, ("file", "expected_sha256", "format", "color_space", "convention")),
             # Absence is intentional: legacy recipes keep the identical
             # normalized document and automatic (unlinked) Thickness behavior.
             "surface": obj({
@@ -641,11 +648,14 @@ def _find_cycle(signals, blocked):
 
 
 def _image_documents_normalized(spec):
-    return [
+    documents = [
         signal["parameters"]["image"]
         for signal in spec["signals"]
         if signal["type"] == "image"
     ]
+    if "normal_image" in spec:
+        documents.append(spec["normal_image"])
+    return documents
 
 
 def _check_images(signals):
@@ -830,6 +840,14 @@ def normalize_manifest(value):
     _check_identity_components(spec)
     signal_types, _order = _signal_metadata(spec["signals"])
     _check_images(spec["signals"])
+    if "normal_image" in spec:
+        normal = spec["normal_image"]
+        normal["file"] = _absolute(normal["file"])
+        if Path(normal["file"]).suffix.casefold() != ".png":
+            _fail("manifest.normal_image.file", "requires a .png file")
+        if any(normal["file"].casefold() == signal["parameters"]["image"]["file"].casefold()
+               for signal in spec["signals"] if signal["type"] == "image"):
+            _fail("manifest.normal_image.file", "must not also be used as an ordinary image signal")
     _check_layers(spec["layers"], signal_types)
     _check_preview(spec["preview"])
     return spec

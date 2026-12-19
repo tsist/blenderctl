@@ -124,6 +124,46 @@ Run the synthetic, independent Blender check from a checkout:
 python3 tests/run_linux_authoring_smoke.py /opt/blender-5.3/blender
 ```
 
+#### Import RGB16 tangent normals without using a color signal
+
+For a procedural 2.0 `material.procedural-run` request, add the optional
+`manifest.normal_image` descriptor:
+
+```json
+{
+  "file": "/absolute/path/brush-normal.png",
+  "expected_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "format": "PNG_RGB16",
+  "color_space": "Non-Color",
+  "convention": "TANGENT_OPENGL"
+}
+```
+
+Use the real file SHA, and repeat the same `file` and `expected_sha256` in
+`params.resources`. This optional input accepts one opaque 16-bit RGB PNG
+up to 4096 pixels per side and 128 MiB. It packs the original PNG bytes and
+checks their SHA-256 again when reopening the managed material. The image
+is sampled as data, using `target.uv_layer`, with the green component encoded
+as OpenGL +Y. A file does not identify its tangent convention: specify +Y data,
+not a DirectX map. Existing `image` signals still require `sRGB` for `COLOR`
+and `Non-Color` for `VALUE`; this normal input is neither a signal nor a layer
+channel.
+
+The authored group exposes independent `normal_rgb` (raw samples) and
+`normal_vector` (the OpenGL tangent decoder's result) outputs. The managed
+material connects `normal_vector` to the incoming Normal of its height
+Bump, preserving the separate Height link. To add this to an existing look,
+author the donor on an independent carrier using the same UV name, reuse the
+saved donor group in a new material as below, and connect `normal_vector`
+to that new material's existing Bump Normal input; leave the old group and
+Height link in place. No path or unsigned image import is added to `node prepare`.
+Use this input for authoring and preview. Do not set `params.export` on the same
+request: the existing baker does not qualify a combined imported normal and Height.
+
+```sh
+python3 tests/run_linux_normal_png_smoke.py /opt/blender-5.3/blender /absolute/render-batch-checkout
+```
+
 ### Reuse an existing packed shader group
 
 In a `node prepare` request with `snapshot_mode: "material_only_v1"`, create or

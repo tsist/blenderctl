@@ -69,6 +69,8 @@ def normalize_params(value):
     try:
         shared = shared_contract()
         result = shared.normalize_params(data)
+        if export is not None and 'normal_image' in result.get('manifest', {}):
+            raise Failure('UNSUPPORTED', 'normal_image supports authoring and preview; inline export of the combined normal and height is not supported')
         if had_export:
             result['export'] = shared.normalize_export(export) if export is not None else None
         return result
@@ -164,7 +166,8 @@ def describe(operation, include_schema=False, section=None):
         row['signal_kinds'] = [choice['properties']['type']['const'] for choice in choices]
         row['limits'].update(
             coordinate_order='upstream vector or declared space, then per-signal mapping',
-            shader_numbers='float32; reject unrepresentable values and collapsed remap bounds before mutation')
+            shader_numbers='float32; reject unrepresentable values and collapsed remap bounds before mutation',
+            normal_image='optional packed PNG_RGB16 Non-Color TANGENT_OPENGL; author/preview only, no inline export')
     if include_schema:
         row['schema'] = request
     if section:

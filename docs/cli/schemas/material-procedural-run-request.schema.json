@@ -1788,6 +1788,36 @@
               "maximum": 1,
               "default": 0.001
             },
+            "normal_image": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "expected_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "format": {
+                  "const": "PNG_RGB16"
+                },
+                "color_space": {
+                  "const": "Non-Color"
+                },
+                "convention": {
+                  "const": "TANGENT_OPENGL"
+                }
+              },
+              "required": [
+                "file",
+                "expected_sha256",
+                "format",
+                "color_space",
+                "convention"
+              ],
+              "additionalProperties": false
+            },
             "surface": {
               "type": "object",
               "properties": {
