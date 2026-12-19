@@ -280,7 +280,9 @@ class ProceduralRoutes(unittest.TestCase):
                         result, code = runner.execute_worker(job)
                     process.assert_not_called()
                     self.assertFalse(result['ok'])
-                    expected_code = 'CONFLICT' if os.name == 'nt' else 'UNSUPPORTED'
+                    expected_code = ('CONFLICT' if os.name == 'nt' or
+                                     sys.platform == 'linux' and command == 'material.procedural-run'
+                                     else 'UNSUPPORTED')
                     self.assertEqual(result['error']['code'], expected_code)
                     self.assertEqual(code, protocol.CODES[expected_code])
                     self.assertEqual((source.read_bytes(), resource.read_bytes()), before)

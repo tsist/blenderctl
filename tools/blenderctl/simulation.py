@@ -133,6 +133,11 @@ def save(path):
     bpy.context.preferences.filepaths.save_version=0
     modeling.finished(bpy.ops.wm.save_as_mainfile(filepath=str(path),relative_remap=True,check_existing=False))
 def peak_memory():
+    import sys
+    if sys.platform == 'linux':
+        from resource import getrusage, RUSAGE_SELF
+        # Linux getrusage reports the process peak resident set in KiB.
+        return getrusage(RUSAGE_SELF).ru_maxrss * 1024
     import ctypes
     from ctypes import wintypes
     class Counters(ctypes.Structure):

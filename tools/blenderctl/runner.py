@@ -93,8 +93,9 @@ def prepare(request, blender=DEFAULT_BLENDER, root=DEFAULT_JOBS, timeout=120, tr
             production_binding = {'model_hard_surface': True,
                                   **launch_binding({'domain': HARD_SURFACE, 'release': HARD_SURFACE_MODEL_RELEASE})}
     job = Path(root).resolve() / uuid.uuid4().hex
-    linux_video_write = sys.platform == "linux" and request["command"] == "video.run"
-    job.mkdir(mode=0o700 if linux_video_write else 0o777, parents=True, exist_ok=False)
+    from linux_authoring import COMMANDS as LINUX_AUTHORING
+    linux_candidate_write = sys.platform == "linux" and request["command"] in ("video.run", *LINUX_AUTHORING)
+    job.mkdir(mode=0o700 if linux_candidate_write else 0o777, parents=True, exist_ok=False)
     atomic_json(job / "request.json", request)
     video_binding = {"video_binding": "registry"} if request["command"] in ("video.inspect", "video.run") else {}
     atomic_json(job / "launch.json", {**video_binding, **production_binding, "blender": str(blender), "timeout_seconds": timeout,
@@ -266,7 +267,9 @@ def _execute_worker(job, parent_checkpoint=None):
         request["command"] in ("scene.inspect", "video.inspect", "video.run", *TRUSTED_INSPECTIONS))
     linux_static_workflow = sys.platform == "linux" and request["command"] in (
         "compositing.inspect", "geometry.run", "lighting.run")
-    linux_guarded = linux_native or linux_static_workflow or (sys.platform == "linux" and
+    from linux_authoring import COMMANDS as LINUX_AUTHORING
+    linux_authoring = sys.platform == "linux" and request["command"] in LINUX_AUTHORING
+    linux_guarded = linux_native or linux_static_workflow or linux_authoring or (sys.platform == "linux" and
         request["command"] in ("animation.sample", "material.template-save"))
     artifacts = {"job_directory": str(job), "request": str(job / "request.json"),
                  "stdout_log": str(job / "stdout.log"), "stderr_log": str(job / "stderr.log")}
@@ -351,7 +354,8 @@ def _execute_worker(job, parent_checkpoint=None):
                         or manifest.get('temporal') or (manifest.get('preview') or {}).get('enabled')
                         or (request['command'] == 'compositing.inspect' and os.environ.get('OCIO'))):
                     raise Failure('UNSUPPORTED', 'Linux static workflows require no external resources, OCIO override, rendering, resume, or budgets')
-                if (limits or launch.get('resource_domain') or p.get('resources') or
+                if (limits or launch.get('resource_domain') or
+                        (p.get('resources') and request['command'] != 'material.procedural-run') or
                         (linux_native and (any(key in p for key in ('output', 'media_probe', 'resume'))
                                            or os.environ.get('OCIO')))):
                     raise Failure('UNSUPPORTED', 'Linux guarded native work requires no external resources, output, media probe, resume, resource limits or OCIO override')
@@ -514,6 +518,11 @@ def _execute_worker(job, parent_checkpoint=None):
                         raise Failure("CONFLICT", "Index/Catalog input hash changed")
             if linux_guarded:
                 checkpoint()
+            if linux_authoring:
+                from linux_authoring import admit
+                if os.environ.get("OCIO"):
+                    raise Failure("UNSUPPORTED", "Linux authoring requires the default Blender color configuration")
+                admit(request["command"], request["params"])
             if request['command']=='asset.preview.prepare' and 'reuse_receipt' in request['params']:
                 from preview_contract import receipt_inputs
                 receipt=read_json(request['params']['reuse_receipt']['file'])
@@ -611,6 +620,13 @@ def _execute_worker(job, parent_checkpoint=None):
             accepted_guard = input_guards.enter_context(FileGuard(expected_path))
             if accepted_guard.sha256(checkpoint) != candidate.get('sha256'):
                 raise Failure('CONFLICT', 'Linux video candidate changed before host acceptance')
+        if linux_authoring:
+            from linux_authoring import accept
+            # New artifacts need their own monitor generation: queued normal
+            # saves from worker execution precede output guard acquisition.
+            output_monitor = input_guards.enter_context(LinuxGuardMonitor())
+            accept(request['command'], request['params'], data, job, input_guards,
+                   partial(LinuxFileGuard, monitor=output_monitor), checkpoint)
         if request['command'] in ('toon.template-save','toon.template-edit','toon.template-apply'):
             from toon_templates_host import accept
             data=accept(job,request,data,input_guards,checkpoint)

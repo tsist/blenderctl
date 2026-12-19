@@ -154,7 +154,7 @@ def _managed_zones(tree):
         for item in items:
             valid={e.identifier for e in item.bl_rna.properties['socket_type'].enum_items}
             if item.socket_type not in valid:raise Failure('VALIDATION_FAILED','Managed temporal item type invalid')
-def preflight(params,job,spec,stack):
+def preflight(params,job,spec,stack,*,file_guard=None):
     if params.get('driver_profile') and spec['motion_blur']:
         raise Failure('UNSUPPORTED','Native driver numeric validation covers requested frames; motion-blur subframes require a separate profile')
     from rigging import animation_safe
@@ -170,9 +170,10 @@ def preflight(params,job,spec,stack):
         atomic_json(job/'hair-volume-render-checks.json',{'density':hair_density.sample(spec['frames']),'volume':hair_volume.sample(spec['frames'])})
     if bpy.data.libraries:raise Failure('UNSUPPORTED','Render requires local or packed data; linked libraries need an explicit adapter')
     # Only the worker selects the provider. It is never sourced from request data.
-    from filesystem import FileGuard
-    hashes=nodes._resource_guards(params,stack,file_guard=FileGuard)
-    managed_trees,cache_hashes,cache_input=_geometry_cache(params,spec,stack,job,file_guard=FileGuard)
+    if file_guard is None:
+        from filesystem import FileGuard as file_guard
+    hashes=nodes._resource_guards(params,stack,file_guard=file_guard)
+    managed_trees,cache_hashes,cache_input=_geometry_cache(params,spec,stack,job,file_guard=file_guard)
     hashes.update(cache_hashes)
     hashes.update({d['file']:d['expected_sha256'] for d in hair_volume.documents()})
     declared={str(Path(x['file']).resolve()):x['expected_sha256'] for x in params.get('resources',[])}
@@ -183,7 +184,7 @@ def preflight(params,job,spec,stack):
         if getattr(item,'is_sequence',False):raise Failure('UNSUPPORTED','Volume sequence adapter not implemented')
         p=str(Path(bpy.path.abspath(path)).resolve())
         if p not in declared:raise Failure('INVALID_REQUEST','External font/volume requires a resource hash')
-        guard=stack.enter_context(FileGuard(p));h=guard.sha256()
+        guard=stack.enter_context(file_guard(p));h=guard.sha256()
         if h!=declared[p]:raise Failure('CONFLICT','External font/volume changed')
         hashes[p]=h
     has_sim=False
