@@ -124,6 +124,37 @@ Run the synthetic, independent Blender check from a checkout:
 python3 tests/run_linux_authoring_smoke.py /opt/blender-5.3/blender
 ```
 
+### Reuse an existing packed shader group
+
+In a `node prepare` request with `snapshot_mode: "material_only_v1"`, create or
+copy a new material and add a new `ShaderNodeGroup` to it. Then bind that node to
+a named `ShaderNodeTree` already in the same saved source:
+
+```json
+{
+  "op": "node.bind_packed_shader_group",
+  "tree": {"kind": "MATERIAL", "name": "New Shader", "scope": "reject_shared"},
+  "node": "Bound Group",
+  "group": "Existing Packed Shader"
+}
+```
+
+Use the existing `node.link` and `material.assign` operations to connect the
+instance and change an exclusively owned DATA slot. Path-based group importing
+and generic `node.resource` remain outside this mode. Referenced groups are
+read-only, including groups used by other materials. Local, non-animated nested
+shader groups and packed single-image texture inputs are accepted. Linked or
+overridden groups, unpacked or dynamic images, script/IES nodes, and other
+unqualified ID references are rejected. The source and original group contents
+are protected; the saved candidate records the exact bindings after reopening.
+
+For a synthetic test that also checks the final render through the public Linux
+still command (using the companion Render Batch Linux still implementation):
+
+```sh
+python3 tests/run_linux_packed_group_smoke.py /opt/blender-5.3/blender /absolute/render-batch-checkout
+```
+
 ### Guarded Linux UV edits
 
 Install or check out **UV Workflow 0.9.0** from
