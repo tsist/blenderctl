@@ -11,6 +11,7 @@ import math
 import sys
 
 from protocol import Failure, atomic_json, digest
+import material_group_binding
 
 MODE = 'material_only_v1'
 NODE_OPS = {'node.add','node.remove','node.input','node.output','node.properties','node.link','node.unlink','node.ramp'}
@@ -33,7 +34,7 @@ def block_metadata(key, block, index):
 def validate_manifest(manifest, shader_types):
     if 'initial_scene' in manifest or 'deformation_guard' in manifest:
         raise Failure('UNSUPPORTED', MODE+' requires an existing file without initial_scene/deformation_guard')
-    created=set()
+    created=set(); added={}; bound=set()
     for op in manifest['operations']:
         kind=op['op']
         if kind in ('material.create','material.copy'):
@@ -42,6 +43,15 @@ def validate_manifest(manifest, shader_types):
         elif kind=='material.assign':
             if op['mode']!='replace' or op['data_scope']!='reject_shared':
                 raise Failure('UNSUPPORTED',MODE+' requires replace DATA slots with reject_shared')
+        elif kind == material_group_binding.OP:
+            tree = op['tree']
+            key = (tree['name'], op['node'])
+            if (tree['kind'] != 'MATERIAL' or tree['scope'] != 'reject_shared'
+                    or tree['name'] not in created or added.get(key) != 'ShaderNodeGroup'):
+                raise Failure('UNSUPPORTED', 'Pack binding requires a newly added ShaderNodeGroup on a new material with reject_shared scope')
+            if key in bound:
+                raise Failure('CONFLICT','Cannot rebind a packed shader group node')
+            bound.add(key)
         elif kind in NODE_OPS:
             if op['tree']['kind']!='MATERIAL' or op['tree']['name'] not in created:
                 raise Failure('UNSUPPORTED','Node edits require a material created/copied earlier in this request')
@@ -49,6 +59,13 @@ def validate_manifest(manifest, shader_types):
                 raise Failure('UNSUPPORTED','Material snapshot only permits ShaderNodeTree node types')
             if kind in ('node.input','node.output') and isinstance(op['value'],dict):
                 raise Failure('UNSUPPORTED','ID socket references require a separate resource contract')
+            if kind=='node.add':
+                added[(op['tree']['name'],op['name'])]=op['type']
+            elif kind=='node.remove':
+                key=(op['tree']['name'],op['node'])
+                if key in bound:
+                    raise Failure('UNSUPPORTED','Cannot remove a bound packed shader group in the same request')
+                added.pop(key,None)
         else:raise Failure('UNSUPPORTED','Operation outside static material snapshot scope: '+kind)
 
 
@@ -193,6 +210,8 @@ def preflight(manifest):
                 if source.asset_data or source.get('asset_id') or any(k.startswith('mw_') for k in source.keys()):
                     raise Failure('UNSUPPORTED','Cannot copy material asset/managed identity')
                 surface_only(source)
+        elif kind == material_group_binding.OP:
+            material_group_binding.closure(material_group_binding.source(op['group']))
         elif kind=='material.assign':
             item=assignment_target(op)
             if op['material'] not in new_names:scenes.find(bpy.data.materials,op['material'])
@@ -256,11 +275,12 @@ def prepare(params,job,manifest):
     new_names,assignments=preflight(manifest)
     with ExitStack() as guards:
         resources=nodes.resource_guards(params,guards);node_zones.validate_all()
-        before=nodes.state(MODE);atomic_json(job/'node-before.json',before);actions=[]
+        before=nodes.state(MODE);atomic_json(job/'node-before.json',before);actions=[];group_bindings=[]
         for index,op in enumerate(manifest['operations']):
             scenes.prepare_context(manifest['context'])
             try:
                 if op['op']=='material.assign':assign_material(op)
+                elif op['op']==material_group_binding.OP:group_bindings.append(material_group_binding.bind(op))
                 else:nodes.execute(op,manifest['context'])
                 for name in new_names:
                     material=bpy.data.materials.get(name)
@@ -277,10 +297,11 @@ def prepare(params,job,manifest):
         atomic_json(job/'node-expected.json',expected)
         if digest(params['file'])!=source_sha:raise Failure('CONFLICT','Source changed before candidate save')
         candidate=job/'node-candidate.blend'
-        if candidate.exists():raise Failure('CONFLICT','Candidate already exists')
+        if candidate.exists() or candidate.is_symlink():raise Failure('CONFLICT','Candidate already exists')
         bpy.context.preferences.filepaths.save_version=0
         bpy.ops.wm.save_as_mainfile(filepath=str(candidate),copy=True,relative_remap=True,check_existing=False)
         bpy.ops.wm.open_mainfile(filepath=str(candidate),load_ui=False,use_scripts=False);scenes.activate(manifest['context'])
+        material_group_binding.require_bound(group_bindings)
         observed=nodes.state(MODE);atomic_json(job/'node-report.json',observed)
         verify_preservation(before,observed,new_names,assignments,retained)
         mismatch=scenes.compare(expected,observed)
@@ -292,6 +313,8 @@ def prepare(params,job,manifest):
             'retained_orphan_fake_user_false_to_true':retained,'protected':'all original content records and relations; Mesh contents exact native hashes, original materials unchanged',
             'not_run':['model_quality','BMesh','UV islands','evaluated mesh contents','render/appearance'],
             'limits':'existing scene/inspection RNA coverage; bounded nested configuration; unsaved Image pixels not fully covered'}
+        if group_bindings:
+            protection['packed_shader_group_bindings']={'reopen':'exact','bindings':group_bindings}
         atomic_json(job/'material-preservation.json',protection)
         atomic_json(job/'node-change.json',{'snapshot_mode':MODE,'operations':manifest['operations'],'context':manifest['context'],
             'retained_orphans':retained,'source_resources':resources,'sequence_bindings':sequence,'reopen':'pass'})

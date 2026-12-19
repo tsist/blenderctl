@@ -31,6 +31,8 @@ operation('node.input',{'tree':TREE,'node':NAME,'socket':SOCKET,'value':VALUE})
 operation('node.output',{'tree':TREE,'node':NAME,'socket':SOCKET,'value':VALUE})
 operation('node.properties',{'tree':TREE,'node':NAME,'properties':{'type':'object','minProperties':1}})
 operation('node.resource',{'tree':TREE,'node':NAME,'property':enum('image','node_tree','scene'),'name':NAME})
+from material_group_binding import OP as PACKED_SHADER_GROUP_BIND
+operation(PACKED_SHADER_GROUP_BIND,{'tree':TREE,'node':NAME,'group':NAME})
 operation('node.link',{'tree':TREE,'from_node':NAME,'from_socket':SOCKET,'to_node':NAME,'to_socket':SOCKET,'replace':BOOL})
 operation('node.unlink',{'tree':TREE,'node':NAME,'socket':SOCKET})
 operation('node.ramp',{'tree':TREE,'node':NAME,'interpolation':enum('LINEAR','CONSTANT','EASE'),'elements':array(obj({'position':number(0,1),'color':array(number(0,1),4,4)}),2,32)})
@@ -57,6 +59,8 @@ def normalize(manifest):
     if manifest.get('snapshot_mode','full')=='material_only_v1':
         from material_node_snapshot import validate_manifest
         validate_manifest(manifest,NODE_TYPES['ShaderNodeTree'])
+    elif any(op['op']==PACKED_SHADER_GROUP_BIND for op in manifest['operations']):
+        raise Failure('UNSUPPORTED', 'Packed shader group binding requires material_only_v1')
     if 'deformation_guard' in manifest:
         if 'initial_scene' in manifest or any(op['op'] not in ('material.create','material.assign','material.faces') for op in manifest['operations']):
             raise Failure('UNSUPPORTED','deformation_guard requires an existing file and material.create/assign/faces only')

@@ -11,7 +11,7 @@ def main():
     root = (Path(chosen).expanduser().resolve() if chosen
             else Path(__file__).resolve().parents[3])
     folder = root / "templates" / "video"
-    pins = {"template_library.py":"82e1a4a5b9440dbe710c3108e736a85588b7e982a4ae9ae2a96223de9833600a",
+    pins = {"template_library.py":"ce3247661446daa41173c8133e15e6fccf08299f8cf00451855e91929d94de8b",
             "cli.py":"d9d5311d9ba35dedd70ffbab9806e8ead7850ef5db2aae4005cbc4fd2344df80",
             "catalog.json":"9f41f0e04de4404d16c8c10d6bef8da3d59f514a82316d5d0c7252629681862f"}
     for name, expected in pins.items():
