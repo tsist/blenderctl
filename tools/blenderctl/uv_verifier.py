@@ -8,16 +8,19 @@ from protocol import atomic_json,digest
 
 def verify(path):
     import bpy
-    from uv_workflow_addon import core
     config=json.loads(Path(path).read_text(encoding='utf-8-sig'))
     report={'status':'failed','runtime':{'version':bpy.app.version_string,'build':bpy.app.build_hash.decode()}}
     try:
         from uv_workflow_contract import implementation_sha256
+        from uv_workflow_addon import core
         if implementation_sha256()!=config['implementation_sha256']:raise ValueError('UV implementation changed')
         runtime={'version':bpy.app.version_string,'build':bpy.app.build_hash.decode(),'binary_sha256':digest(bpy.app.binary_path)}
         if runtime!=config['runtime']:raise ValueError('Blender runtime changed')
         if digest(config['candidate']['file'])!=config['candidate']['sha256']:raise ValueError('Candidate bytes changed')
         bpy.ops.wm.open_mainfile(filepath=config['candidate']['file'],load_ui=False,use_scripts=False)
+        if sys.platform == 'linux' and config.get('manifest', {}).get('operation') == 'edit':
+            from linux_uv_saved import require_project
+            require_project(bpy)
         m=dict(config.get('inspection_manifest',config['manifest']));m['operation']='inspect'
         scene=bpy.data.scenes[m['scene']];bpy.context.window.scene=scene;bpy.context.window.view_layer=scene.view_layers[m['view_layer']]
         actual=core.execute(m)

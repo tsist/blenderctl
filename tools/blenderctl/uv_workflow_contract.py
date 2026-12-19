@@ -14,13 +14,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from protocol import CODES, Failure, VERSION, digest, read_json
-from uv_workflow_addon import contract as addon_contract
-
-
 MODULE_DIR = Path(__file__).resolve().parent
 TOOLS_DIR = MODULE_DIR.parent
 ROOT = TOOLS_DIR.parent
 ADDON_DIR = TOOLS_DIR / 'uv_workflow_addon'
+if sys.platform == 'linux':
+    from uv_companion import bind
+    ADDON_DIR = bind(ADDON_DIR)
+from uv_workflow_addon import contract as addon_contract
 
 # Hashed runtime surface: the adapter entry points plus the complete production
 # Python surface of the UV add-on. Never hash the whole (very large) tools tree.
@@ -77,6 +78,8 @@ def _descriptor(value, label, *, blend=False):
 
 
 def _relative_runtime_path(path):
+    if sys.platform == 'linux' and Path(path).is_relative_to(ADDON_DIR):
+        return 'tools/uv_workflow_addon/' + Path(path).relative_to(ADDON_DIR).as_posix()
     try:
         return str(Path(path).resolve().relative_to(ROOT)).replace('\\', '/')
     except ValueError:
@@ -85,9 +88,23 @@ def _relative_runtime_path(path):
 
 def runtime_files():
     """Explicit bounded file list used by implementation identity."""
-    return ([MODULE_DIR / name for name in CLI_RUNTIME_FILES]
-            + sorted(ADDON_DIR.glob('*.py'))
+    files = list(CLI_RUNTIME_FILES)
+    if sys.platform == 'linux':
+        from uv_companion import FILES
+        files.extend(('uv_companion.py', 'linux_uv_saved.py', 'linux_authoring.py', 'linux_file_guard.py'))
+        addon = [ADDON_DIR / name for name in sorted(FILES)]
+    else:
+        addon = sorted(ADDON_DIR.glob('*.py'))
+    return ([MODULE_DIR / name for name in files]
+            + addon
             + [TOOLS_DIR/'geometry_nodes_workflow_addon'/name for name in ('__init__.py','core.py','contract.py','inspection.py')])
+
+
+def _pinned_hash(path):
+    if sys.platform == 'linux' and path.is_relative_to(ADDON_DIR):
+        from uv_companion import FILES
+        return FILES[path.relative_to(ADDON_DIR).as_posix()]
+    return None
 
 
 def runtime_documents():
@@ -96,8 +113,8 @@ def runtime_documents():
     for path in runtime_files():
         if not path.is_file():
             raise Failure('NOT_FOUND', 'UV runtime document missing: ' + str(path))
-        documents.append({'file': str(path.resolve()),
-                          'expected_sha256': _file_sha256(path)})
+        expected = _pinned_hash(path) or _file_sha256(path)
+        documents.append({'file': str(path.resolve()), 'expected_sha256': expected})
     return documents
 
 

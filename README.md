@@ -123,3 +123,40 @@ Run the synthetic, independent Blender check from a checkout:
 ```sh
 python3 tests/run_linux_authoring_smoke.py /opt/blender-5.3/blender
 ```
+
+### Guarded Linux UV edits
+
+Install or check out **UV Workflow 0.9.0** from
+[`tsist/blender-uv-workflow@6c16346`](https://github.com/tsist/blender-uv-workflow/tree/6c16346b576f4705486502672ecd95d8d27e6b01).
+The shared CLI archive does not contain the separately maintained add-on.
+Use the checkout's `tools/uv_workflow_addon` directory (or an installed
+copy with identical Python modules and manifest). The route checks every
+companion source byte before loading; missing files and mismatched releases
+report the named file instead of searching for other installations.
+
+```sh
+export BLENDERCTL_LINUX_UV_ADDON=/absolute/uv-checkout/tools/uv_workflow_addon
+python3 tools/blenderctl/cli.py uv describe
+python3 tools/blenderctl/cli.py --blender /opt/blender-5.3/blender \
+  --jobs-dir /absolute/private/jobs uv run --params /absolute/edit.json
+```
+
+Use the existing `uv.run` params: absolute `file`, `expected_sha256`,
+`resources: []`, and `manifest` with `operation: "edit"`, saved `candidate`,
+scene/view layer/objects and explicit island face seeds. The initial Linux lane
+accepts only `action.kind: "conform_box"` or `"trim_fit"` using WARP/HARMONIC.
+Trim fitting requires a predeclared Trim Sheet policy in the saved candidate.
+These are edits of a managed candidate, not initial unwrap or GUI workflows.
+
+Jobs require a trusted, local, self-contained static source with no external
+resource or UDIM closures and a qualified local filesystem. The source and
+companion implementation are lease-checked, the job and background profile
+are private, and a fresh Blender opens the new candidate against exact
+protection/UV evidence. Source files are not rewritten; numerical success
+does not replace visual UV review. The source, object/loop, atlas and overlap
+budgets are bounded; requests outside this lane fail instead of falling back
+to another solver or host.
+
+```sh
+python3 tests/run_linux_uv_saved_smoke.py /opt/blender-5.3/blender "$BLENDERCTL_LINUX_UV_ADDON"
+```
