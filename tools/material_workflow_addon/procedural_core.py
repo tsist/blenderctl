@@ -13,6 +13,7 @@ import struct
 from pathlib import Path
 
 from .contract import WorkflowError
+from . import procedural_normal_png as normal_png
 
 KEY = 'mwp_id'
 STATE = 'mwp_state'
@@ -123,8 +124,16 @@ def _snapshot(material):
     snapshot = _tree_snapshot(material.node_tree, controls)
     # Opt in only for the new contract. Old saved snapshot identities remain
     # byte/structure compatible; never rewrite an old snapshot to admit edits.
-    if 'surface' in json.loads(material.get(MANIFEST, '{}')):
+    manifest = json.loads(material.get(MANIFEST, '{}'))
+    if 'surface' in manifest:
         snapshot['surface'] = {'thickness_mode': material.thickness_mode}
+    if 'normal_image' in manifest:
+        group = material.node_tree.nodes.get('MWP Controls')
+        image_node = (next((n for n in group.node_tree.nodes if n.type == 'TEX_IMAGE'
+                            and n.get('mwp_node') == 'tangent-normal/image'), None)
+                      if group and group.node_tree else None)
+        snapshot['normal_image'] = normal_png.packed_identity(
+            image_node.image if image_node else None, manifest['normal_image'])
     return json.loads(_json(snapshot))
 
 
@@ -254,16 +263,24 @@ class Builder:
                 mapping.inputs[socket].default_value = default
         return mapping.outputs['Vector']
 
-    def image(self, record, identity, frame, color_space):
+    def image(self, record, identity, frame, color_space, *, tangent_normal=False):
         import bpy
         path = self.resources.get(record['file'], record['file'])
         if not Path(path).is_file() or _sha(path) != record.get('expected_sha256', record.get('sha256')):
             raise WorkflowError('resource_sha_mismatch', 'Image changed or missing: ' + path)
+        expected_size = normal_png.rgb16_dimensions(path) if tangent_normal else None
         image = bpy.data.images.load(str(path), check_existing=False)
+        if tangent_normal:
+            self.images.append(image)
         image.colorspace_settings.name = color_space
+        if tangent_normal and (tuple(image.size) != expected_size or not len(image.pixels)):
+            raise WorkflowError('INVALID_REQUEST', 'Blender could not decode the RGB16 normal PNG')
         image.pack()
+        if tangent_normal:
+            normal_png.packed_identity(image, record)
         image[KEY] = self.spec['material']['id']
-        self.images.append(image)
+        if not tangent_normal:
+            self.images.append(image)
         node = self.new('ShaderNodeTexImage', identity + '/image', frame)
         node.image = image
         node.interpolation = 'Linear'
@@ -441,6 +458,22 @@ class Builder:
         for channel, socket in CHANNEL_SOCKETS.items():
             out = self.tree.interface.new_socket(name=channel, in_out='OUTPUT', socket_type='NodeSocketColor' if channel == 'base_color' else 'NodeSocketFloat')
             self.links.new(final[channel], self.output.inputs[out.name])
+        if 'normal_image' in self.spec:
+            frame = self.new('NodeFrame', 'tangent-normal', None, (-4000, 800))
+            frame.label = 'Packed tangent normal (+Y/OpenGL)'
+            rgb = self.image(self.spec['normal_image'], 'tangent-normal', frame,
+                             normal_png.COLOR_SPACE, tangent_normal=True)
+            sample = self.tree.interface.new_socket(name=normal_png.SOCKET, in_out='OUTPUT', socket_type='NodeSocketColor')
+            self.links.new(rgb, self.output.inputs[sample.name])
+            decoder = self.new('ShaderNodeNormalMap', 'tangent-normal/decode', frame, (250, 0))
+            decoder.space = 'TANGENT'
+            decoder.uv_map = self.spec['target']['uv_layer']
+            if hasattr(decoder, 'convention'):
+                decoder.convention = 'OPENGL'
+            decoder.inputs['Strength'].default_value = 1.0
+            self.link(rgb, decoder, 'Color')
+            normal = self.tree.interface.new_socket(name=normal_png.NORMAL_SOCKET, in_out='OUTPUT', socket_type='NodeSocketVector')
+            self.links.new(decoder.outputs['Normal'], self.output.inputs[normal.name])
         if 'thickness' in self.spec.get('surface', {}):
             control = self.control('Surface/thickness', ['surface', 'thickness'])
             item = next(item for item in self.tree.interface.items_tree
@@ -554,6 +587,8 @@ def apply_material(manifest, resource_paths=None, work_dir=None):
         bump['mwp_node'] = 'height'; bump.location = (500, -500)
         bump.inputs['Distance'].default_value = manifest['height_distance']
         bump.inputs['Strength'].default_value = 1
+        if 'normal_image' in manifest:
+            material.node_tree.links.new(node.outputs[normal_png.NORMAL_SOCKET], bump.inputs['Normal'])
         for normal_socket in ('Normal', 'Coat Normal'):
             material.node_tree.links.new(bump.outputs['Normal'], shader.inputs[normal_socket])
         for i, channel in enumerate(CHANNEL_SOCKETS):
@@ -572,7 +607,8 @@ def apply_material(manifest, resource_paths=None, work_dir=None):
             obj.data.materials.append(None)
         obj.material_slots[slot].link = 'OBJECT'
         obj.material_slots[slot].material = material
-        material[STATE] = _json(_snapshot(material))
+        state = _snapshot(material)
+        material[STATE] = _json(state)
         report = {'material_name': material.name, 'material_id': manifest['material']['id'],
                   'target': copy.deepcopy(manifest['target']), 'group_name': group.name,
                   'generated_images': [{'name': image.name, 'file': bpy.path.abspath(image.filepath)} for image in builder.images],
@@ -581,6 +617,8 @@ def apply_material(manifest, resource_paths=None, work_dir=None):
                   'limitations': ['Static single-Principled surface-channel compositing, not arbitrary BSDF-stack equivalence',
                                  'Object coordinates are local units; specify scale for differently sized models',
                                  'Geometry maps are regenerated per invocation; no stale cross-asset cache reuse']}
+        if 'normal_image' in state:
+            report['normal_image'] = state['normal_image']
         committed = True
         if old and old.users == 0:
             old_control = old.node_tree.nodes.get('MWP Controls')

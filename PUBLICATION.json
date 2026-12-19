@@ -6,7 +6,7 @@
   "addon": "1.0.0",
   "template_library": "0.1.0",
   "skill_bundle": "0.11.0",
-  "runtime_identity": "fd7d5c5f0d676748d4a4db434d8e29ff2edb24743f2b7fd2736730bb644a35b7",
+  "runtime_identity": "0491c58f4e2b45f3a0b6aff83ad00548532136fa53e8b35fb3a58ba38823d2f1",
   "runtime_files": 451,
   "license": "GPL-3.0-or-later",
   "files": [
@@ -57,8 +57,8 @@
     },
     {
       "file": "README.md",
-      "sha256": "cc92bb565caf927d493128784da4de59b7f6bdfb164ebb0687361318cfc57d7b",
-      "bytes": 14890
+      "sha256": "a8ef00124c60193b0a558f707648c826f1b8af4d58736e3cadd88bad9358ae07",
+      "bytes": 16805
     },
     {
       "file": "README.zh-CN.md",
@@ -577,8 +577,8 @@
     },
     {
       "file": "docs/cli/schemas/material-procedural-manifest.schema.json",
-      "sha256": "93e78d777faf19be34c44941231d301ce1510bed3fe7ca2b5bf520121a04e2c6",
-      "bytes": 53167
+      "sha256": "7cc6938a64c21c67626e17c6674d0074920b55018018801ac27332099e04b938",
+      "bytes": 53838
     },
     {
       "file": "docs/cli/schemas/material-procedural-report.schema.json",
@@ -587,8 +587,8 @@
     },
     {
       "file": "docs/cli/schemas/material-procedural-run-request.schema.json",
-      "sha256": "5dc80632c60637d332f02e047f58cd12338c2e58142d7c912f4d689404a7808c",
-      "bytes": 70884
+      "sha256": "57fad8fdf36b73526130c649bc71e7a5b59498605f272ef97a9030f67e69996b",
+      "bytes": 71795
     },
     {
       "file": "docs/cli/schemas/material-run-request.schema.json",
@@ -1042,7 +1042,7 @@
     },
     {
       "file": "scripts/verify_release.py",
-      "sha256": "5c874b45413685da171750d16ff177d14f6d3cbdb3814115bc8977c1e3a4a9f3",
+      "sha256": "4a625bac18568a6653c7b7f0870b0100570d54e78923de276c191e17daa71f13",
       "bytes": 5672
     },
     {
@@ -1362,7 +1362,7 @@
     },
     {
       "file": "skills/blender-video-editing/scripts/video_templates.py",
-      "sha256": "f603d2a300e9a2a2acd7a651e98c2ef51dbbd761e2526ecd01a7892c29fddf64",
+      "sha256": "c2630a39d14b5b3eb53e53b9316d8e44436a3d6d75485a41a8e49fa7d4a5c8b8",
       "bytes": 1479
     },
     {
@@ -1537,7 +1537,7 @@
     },
     {
       "file": "templates/video/template_library.py",
-      "sha256": "ce3247661446daa41173c8133e15e6fccf08299f8cf00451855e91929d94de8b",
+      "sha256": "8e251db3828cd23538b395affd425b686dcb684760bbee1a52e1c8c21169db5b",
       "bytes": 32602
     },
     {
@@ -1636,6 +1636,11 @@
       "bytes": 8330
     },
     {
+      "file": "tests/run_linux_normal_png_smoke.py",
+      "sha256": "80974a3a01940847a134fcdcd9809bbeddbbc97dde174bb4624c31e82534b3d9",
+      "bytes": 14491
+    },
+    {
       "file": "tests/run_linux_packed_group_smoke.py",
       "sha256": "01e4861d9413ba905c5d0b7ba81298d75cc4bc13e3f12502131a5d3450731bee",
       "bytes": 11122
@@ -1704,6 +1709,11 @@
       "file": "tests/test_physics_workflow_contract.py",
       "sha256": "97e89e94fa55cd31ff8c601c5bbae08fcb75d3ee29b7d490aefd4830c4e95f9c",
       "bytes": 4589
+    },
+    {
+      "file": "tests/test_procedural_normal_png.py",
+      "sha256": "fa9f1083c3a05b888aa03878d1d36d2251d9e4c9005661d2323d511216d1c00f",
+      "bytes": 6038
     },
     {
       "file": "tests/test_production_animation.py",
@@ -2707,8 +2717,8 @@
     },
     {
       "file": "tools/blenderctl/material_procedural_contract.py",
-      "sha256": "788733e143de69815e329ffa348ef4b11ac1d980e05a738e5a1d6d85e5eb8b06",
-      "bytes": 8802
+      "sha256": "ee7ab1f659eb0bf28a23a0252989617c3e5a11d258df0416356ea44ad1c2c813",
+      "bytes": 9154
     },
     {
       "file": "tools/blenderctl/material_procedural_template.py",
@@ -4802,13 +4812,13 @@
     },
     {
       "file": "tools/material_workflow_addon/procedural_contract.py",
-      "sha256": "2f3bb8e25154b11dc3a6982414b4241a495699cfec8f2f73db71a70ac467b47e",
-      "bytes": 32240
+      "sha256": "e5c268eacac5cefb34c956d88d6fc2de1b6c208f45b7d121edd3ba9281301b5c",
+      "bytes": 33265
     },
     {
       "file": "tools/material_workflow_addon/procedural_core.py",
-      "sha256": "85080e0cdb1ea2d6d3dc6a93be71a298e7f5234ed4f930af9e41b3ac28f5e333",
-      "bytes": 34486
+      "sha256": "ef9f9a82b4c91b53f93a70c79231a5ef0765893fd9e3e4efd983715e77487db5",
+      "bytes": 36913
     },
     {
       "file": "tools/material_workflow_addon/procedural_examples.py",
@@ -4819,6 +4829,11 @@
       "file": "tools/material_workflow_addon/procedural_mesh_maps.py",
       "sha256": "c0e84fe6deb8446663e754329c33b85b1b3d55d0a93f6692906a482745079c3e",
       "bytes": 18422
+    },
+    {
+      "file": "tools/material_workflow_addon/procedural_normal_png.py",
+      "sha256": "c8df8bfc67331278e7577e01169f8b9c7e5489edd40fdd405a95c0e81684ab83",
+      "bytes": 4508
     },
     {
       "file": "tools/material_workflow_addon/procedural_ui.py",
