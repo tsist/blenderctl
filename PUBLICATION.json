@@ -1712,8 +1712,8 @@
     },
     {
       "file": "tests/test_procedural_normal_png.py",
-      "sha256": "4bccb92643832627e609449e2ea45e87e4b4405ab8303efc407940f933cc4aff",
-      "bytes": 5997
+      "sha256": "fa9f1083c3a05b888aa03878d1d36d2251d9e4c9005661d2323d511216d1c00f",
+      "bytes": 6038
     },
     {
       "file": "tests/test_production_animation.py",

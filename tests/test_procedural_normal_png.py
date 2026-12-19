@@ -61,7 +61,7 @@ class NormalPNG(unittest.TestCase):
 
     def test_distinct_non_color_descriptor_only(self):
         with tempfile.TemporaryDirectory() as d:
-            root = Path(d)
+            root = Path(d).resolve()
             normal = descriptor(root / 'normal.png', '1' * 64)
             doc = manifest(normal)
             self.assertNotIn('normal_image', pc.normalize_manifest(manifest()))
@@ -86,10 +86,11 @@ class NormalPNG(unittest.TestCase):
 
     def test_resource_opt_in_and_old_color_value_modes(self):
         with tempfile.TemporaryDirectory() as d:
-            path = Path(d) / 'normal.png'
+            root = Path(d).resolve()
+            path = root / 'normal.png'
             normal = descriptor(path, '2' * 64)
             resource = {k: normal[k] for k in ('file', 'expected_sha256')}
-            request = {'file': str(Path(d) / 'source.blend'), 'expected_sha256': '3' * 64,
+            request = {'file': str(root / 'source.blend'), 'expected_sha256': '3' * 64,
                        'manifest': manifest(normal), 'resources': [resource]}
             self.assertEqual(pc.normalize_params(request)['resources'], [resource])
             for resources in ([], [{**resource, 'expected_sha256': '4' * 64}]):
