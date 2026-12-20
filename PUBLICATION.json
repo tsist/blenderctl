@@ -1,13 +1,13 @@
 {
   "repository": "blenderctl",
-  "release": "1.0.3",
-  "cli": "1.0.3",
+  "release": "1.0.4",
+  "cli": "1.0.4",
   "distribution": "0.1.3",
   "addon": "1.0.0",
   "template_library": "0.1.0",
   "skill_bundle": "0.12.0",
-  "runtime_identity": "1786775ceb26bf7fa1d2a85a9e57ec2c6a943f5258361d9546446f3f72702f17",
-  "runtime_files": 448,
+  "runtime_identity": "bf0a838801c717bf55df5f12e79bfe707c056590966436dcc7d2832348fed15f",
+  "runtime_files": 454,
   "license": "GPL-3.0-or-later",
   "files": [
     {
@@ -42,8 +42,8 @@
     },
     {
       "file": "CHANGELOG.md",
-      "sha256": "36160828f066bf48e0f4b5bb5273bbdfa2818556bc7f9d8eea12bc6b0cb3c60d",
-      "bytes": 8078
+      "sha256": "25210a09775a856d13008a89e33a6231dedfa55107be6392ba31d14e7ecb41d9",
+      "bytes": 8333
     },
     {
       "file": "CONTRIBUTING.md",
@@ -57,13 +57,13 @@
     },
     {
       "file": "README.md",
-      "sha256": "e0d82d247512caeb5125bbbde5adf9c8e42ebc841fd01bc0a9112f773b4ed6ed",
-      "bytes": 9938
+      "sha256": "f2357a03ebaab0a199578524022cd49dbb85d1cf67ae32f1898e0651483dda0a",
+      "bytes": 10055
     },
     {
       "file": "README.zh-CN.md",
-      "sha256": "0d0587a3dc9b98a9fd86bade2066f8a00af0c97a2621588625f17c126518a63b",
-      "bytes": 8834
+      "sha256": "a04c405132e78f2dc8698e656c28fb9f09d2f642eadafcf7555ec7e0d733c397",
+      "bytes": 8940
     },
     {
       "file": "RELEASE-VALIDATION.json",
@@ -114,6 +114,11 @@
       "file": "docs/LINUX-INSPECTION.md",
       "sha256": "0a512dee4fb0c4764e4fa160a5161990e200e74ba154a5fd25d49cad38585fb5",
       "bytes": 2964
+    },
+    {
+      "file": "docs/LINUX_QUAD_CANDIDATE.md",
+      "sha256": "07f2fbee1a6698e2d11392525e70993465ff27b3bd553a8bd677db0be42909fa",
+      "bytes": 3736
     },
     {
       "file": "docs/MATERIAL_WORKFLOW.md",
@@ -402,8 +407,8 @@
     },
     {
       "file": "docs/cli/schemas/execution-contract.schema.json",
-      "sha256": "5a6acc9a056e8dd248ac0b698e009688865793beab98e5229cdf1e8a9d8a9653",
-      "bytes": 39045
+      "sha256": "2f917292993876730146b652d231709686a34482a7bd3aa7bc4cb029a899e420",
+      "bytes": 39421
     },
     {
       "file": "docs/cli/schemas/extension-approval-receipt.schema.json",
@@ -767,8 +772,8 @@
     },
     {
       "file": "docs/cli/schemas/request.schema.json",
-      "sha256": "6acd2ca61a2bc39f1d076e2d09de887c31cdf4ae72b0cdedb97b6ff9c361650c",
-      "bytes": 1304550
+      "sha256": "09f49d39f053db70636b65cc813c97374026be41d1d7d12f20cc8fce1a36f707",
+      "bytes": 1309296
     },
     {
       "file": "docs/cli/schemas/resource-budget.schema.json",
@@ -1067,7 +1072,7 @@
     },
     {
       "file": "scripts/verify_release.py",
-      "sha256": "84d400ad48cee38b3045f4d422012c725a1bb348a5eca02d9037d53e354a3cd8",
+      "sha256": "c0b1148ffaf5701d131f2095b998a121b0aef35de1ea9a79cac690142a142fe7",
       "bytes": 5672
     },
     {
@@ -1397,7 +1402,7 @@
     },
     {
       "file": "skills/blender-video-editing/scripts/video_templates.py",
-      "sha256": "856130ddd5f8fd2e1d669c547ac91d05773831b686d8cc54bc0302a55b404c59",
+      "sha256": "ed1f81234f569ce7f5ed62cbba4676f76247b376e1a90c3ee838f80487352a4e",
       "bytes": 1479
     },
     {
@@ -1572,7 +1577,7 @@
     },
     {
       "file": "templates/video/template_library.py",
-      "sha256": "e07b0ca587569d9300fb26a57f5e690cb2698496e83e94a026454d292e4d3f93",
+      "sha256": "2459259ff22ed82493a35362f3a79b26608dca9eb0f6107b0902988d16e23d62",
       "bytes": 32602
     },
     {
@@ -1694,6 +1699,26 @@
       "file": "tests/test_linux_guard_monitor.py",
       "sha256": "e0430ab6c3a7a7a5d4c8ddbc62a207919c8d0de257d16c7e4e228aaef58b3d3e",
       "bytes": 3660
+    },
+    {
+      "file": "tests/test_linux_quad_candidate_cold_isolation.py",
+      "sha256": "9dcfd9edfbfbab15d4d04bd188e5b8d45044a5828db3c2b48e3bc759cc2e54db",
+      "bytes": 7638
+    },
+    {
+      "file": "tests/test_linux_quad_candidate_contract.py",
+      "sha256": "797058566d95afc0d936eb0371e9e5cf9695896c37c16a112025ae80cbbfe50a",
+      "bytes": 2947
+    },
+    {
+      "file": "tests/test_linux_quad_candidate_dispatch.py",
+      "sha256": "249c4030b36efd066d8a3ce67cb7759b316486fbf0590f12c4e6ac216e92453f",
+      "bytes": 8058
+    },
+    {
+      "file": "tests/test_linux_quad_candidate_scope.py",
+      "sha256": "34af43721bc7cd0529d49f82d2af201c6caf66576a101dcd3b97130bc9f04510",
+      "bytes": 3928
     },
     {
       "file": "tests/test_material_procedural_routes.py",
@@ -1972,8 +1997,8 @@
     },
     {
       "file": "tools/blenderctl/cli.py",
-      "sha256": "8fc4bd93be8beb27943fc9a74d4df3cca0aedc1f24b3185113e470d72b22dced",
-      "bytes": 63272
+      "sha256": "a93f063229a4d0588c946dbb0017af8e6e8dae87e62cdf7ad4d75529c7ecdd36",
+      "bytes": 63475
     },
     {
       "file": "tools/blenderctl/collection_local.py",
@@ -2631,6 +2656,36 @@
       "bytes": 22755
     },
     {
+      "file": "tools/blenderctl/linux_model_candidate_contract.py",
+      "sha256": "ca30738c6b2fb8384ebc8ccbcf4f295bb303faedb8c3aa1db496749fbef82a1f",
+      "bytes": 8392
+    },
+    {
+      "file": "tools/blenderctl/linux_model_candidate_entry.py",
+      "sha256": "6474aea0a31662c942bc7030b9b86092176242acf6bc3996adc51f797269a506",
+      "bytes": 2770
+    },
+    {
+      "file": "tools/blenderctl/linux_model_candidate_host.py",
+      "sha256": "a5dd3f2e97b56fb37e3cbd537ccb32eb597cb43bd62f9843cb0027970ff068a4",
+      "bytes": 6531
+    },
+    {
+      "file": "tools/blenderctl/linux_model_candidate_isolation.py",
+      "sha256": "38975cebe532f67ad7c02844116c9734b122d5f2baa2c674537e72f7431138a9",
+      "bytes": 16129
+    },
+    {
+      "file": "tools/blenderctl/linux_model_candidate_scope.py",
+      "sha256": "399a696f73478af8fcf284e82ae66f4e681c075c1dc2553b753198195cc17f96",
+      "bytes": 6289
+    },
+    {
+      "file": "tools/blenderctl/linux_model_candidate_worker.py",
+      "sha256": "2f60f65883ef819fedffea15da5d5e22dff822cd8bdb3b0d50e216e6ea6898c2",
+      "bytes": 12039
+    },
+    {
       "file": "tools/blenderctl/linux_rig_reads.py",
       "sha256": "13bdb6e5bb8a4b23db48446f1fd8f664de41c120491b76883faf87cb396820a6",
       "bytes": 3966
@@ -3032,8 +3087,8 @@
     },
     {
       "file": "tools/blenderctl/protocol.py",
-      "sha256": "04afaab764e9023bd2fa3938cb7cfc071250c80ef6b4595e6203bf41d9708419",
-      "bytes": 42133
+      "sha256": "805b133a25377d353f2d34274bd50a16ed869934a99eb8b58862742cb4833a99",
+      "bytes": 42369
     },
     {
       "file": "tools/blenderctl/qa.py",
@@ -3272,8 +3327,8 @@
     },
     {
       "file": "tools/blenderctl/runner.py",
-      "sha256": "ca78e2d46efd0fb9d92db3de81e3e5db0e021639e231564fecb0586ee941a344",
-      "bytes": 70829
+      "sha256": "ca0c3fdd3ba4a9835ad1a30a7bc56e8a2805164b3cf780a996a8463a181e5551",
+      "bytes": 74842
     },
     {
       "file": "tools/blenderctl/scene_contract.py",

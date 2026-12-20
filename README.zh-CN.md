@@ -20,7 +20,9 @@
 
 面向代理与人工的 Blender 自动化工具：用明确 JSON 清单与 SHA-256 保护源文件，通过独立后台作业产出可编辑候选，配套材质插件共用同一执行核心。
 
-**CLI 1.0.3 · GPL-3.0-or-later**
+**CLI 1.0.4 · GPL-3.0-or-later**
+
+Linux 受保护四边面工作副本预览：[范围、条件和限制](docs/LINUX_QUAD_CANDIDATE.md)。
 
 配套技能包括 CLI 操作、制作方法论、材质制作、资产管理、绑定、剪辑和物理模拟。技能包 **0.12.0** 可独立安装。[七项技能](skills/README.md) · [安装与验证](docs/SKILLS.md)
 

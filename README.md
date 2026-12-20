@@ -20,7 +20,9 @@ Physics Workbench 1.0.0-rc.1 supports Geometry Nodes jobs and persisted status, 
 
 Recoverable Blender automation for agents and people: explicit JSON inputs, SHA-256 protected source files, isolated background jobs, editable candidates, and a matching layered-material Blender extension.
 
-**CLI 1.0.3 · GPL-3.0-or-later**
+**CLI 1.0.4 · GPL-3.0-or-later**
+
+Linux protected exact-quad work-copy preview: [scope, requirements, and limitations](docs/LINUX_QUAD_CANDIDATE.md).
 
 **[中文使用说明](README.zh-CN.md)** · [Getting started](docs/GETTING_STARTED.md) · [Material workflow](docs/MATERIAL_WORKFLOW.md) · [CLI reference](docs/CLI_REFERENCE.md) · [Compatibility](docs/COMPATIBILITY.md)
 

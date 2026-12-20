@@ -8,7 +8,7 @@ from pathlib import Path
 import time
 import uuid
 
-VERSION = "1.0.3"
+VERSION = "1.0.4"
 SCHEMA = "1.0"
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_BLENDER = ROOT / "runtime/blender/releases/5.3.0/blender-5.3.0-windows-x64/blender.exe"
@@ -25,7 +25,7 @@ TRUSTED_INSPECTIONS = {
     "scene.inspect-trusted": "scene.inspect",
     "rig.inspect-trusted": "rig.inspect",
 }
-COMMANDS = (*COMMANDS, *TRUSTED_INSPECTIONS)
+COMMANDS = (*COMMANDS, *TRUSTED_INSPECTIONS, "model.prepare-quad-linux")
 PHYSICS_COMMANDS = ('physics.describe', 'physics.run', 'physics.sweep', 'physics.batch',
                    'physics.status', 'physics.cancel', 'physics.resume')
 COMMANDS = (*COMMANDS, *PHYSICS_COMMANDS)
@@ -157,6 +157,9 @@ def validate(request):
     if not isinstance(command, str) or command not in COMMANDS:
         raise Failure("INVALID_REQUEST", f"Unknown command: {command}")
     params = request.get("params", {})
+    if command == "model.prepare-quad-linux":
+        from linux_model_candidate_contract import clamp_semantic
+        return {'schema_version': SCHEMA, 'command': command, 'params': clamp_semantic(params)}
     if command in PHYSICS_COMMANDS:
         from physics_dispatch import validate_document
         return validate_document(request)
