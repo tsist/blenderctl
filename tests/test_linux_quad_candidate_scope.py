@@ -1,10 +1,14 @@
+import sys
+import unittest
+
+if sys.platform != "linux":
+    raise unittest.SkipTest("Linux-only guarded candidate route")
+
 import contextlib
 import hashlib
 import os
 from pathlib import Path
-import sys
 import tempfile
-import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools/blenderctl'))
 from protocol import Failure
 from linux_file_guard import LinuxFileGuard

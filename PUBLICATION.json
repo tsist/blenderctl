@@ -1702,8 +1702,8 @@
     },
     {
       "file": "tests/test_linux_quad_candidate_cold_isolation.py",
-      "sha256": "c0ee9cd42ddf5f9d3d6253b7b8d56d98d1d6ad309d21dbced853b2904e26d740",
-      "bytes": 7526
+      "sha256": "9dcfd9edfbfbab15d4d04bd188e5b8d45044a5828db3c2b48e3bc759cc2e54db",
+      "bytes": 7638
     },
     {
       "file": "tests/test_linux_quad_candidate_contract.py",
@@ -1712,13 +1712,13 @@
     },
     {
       "file": "tests/test_linux_quad_candidate_dispatch.py",
-      "sha256": "f3d77d8a267b1f7ce5bbf1b049a95645b3a73d440558523d085f7ea5205ee273",
-      "bytes": 7939
+      "sha256": "249c4030b36efd066d8a3ce67cb7759b316486fbf0590f12c4e6ac216e92453f",
+      "bytes": 8058
     },
     {
       "file": "tests/test_linux_quad_candidate_scope.py",
-      "sha256": "b85eb55a750f3ea397d80fff1703732cfec12413d3dc057d89e9a8480407836b",
-      "bytes": 3832
+      "sha256": "34af43721bc7cd0529d49f82d2af201c6caf66576a101dcd3b97130bc9f04510",
+      "bytes": 3928
     },
     {
       "file": "tests/test_material_procedural_routes.py",

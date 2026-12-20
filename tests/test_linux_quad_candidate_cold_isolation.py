@@ -1,8 +1,13 @@
+import sys
+import unittest
+
+if sys.platform != "linux":
+    raise unittest.SkipTest("Linux-only guarded candidate route")
+
 import hashlib
 import json
 from pathlib import Path
 import subprocess
-import sys
 from unittest import mock, TestCase, skipUnless
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools/blenderctl'))
 import runner

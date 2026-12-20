@@ -1,4 +1,10 @@
-import hashlib,json,sys
+import sys
+import unittest
+
+if sys.platform != "linux":
+    raise unittest.SkipTest("Linux-only guarded candidate route")
+
+import hashlib,json
 import tempfile
 from pathlib import Path
 from unittest import mock, TestCase, main, skipUnless
