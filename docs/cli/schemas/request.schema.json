@@ -27,6 +27,7 @@
         "scene.inspect",
         "scene.inspect-trusted",
         "model.prepare",
+        "model.prepare-quad-linux",
         "model.inspect",
         "node.prepare",
         "node.inspect",
@@ -32763,6 +32764,155 @@
             },
             "required": [
               "manifest"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "model.prepare-quad-linux"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "params"
+        ],
+        "properties": {
+          "params": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 1024,
+                "pattern": "^/.*\\.blend$"
+              },
+              "expected_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "reference_high": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,46}$"
+                  },
+                  "evaluated_signature": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                },
+                "required": [
+                  "name",
+                  "evaluated_signature"
+                ],
+                "additionalProperties": false
+              },
+              "part": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,46}$"
+                  },
+                  "anchor_m": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number",
+                      "minimum": -1000,
+                      "maximum": 1000
+                    }
+                  },
+                  "vertices_m": {
+                    "type": "array",
+                    "minItems": 8,
+                    "maxItems": 256,
+                    "items": {
+                      "type": "array",
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "items": {
+                        "type": "number",
+                        "minimum": -1000,
+                        "maximum": 1000
+                      }
+                    }
+                  },
+                  "quads": {
+                    "type": "array",
+                    "minItems": 6,
+                    "maxItems": 256,
+                    "items": {
+                      "type": "array",
+                      "minItems": 4,
+                      "maxItems": 4,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 255
+                      }
+                    }
+                  },
+                  "uv_per_quad": {
+                    "type": "array",
+                    "minItems": 6,
+                    "maxItems": 256,
+                    "items": {
+                      "type": "array",
+                      "minItems": 4,
+                      "maxItems": 4,
+                      "items": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      }
+                    }
+                  },
+                  "seam_edges": {
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 512,
+                    "items": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 255
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "anchor_m",
+                  "vertices_m",
+                  "quads",
+                  "uv_per_quad",
+                  "seam_edges"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "file",
+              "expected_sha256",
+              "reference_high",
+              "part"
             ],
             "additionalProperties": false
           }

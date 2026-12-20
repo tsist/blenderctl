@@ -728,6 +728,8 @@ def main(argv=None):
                 print(json.dumps(result,ensure_ascii=False,allow_nan=False))
                 error = result.get('error')
                 return 0 if result.get('ok') else CODES.get(error.get('code'),8) if isinstance(error,dict) else 8
+            if request.get('command') == 'model.prepare-quad-linux' and args.background:
+                raise Failure('UNSUPPORTED', 'Linux quad candidate requires the foreground dedicated supervisor')
             job = runner.prepare(request, args.blender, args.jobs_dir, args.timeout, args.transactions_dir)
             if args.background:
                 result = runner.submit(job)

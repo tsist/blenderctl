@@ -92,9 +92,18 @@ def prepare(request, blender=DEFAULT_BLENDER, root=DEFAULT_JOBS, timeout=120, tr
                 raise Failure('UNSUPPORTED', 'Linux model inspection does not admit release-bound Hard Surface actions')
             production_binding = {'model_hard_surface': True,
                                   **launch_binding({'domain': HARD_SURFACE, 'release': HARD_SURFACE_MODEL_RELEASE})}
-    job = Path(root).resolve() / uuid.uuid4().hex
+    if request['command'] == 'model.prepare-quad-linux':
+        if limits or resource_domain or os.environ.get('OCIO'):
+            raise Failure('UNSUPPORTED', 'Linux quad candidate requires no external config or unsupported limits')
+        from linux_model_candidate_scope import make_new_job
+        from linux_model_candidate_isolation import qualify_before_writes
+        production_binding = {'linux_quad_scope':qualify_before_writes(os.fspath(root),blender,request)}
+        job = make_new_job(os.fspath(root))
+    else:
+        job = Path(root).resolve() / uuid.uuid4().hex
     linux_video_write = sys.platform == "linux" and request["command"] == "video.run"
-    job.mkdir(mode=0o700 if linux_video_write else 0o777, parents=True, exist_ok=False)
+    if request["command"] != "model.prepare-quad-linux":
+        job.mkdir(mode=0o700 if linux_video_write else 0o777, parents=True, exist_ok=False)
     atomic_json(job / "request.json", request)
     video_binding = {"video_binding": "registry"} if request["command"] in ("video.inspect", "video.run") else {}
     atomic_json(job / "launch.json", {**video_binding, **production_binding, "blender": str(blender), "timeout_seconds": timeout,
@@ -260,13 +269,15 @@ def _execute_worker(job, parent_checkpoint=None):
     worker_exit = None
     input_guards = ExitStack()
     input_hashes = {}
+    linux_quad_candidate = sys.platform == "linux" and request["command"] == "model.prepare-quad-linux"
+    candidate_scope = None
     linux_native_inspect = sys.platform == "linux" and request["command"] in (
         "model.inspect", "node.inspect", "rig.inspect")
     linux_native = linux_native_inspect or (sys.platform == "linux" and
         request["command"] in ("scene.inspect", "video.inspect", "video.run", *TRUSTED_INSPECTIONS))
     linux_static_workflow = sys.platform == "linux" and request["command"] in (
         "compositing.inspect", "geometry.run", "lighting.run")
-    linux_guarded = linux_native or linux_static_workflow or (sys.platform == "linux" and
+    linux_guarded = linux_quad_candidate or linux_native or linux_static_workflow or (sys.platform == "linux" and
         request["command"] in ("animation.sample", "material.template-save"))
     artifacts = {"job_directory": str(job), "request": str(job / "request.json"),
                  "stdout_log": str(job / "stdout.log"), "stderr_log": str(job / "stderr.log")}
@@ -275,6 +286,8 @@ def _execute_worker(job, parent_checkpoint=None):
 
     def checkpoint(*, hashing=False):
         nonlocal last_resource_check, last_guard_scan
+        if candidate_scope is not None and not hashing:
+            candidate_scope.check()
         if linux_guarded and (not hashing or time.monotonic() - last_guard_scan >= 1.0):
             from linux_file_guard import check_all_guards
             check_all_guards()
@@ -313,6 +326,14 @@ def _execute_worker(job, parent_checkpoint=None):
                               'Animation implementation changed after request normalization')
         checkpoint()
         atomic_json(job / "status.json", state)
+        if linux_quad_candidate:
+            from linux_model_candidate_scope import PrivateDirectory
+            if limits or launch.get('resource_domain') or os.environ.get('OCIO'):
+                raise Failure('UNSUPPORTED', 'Linux candidate does not admit external config or Windows budget knobs')
+            candidate_scope = input_guards.enter_context(PrivateDirectory(job))
+            from linux_model_candidate_contract import CANDIDATE, PENDING
+            candidate_scope.absent(CANDIDATE)
+            candidate_scope.absent(PENDING)
         if linux_native_inspect:
             if launch.get('model_hard_surface'):
                 raise Failure('UNSUPPORTED', 'Linux model inspection does not admit release-bound Hard Surface actions')
@@ -340,7 +361,7 @@ def _execute_worker(job, parent_checkpoint=None):
             for d in (request['params']['manifest']['before'],request['params']['manifest']['after']):
                 protect(d,input_guards,checkpoint)
                 input_hashes[d['file']]=d['expected_sha256']
-        if request["command"] in (*TRUSTED_INSPECTIONS, "modeling.run", "modeling.import-local", "camera.inspect", "compositing.run", "compositing.inspect", "compositing.template-save", "compositing.template-run", "compositing.batch", "compositing.study", "lighting.run", "lighting.inspect", "lighting.template-save", "lighting.template-edit", "lighting.batch", "uv.run", "uv.inspect", "uv.grid-transfer", "geometry.run", "geometry.inspect", "toon.run", "toon.inspect", "toon.template-save", "toon.template-edit", "toon.template-apply", "inspect", "project.verify", "project.prepare_copy", "tracking.prepare", "tracking.inspect", "tracking.solve", "asset.preview.prepare", "query", "diff", "dependency.audit", "dependency.plan-relink", "dependency.prepare", "project.link.prepare", "project.override.prepare", "project.override.resync", "validate", "identity.prepare", "asset.prepare", "asset.index", "scene.prepare", "scene.inspect", "model.prepare", "model.inspect", "qa.inspect", "video.run", "video.inspect", "node.prepare", "node.inspect", "material.preview", "material.run", "material.template-save", "material.batch", "material.study", "material.procedural-run", "material.procedural-export", "material.projection-bake", "texture.bake", "rig.prepare", "rig.inspect", "rig.package", "animation.sample", "animation.inspect", "animation.run", "animation.clip-apply", "simulation.prepare", "simulation.inspect", "simulation.bake", "render.run", "media.prepare", "media.export", "exchange.analyze", "exchange.export", "exchange.import", "exchange.convert", "extension.run", "extension.prepare"):
+        if request["command"] in ("model.prepare-quad-linux", *TRUSTED_INSPECTIONS, "modeling.run", "modeling.import-local", "camera.inspect", "compositing.run", "compositing.inspect", "compositing.template-save", "compositing.template-run", "compositing.batch", "compositing.study", "lighting.run", "lighting.inspect", "lighting.template-save", "lighting.template-edit", "lighting.batch", "uv.run", "uv.inspect", "uv.grid-transfer", "geometry.run", "geometry.inspect", "toon.run", "toon.inspect", "toon.template-save", "toon.template-edit", "toon.template-apply", "inspect", "project.verify", "project.prepare_copy", "tracking.prepare", "tracking.inspect", "tracking.solve", "asset.preview.prepare", "query", "diff", "dependency.audit", "dependency.plan-relink", "dependency.prepare", "project.link.prepare", "project.override.prepare", "project.override.resync", "validate", "identity.prepare", "asset.prepare", "asset.index", "scene.prepare", "scene.inspect", "model.prepare", "model.inspect", "qa.inspect", "video.run", "video.inspect", "node.prepare", "node.inspect", "material.preview", "material.run", "material.template-save", "material.batch", "material.study", "material.procedural-run", "material.procedural-export", "material.projection-bake", "texture.bake", "rig.prepare", "rig.inspect", "rig.package", "animation.sample", "animation.inspect", "animation.run", "animation.clip-apply", "simulation.prepare", "simulation.inspect", "simulation.bake", "render.run", "media.prepare", "media.export", "exchange.analyze", "exchange.export", "exchange.import", "exchange.convert", "extension.run", "extension.prepare"):
             if linux_guarded:
                 from functools import partial
                 from linux_file_guard import LinuxFileGuard, LinuxGuardMonitor
@@ -357,6 +378,18 @@ def _execute_worker(job, parent_checkpoint=None):
                     raise Failure('UNSUPPORTED', 'Linux guarded native work requires no external resources, output, media probe, resume, resource limits or OCIO override')
                 monitor = input_guards.enter_context(LinuxGuardMonitor())
                 FileGuard = partial(LinuxFileGuard, monitor=monitor)
+                if linux_quad_candidate:
+                    request_file = job / 'request.json'
+                    request_guard = input_guards.enter_context(FileGuard(request_file))
+                    request_guard.sha256(checkpoint)
+                    launch_guard = input_guards.enter_context(FileGuard(job / 'launch.json'))
+                    launch_guard.sha256(checkpoint)
+                    if read_json(request_file) != request or read_json(job / 'launch.json') != launch:
+                        raise Failure('CONFLICT', 'Linux candidate request or launch record changed before the worker')
+                    from linux_model_candidate_contract import fingerprint
+                    profile=launch.get('linux_quad_scope',{})
+                    if not isinstance(profile,dict) or set(profile)!={'platform','request','source'} or profile['request']!=fingerprint(request):
+                        raise Failure('CONFLICT', 'Linux candidate is not the exact request approved in preflight')
             else:
                 from filesystem import FileGuard
             for key, expected in (("file", "expected_sha256"), ("other", "other_sha256")):
@@ -368,6 +401,10 @@ def _execute_worker(job, parent_checkpoint=None):
                     input_hashes[filename] = guard.sha256(checkpoint)
                 if request["params"].get(expected, input_hashes[filename]) != input_hashes[filename]:
                     raise Failure("CONFLICT", f"Input hash differs from expected: {filename}")
+                if linux_quad_candidate and key=='file':
+                    identity={**guard.identity(),'sha256':input_hashes[filename]}
+                    if profile['source']!=identity:
+                        raise Failure('CONFLICT','Linux candidate source identity differs from preflight')
             profile = request["params"].get("profile", {})
             documents = profile.get("catalogs", []) + ([profile["asset_index"]] if "asset_index" in profile else [])
             if request['command'] in ('dependency.audit','dependency.plan-relink','dependency.prepare'):
@@ -545,63 +582,74 @@ def _execute_worker(job, parent_checkpoint=None):
                     raise Failure('CONFLICT','Rigging input/runtime hash changed: '+filename)
         if source:
             before = digest(source, checkpoint)
-        if isolated_requested:
-            from script_isolation import IsolatedJob
-            isolation=IsolatedJob(job,request,launch,input_guards,checkpoint)
-            command=isolation.command;env=isolation.env
+
+        if linux_quad_candidate:
+            from linux_model_candidate_host import run_isolated_pair
+            artifacts.pop('stdout_log',None)
+            artifacts.pop('stderr_log',None)
+            data,result_file=run_isolated_pair(job,candidate_scope,request,launch,
+                                               FileGuard,input_guards,checkpoint)
+            artifacts['construction_log']=str(job/'construct.native.log')
+            artifacts['cold_reopen_log']=str(job/'cold_verify.native.log')
+            worker_exit=0
         else:
-            config = job / "user"
-            env = {k: v for k, v in os.environ.items() if not k.startswith("BLENDER_") and k not in ("PYTHONPATH", "PYTHONHOME", "PYTHONSTARTUP")}
-            for name in ("CONFIG", "SCRIPTS", "EXTENSIONS", "DATAFILES"):
-                path = config / name.lower()
-                path.mkdir(parents=True)
-                env["BLENDER_USER_" + name] = str(path)
-            env["BLENDER_USER_RESOURCES"] = str(config)
-            env["PYTHONIOENCODING"] = "utf-8"
-            env["PYTHONUNBUFFERED"] = "1"
-            command = [launch["blender"], "--background", "--factory-startup", "--disable-autoexec",
-                       "--offline-mode", "--threads", str(limits['cpu_threads'] if limits else 2), "--python-exit-code", "23",
-                       "--python", str(Path(__file__).with_name("worker.py")), "--", str(job)]
-        atomic_json(job / "command.json", command)
-        with (job / "stdout.log").open("wb") as out, (job / "stderr.log").open("wb") as err:
-            bootstrap = command if isolation else [sys.executable, str(Path(__file__).with_name("bootstrap.py")), str(job), *command]
-            if launch.get('resource_domain'):
-                from resource_leases import Lease
-                lease=Lease(launch['resource_domain'],limits,job,checkpoint)
-                atomic_json(job/'resource-lease.json',{'domain':launch['resource_domain'],'lease_id':lease.id,'job_name':lease.job_name})
-            owned_job_name=lease.job_name if lease else (isolation.lifecycle.state['job_name'] if isolation else None)
-            if isolation:isolation.lifecycle.set_job(owned_job_name)
-            tree = ProcessTree(bootstrap, memory_bytes=limits['memory_mb']*1048576 if limits else None, job_name=owned_job_name, sandbox=isolation.container if isolation else None, cwd=str(isolation.scratch if isolation else job), env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=err)
-            if isolation:isolation.launched(tree.process)
-            if lease:lease.started(tree.process.pid,checkpoint)
-            state["process_tree_root_pid"] = tree.process.pid
-            (job / "worker.gate").touch(exist_ok=False)
-            atomic_json(job / "status.json", state)
-            while tree.process.poll() is None:
-                checkpoint()
-                time.sleep(0.1)
-            worker_exit = tree.process.returncode
-        last_resource_check=0;checkpoint()
-        if (job / "cancel.request").exists():
-            raise Failure("CANCELLED", "Cancelled before result acceptance")
-        if time.monotonic() - started > launch["timeout_seconds"]:
-            raise Failure("TIMEOUT", "Worker exceeded job timeout")
-        result_file = job / "worker-result.json"
-        if isolation:
-            if worker_exit!=0:raise Failure('WORKER_FAILED',f'Isolated worker exit={worker_exit}; no unconfined retry')
-            accepted=isolation.accept()
-            atomic_json(result_file,{'ok':True,'data':accepted,'error':None,'producer':'host_output_receiver'})
-        if worker_exit != 0 or not result_file.is_file():
-            details = read_json(result_file).get("error") if result_file.is_file() else None
-            code = details.get("code", "WORKER_FAILED") if isinstance(details, dict) else "WORKER_FAILED"
-            raise Failure(code if code in CODES else "WORKER_FAILED", f"Worker exit={worker_exit}; {details or 'no result'}")
-        result = read_json(result_file)
-        if not result.get("ok"):
-            if linux_guarded or request['command'] in ('modeling.run','material.run','material.template-save','material.batch','material.study','material.procedural-run','material.procedural-export','material.projection-bake','geometry.run','geometry.inspect','toon.run','toon.inspect','lighting.run','lighting.inspect','lighting.template-save','lighting.template-edit','lighting.batch','uv.run','uv.inspect','uv.grid-transfer','animation.run','animation.inspect','animation.clip-apply'):
-                detail=result.get('error') or {}
-                raise Failure(detail.get('code') if detail.get('code') in CODES else 'WORKER_FAILED',str(detail.get('message',detail)))
-            raise Failure("VALIDATION_FAILED", str(result.get("error")))
-        data = result["data"]
+            if isolated_requested:
+                from script_isolation import IsolatedJob
+                isolation=IsolatedJob(job,request,launch,input_guards,checkpoint)
+                command=isolation.command;env=isolation.env
+            else:
+                config = job / "user"
+                env = {k: v for k, v in os.environ.items() if not k.startswith("BLENDER_") and k not in ("PYTHONPATH", "PYTHONHOME", "PYTHONSTARTUP")}
+                for name in ("CONFIG", "SCRIPTS", "EXTENSIONS", "DATAFILES"):
+                    path = config / name.lower()
+                    path.mkdir(parents=True)
+                    env["BLENDER_USER_" + name] = str(path)
+                env["BLENDER_USER_RESOURCES"] = str(config)
+                env["PYTHONIOENCODING"] = "utf-8"
+                env["PYTHONUNBUFFERED"] = "1"
+                command = [launch["blender"], "--background", "--factory-startup", "--disable-autoexec",
+                           "--offline-mode", "--threads", str(limits['cpu_threads'] if limits else 2), "--python-exit-code", "23",
+                           "--python", str(Path(__file__).with_name("worker.py")), "--", str(job)]
+            atomic_json(job / "command.json", command)
+            with (job / "stdout.log").open("wb") as out, (job / "stderr.log").open("wb") as err:
+                bootstrap = command if isolation else [sys.executable, str(Path(__file__).with_name("bootstrap.py")), str(job), *command]
+                if launch.get('resource_domain'):
+                    from resource_leases import Lease
+                    lease=Lease(launch['resource_domain'],limits,job,checkpoint)
+                    atomic_json(job/'resource-lease.json',{'domain':launch['resource_domain'],'lease_id':lease.id,'job_name':lease.job_name})
+                owned_job_name=lease.job_name if lease else (isolation.lifecycle.state['job_name'] if isolation else None)
+                if isolation:isolation.lifecycle.set_job(owned_job_name)
+                tree = ProcessTree(bootstrap, memory_bytes=limits['memory_mb']*1048576 if limits else None, job_name=owned_job_name, sandbox=isolation.container if isolation else None, cwd=str(isolation.scratch if isolation else job), env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=err)
+                if isolation:isolation.launched(tree.process)
+                if lease:lease.started(tree.process.pid,checkpoint)
+                state["process_tree_root_pid"] = tree.process.pid
+                (job / "worker.gate").touch(exist_ok=False)
+                atomic_json(job / "status.json", state)
+                while tree.process.poll() is None:
+                    checkpoint()
+                    time.sleep(0.1)
+                worker_exit = tree.process.returncode
+            last_resource_check=0;checkpoint()
+            if (job / "cancel.request").exists():
+                raise Failure("CANCELLED", "Cancelled before result acceptance")
+            if time.monotonic() - started > launch["timeout_seconds"]:
+                raise Failure("TIMEOUT", "Worker exceeded job timeout")
+            result_file = job / "worker-result.json"
+            if isolation:
+                if worker_exit!=0:raise Failure('WORKER_FAILED',f'Isolated worker exit={worker_exit}; no unconfined retry')
+                accepted=isolation.accept()
+                atomic_json(result_file,{'ok':True,'data':accepted,'error':None,'producer':'host_output_receiver'})
+            if worker_exit != 0 or not result_file.is_file():
+                details = read_json(result_file).get("error") if result_file.is_file() else None
+                code = details.get("code", "WORKER_FAILED") if isinstance(details, dict) else "WORKER_FAILED"
+                raise Failure(code if code in CODES else "WORKER_FAILED", f"Worker exit={worker_exit}; {details or 'no result'}")
+            result = read_json(result_file)
+            if not result.get("ok"):
+                if linux_guarded or request['command'] in ('modeling.run','material.run','material.template-save','material.batch','material.study','material.procedural-run','material.procedural-export','material.projection-bake','geometry.run','geometry.inspect','toon.run','toon.inspect','lighting.run','lighting.inspect','lighting.template-save','lighting.template-edit','lighting.batch','uv.run','uv.inspect','uv.grid-transfer','animation.run','animation.inspect','animation.clip-apply'):
+                    detail=result.get('error') or {}
+                    raise Failure(detail.get('code') if detail.get('code') in CODES else 'WORKER_FAILED',str(detail.get('message',detail)))
+                raise Failure("VALIDATION_FAILED", str(result.get("error")))
+            data = result["data"]
         if linux_guarded and request['command'] == 'video.run':
             candidate = data.get('candidate', {})
             expected_path = job / 'video-candidate.blend'
@@ -733,6 +781,8 @@ def _execute_worker(job, parent_checkpoint=None):
         for name in ('node-before.json','node-expected.json','node-report.json','node-actions.json','node-change.json','node-candidate.blend','material-preservation.json','material-preview.png','material-preview.json','baked-texture.png','bake-report.json'):
             if (job/name).is_file():artifacts[name]=str(job/name)
         for name in ('model-before.json','model-expected.json','model-report.json','model-actions.json','model-change.json','model-candidate.blend','uv-layout-report.json','model-evaluation-reopen.json','geometry-operation-report.json','hard-surface-report.json','flow-selection.json','flow-selection-recovery.json','face-flow-report.json','surface-sweep-report.json','loop-cut-preview.json','loop-cut-commit.json','loop-cut-reselect.json','geometry-audit.json','review-grid.png','review-grid.json'):
+            if linux_quad_candidate and name == 'model-candidate.blend':
+                continue
             if (job/name).is_file():artifacts[name]=str(job/name)
         for name in ("snapshot.json", "before.snapshot.json", "after.snapshot.json", "validation.json", "dependencies.json", "evaluation.json", "validation-render.png", "identity-map.json", "identity-candidate.blend", "asset-candidate.blend", "asset-change.json", "asset-index.json", "blender_assets.cats.txt", "scene-before.json", "scene-expected.json", "scene-report.json", "scene-actions.json", "scene-change.json", "scene-candidate.blend"):
             if (job / name).is_file():
@@ -765,6 +815,14 @@ def _execute_worker(job, parent_checkpoint=None):
                 error = error or {"code": exc.code, "message": str(exc)}
         else:
             input_guards.close()
+    if linux_quad_candidate:
+        if error:
+            artifacts.pop('worker_result', None)
+            for phase in ('construct','cold_verify'):
+                log=job/(phase+'.native.log')
+                if log.is_file():artifacts[phase+'_native_log']=str(log)
+        elif data and data.get('publication') == 'private_working_candidate_only':
+            artifacts['model-candidate.blend'] = data['candidate']
     code = CODES[error["code"]] if error else 0
     state.update(state=("cancelled" if code == 7 else "timed_out" if code == 6 else "failed" if code else "succeeded"),
                  exit_code=code, worker_exit_code=worker_exit, finished_at=time.time(), heartbeat_at=time.time(),

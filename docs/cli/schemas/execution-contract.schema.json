@@ -352,7 +352,8 @@
                   "qa.inspect",
                   "hair.run",
                   "scene.inspect-trusted",
-                  "rig.inspect-trusted"
+                  "rig.inspect-trusted",
+                  "model.prepare-quad-linux"
                 ]
               },
               "classification": {
@@ -481,8 +482,8 @@
           }
         ]
       },
-      "minItems": 78,
-      "maxItems": 78,
+      "minItems": 79,
+      "maxItems": 79,
       "allOf": [
         {
           "contains": {
@@ -1567,6 +1568,20 @@
             "properties": {
               "command": {
                 "const": "physics.resume"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "command": {
+                "const": "model.prepare-quad-linux"
               }
             },
             "required": [
