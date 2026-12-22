@@ -1,5 +1,6 @@
 """Local static modeling candidates, explicit data ownership and geometry evidence."""
 import hashlib,json,math
+import os
 import sys
 from contextlib import contextmanager
 from pathlib import Path
@@ -194,7 +195,8 @@ def execute(op,context):
                                 allow_expansion=op.get('allow_expansion',False))
         except (RuntimeError,ValueError) as exc:
             message = str(exc).lower()
-            code = ('CONFLICT' if any(token in message for token in ('stale', 'expected cutter', 'changed after preview'))
+            code = ('CONFLICT' if any(token in message for token in ('stale', 'expected cutter', 'changed after preview',
+                            'shared object', 'shared destination', 'shared mesh'))
                     else 'INVALID_REQUEST')
             raise Failure(code,str(exc)) from exc
     if kind=='mesh.retopology':
@@ -319,25 +321,52 @@ def mesh_report(mesh,include_coordinates=False):
         'signed_volume':volume,'smooth_faces':sum(f.use_smooth for f in mesh.polygons),'seam_edges':[e.index for e in mesh.edges if e.use_seam],'uv_layers':uvs,
         'self_intersection':'not_checked','normal_scope':'face_winding_and_smooth_flags; custom_split_normals_not_authored',**({'coordinates':coords} if include_coordinates else {})}
 
-def state(evaluation_coordinates=False):
-    base=scenes.state();graph=bpy.context.evaluated_depsgraph_get();layer=bpy.context.view_layer;objects=[]
+def mesh_integrity(mesh):
+    """Retain edit identities and raw data hashes, without interpreting the design."""
+    bounded(mesh)
+    return {
+        'vertices': len(mesh.vertices), 'edges': len(mesh.edges),
+        'faces': len(mesh.polygons), 'loops': len(mesh.loops),
+        'topology_sha256': topology(mesh),
+        'positions_sha256': sha([list(v.co) for v in mesh.vertices]),
+        'smooth_sha256': sha([p.use_smooth for p in mesh.polygons]),
+        'seams_sha256': sha([e.use_seam for e in mesh.edges]),
+        'uv_layers': [{'name': layer.name, 'active': mesh.uv_layers.active == layer,
+                       'active_render': layer.active_render,
+                       'sha256': sha([list(x.uv) for x in layer.data]),
+                       'pin_sha256': sha([x.pin_uv for x in layer.data])}
+                      for layer in mesh.uv_layers],
+    }
+
+
+def state(evaluation_coordinates=False, *, integrity_only=False):
+    if integrity_only:
+        from inspection import mesh_snapshot, record
+        base = scenes.state(record_fn=lambda item: record(item, mesh_reader=mesh_snapshot))
+    else:
+        base = scenes.state()
+    read_base = mesh_integrity if integrity_only else mesh_report
+    graph=bpy.context.evaluated_depsgraph_get();layer=bpy.context.view_layer;objects=[]
     for item in sorted(bpy.data.objects,key=lambda o:o.name):
         if item.type not in ('MESH','CURVE','FONT'):continue
         entry={'name':item.name,'type':item.type,'data':identity(item.data),'data_users':sorted(o.name for o in bpy.data.objects if o.data==item.data),
-            'base':mesh_report(item.data) if item.type=='MESH' else None,'evaluated':None}
+            'base':read_base(item.data) if item.type=='MESH' else None,'evaluated':None}
         if item.type in ('CURVE','FONT'):
             from font_curves import curve_info
             entry['curve']=curve_info(item)
         if item.name in layer.objects:
             evaluated=item.evaluated_get(graph);mesh=evaluated.to_mesh(preserve_all_data_layers=True,depsgraph=graph)
             try:
-                if mesh:entry['evaluated']=mesh_report(mesh,evaluation_coordinates)
+                if mesh:
+                    entry['evaluated'] = mesh_integrity(mesh) if integrity_only else mesh_report(mesh,evaluation_coordinates)
             finally:evaluated.to_mesh_clear()
         objects.append(entry)
-    return {'model_report_version':'1.0','scene':base,'objects':objects,'coverage':'local_mesh_topology_geometry_UV_and_active_view_layer_evaluation; no_self_intersection_or_UV_overlap_proof'}
+    coverage = ('edit_and_reopen_integrity_only; visual_review_required' if integrity_only else
+                'local_mesh_topology_geometry_UV_and_active_view_layer_evaluation; no_self_intersection_or_UV_overlap_proof')
+    return {'model_report_version':'1.0','scene':base,'objects':objects,'coverage':coverage}
 
 def flow_selection_report(lookup, job):
-    from hard_surface_workflow_addon import selection
+    from hard_surface_workflow_addon import edit_scope, selection
 
     item = scenes.find(bpy.data.objects, lookup['object'])
     try:
@@ -346,8 +375,13 @@ def flow_selection_report(lookup, job):
         raise Failure('CONFLICT' if 'stale' in str(exc).lower() else 'INVALID_REQUEST', str(exc)) from exc
     selector = lookup['selector']
     region = {'object': item.name, 'mesh': item.data.name, 'count': len(region['indices']),
-              'diagnostics': selection.diagnose(item, region), 'selector_kind': selector['kind'],
-              'fingerprint_scope': 'Vertex count, ordered edge endpoints and face corners only; coordinates and object transforms are excluded.',
+              'selector_kind': selector['kind'],
+              'fingerprint_scope': 'topology_sha256: vertex count, ordered edge endpoints and face corners. region_sha256: topology, object, transform, selected members, pick order and their local coordinates. slide_rails_sha256: EDGE region and one-hop neighbour coordinates on both sides for native.edge_slide.',
+              'affected': edit_scope.affected(item),
+              'commit_selector': {**selector, 'topology_sha256':region['topology_sha256'],
+                                  'region_sha256':region['region_sha256'],
+                                  **({'slide_rails_sha256':region['slide_rails_sha256']}
+                                     if 'slide_rails_sha256' in region else {})},
               **region}
     if selector['kind'] == 'box':
         region['box'] = {key: selector[key] for key in ('space', 'minimum', 'maximum')}
@@ -403,6 +437,10 @@ def surface_sweep_report(params, job):
 def inspect(params,job):
     if params.keys() & {'flow_selection', 'geometry_audit', 'review_grid', 'face_flow', 'surface_sweep', 'loop_cut'}:
         require_hard_surface()
+    if 'review_grid' in params:
+        grid_input=digest(params['file'])
+        if params.get('expected_sha256') and grid_input!=params['expected_sha256']:
+            raise Failure('CONFLICT','Review grid source changed before opening')
     bpy.ops.wm.open_mainfile(filepath=params['file'],load_ui=False,use_scripts=False)
     if sys.platform == 'linux':
         from linux_file_guard import require_self_contained_blend
@@ -437,9 +475,15 @@ def inspect(params,job):
             raise Failure('IO_ERROR',str(exc)) from exc
         if not image.is_file():raise Failure('WORKER_FAILED','Review grid did not produce review-grid.png')
         if Path(detail.get('output','')).resolve()!=image.resolve():raise Failure('CONFLICT','Review grid output path differs from the fixed job artifact')
-        review_grid={'read_only':True,**detail,'review_grid_report':str(job/'review-grid.json')}
+        if digest(params['file'])!=grid_input:
+            raise Failure('CONFLICT','Review grid source changed during capture')
+        review_grid={**detail,'read_only':True,'review_grid_report':str(job/'review-grid.json'),
+                     'source':{'file':str(Path(params['file']).resolve()),'sha256':grid_input},
+                     'image_sha256':digest(image)}
         atomic_json(job/'review-grid.json',review_grid)
-    if (selection_result or audit is not None) and 'qa' not in params:
+    # Capture-only jobs end here. A request for pictures must not implicitly
+    # run state(), which builds a separate mesh diagnostics report.
+    if (selection_result or audit is not None or review_grid is not None) and 'qa' not in params:
         result={'read_only':True, **selection_result}
         if audit is not None:result['geometry_audit']=audit
         if review_grid is not None:result['review_grid']=review_grid
@@ -471,9 +515,56 @@ def inspect(params,job):
     atomic_json(job/'model-report.json',report)
     return {**report, **selection_result}
 
+def _log_progress(journal, record):
+    # One complete UTF-8 line per applied step. Only the last line may be
+    # incomplete if killed. Never acknowledge this as a saved .blend.
+    row = json.dumps(record, ensure_ascii=False, allow_nan=False, separators=(',', ':'))
+    try:
+        journal.write((row + '\n').encode('utf-8'))
+        journal.flush()
+        os.fsync(journal.fileno())
+    except OSError as exc:
+        index = record['action']['index']
+        raise Failure('IO_ERROR', f'Operation {index}: progress write failed. Only {index} prior steps '
+                      f'synchronized. In-memory edits are not saved. {exc}') from exc
+
+
+@contextmanager
+def _batch_progress(job, enabled, actions, hard_surface):
+    """Keep the public JSON summaries on completion and normal failures.
+    For long batches persist only the delta in the hot loop.
+    """
+    if not enabled:
+        yield None
+        return
+    from hard_surface_workflow_addon import bl_info
+    try:
+        with (job / 'model-progress.jsonl').open('xb') as journal:
+            yield journal
+    finally:
+        original = sys.exc_info()[1]
+        errors = []
+        version = '.'.join(map(str, bl_info['version']))
+        for name, content in (
+                ('hard-surface-report.json', hard_surface and {
+                    'version': '1.0', 'addon_version': version, 'operations': hard_surface}),
+                ('model-actions.json', actions)):
+            if content:
+                try:
+                    atomic_json(job / name, content)
+                except (OSError, TypeError, ValueError) as exc:
+                    errors.append(f'{name}: {exc}')
+        if errors:
+            message = 'Summary write failed before saving the candidate. ' + '; '.join(errors)
+            if original is not None:
+                raise Failure(getattr(original, 'code', 'IO_ERROR'), f'{original}. {message}') from original
+            raise Failure('IO_ERROR', message)
+
+
 def prepare(params,job):
     manifest=normalize(params['manifest'])
-    if 'flow_selection' in params or any(op['op'] in ('mesh.flow', 'hard_surface.stack') for op in manifest['operations']):
+    hard_surface_edit = any(op['op'] in ('mesh.flow', 'hard_surface.stack') for op in manifest['operations'])
+    if 'flow_selection' in params or hard_surface_edit:
         require_hard_surface()
     uv_only=all(op['op']=='uv.layout' for op in manifest['operations'])
     if params.get('file'):
@@ -481,38 +572,61 @@ def prepare(params,job):
         if tuple(bpy.data.version[:2])!=tuple(bpy.app.version[:2]):raise Failure('UNSUPPORTED','Modeling requires matching Blender major/minor')
     else:bpy.ops.wm.read_factory_settings(use_empty=True);scenes.named(bpy.context.scene,manifest.get('initial_scene','Scene'))
     if bpy.context.mode!='OBJECT':raise Failure('UNSUPPORTED','Source must be saved in object mode')
-    atomic_json(job/'model-before.json',state());actions=[];layouts=[];conversions=[];qa_fixes=[];hard_surface=[]
+    atomic_json(job/'model-before.json', state(integrity_only=hard_surface_edit))
+    actions=[];layouts=[];conversions=[];qa_fixes=[];hard_surface=[]
     addon_version = None
-    for index,op in enumerate(manifest['operations']):
-        scenes.prepare_context(manifest['context'])
-        try:detail=execute(op,manifest['context'])
-        except Failure as exc:raise Failure(exc.code,f'Operation {index} ({op["op"]}): {exc}') from exc
-        actions.append({'index':index,'op':op['op'],'status':'applied_in_candidate_memory'})
-        if detail is not None and op['op']=='uv.layout':
-            layouts.append({'operation_index':index,**detail})
-            atomic_json(job/'uv-layout-report.json',{'version':'1.0','layouts':layouts})
-        elif detail is not None and op['op']=='qa.fix_safe':
-            qa_fixes.append({'operation_index':index,**detail})
-            atomic_json(job/'qa-fix-report.json',{'qa_fix_report_version':'1.0','operations':qa_fixes})
-        elif detail is not None and op['op'] in ('mesh.flow','hard_surface.stack'):
-            if addon_version is None:
-                from hard_surface_workflow_addon import bl_info
-                addon_version = '.'.join(map(str, bl_info['version']))
-            hard_surface.append({'operation_index':index,'object':op['object'],**detail})
-            atomic_json(job/'hard-surface-report.json', {
-                'version': '1.0', 'addon_version': addon_version, 'operations': hard_surface})
-        elif detail is not None:
-            conversions.append({'operation_index':index,**detail});atomic_json(job/'geometry-operation-report.json',{'version':'1.0','operations':conversions})
-        atomic_json(job/'model-actions.json',actions)
+    operations = manifest['operations']
+    batch = hard_surface_edit and len(operations) >= 8
+    with _batch_progress(job, batch, actions, hard_surface) as journal:
+        for index, op in enumerate(operations):
+            scenes.prepare_context(manifest['context'])
+            try:
+                detail = execute(op, manifest['context'])
+            except Failure as exc:
+                label = op['op']
+                if label in ('mesh.flow', 'hard_surface.stack'):
+                    label += f", {op['object']!r}, {op['tool']}"
+                raise Failure(exc.code, f'Operation {index} ({label}): {exc}') from exc
+            actions.append({'index':index,'op':op['op'],'status':'applied_in_candidate_memory'})
+            if detail is not None and op['op']=='uv.layout':
+                layouts.append({'operation_index':index,**detail})
+                atomic_json(job/'uv-layout-report.json',{'version':'1.0','layouts':layouts})
+            elif detail is not None and op['op']=='qa.fix_safe':
+                qa_fixes.append({'operation_index':index,**detail})
+                atomic_json(job/'qa-fix-report.json',{'qa_fix_report_version':'1.0','operations':qa_fixes})
+            elif detail is not None and op['op'] in ('mesh.flow','hard_surface.stack'):
+                if addon_version is None:
+                    from hard_surface_workflow_addon import bl_info
+                    addon_version = '.'.join(map(str, bl_info['version']))
+                hard_surface.append({'operation_index':index,'object':op['object'],**detail})
+                if not journal:
+                    atomic_json(job/'hard-surface-report.json', {
+                        'version': '1.0', 'addon_version': addon_version, 'operations': hard_surface})
+            elif detail is not None:
+                conversions.append({'operation_index':index,**detail});atomic_json(job/'geometry-operation-report.json',{'version':'1.0','operations':conversions})
+            if journal:
+                record = {'action': actions[-1]}
+                if hard_surface and hard_surface[-1]['operation_index'] == index:
+                    record.update(addon_version=addon_version, hard_surface=hard_surface[-1])
+                try:
+                    _log_progress(journal, record)
+                except Exception:
+                    # Do not promote the unsynchronized tail into final summaries.
+                    actions.pop()
+                    if 'hard_surface' in record:
+                        hard_surface.pop()
+                    raise
+            else:
+                atomic_json(job/'model-actions.json',actions)
     scenes.activate(manifest['context']);retained=[]
     for item in all_ids():
         if not item.library and not item.is_embedded_data and item.users==0 and not item.use_fake_user:
             item.use_fake_user=True;retained.append(identity(item))
-    expected=state(uv_only);atomic_json(job/'model-expected.json',expected);candidate=job/'model-candidate.blend'
+    expected=state(uv_only, integrity_only=hard_surface_edit);atomic_json(job/'model-expected.json',expected);candidate=job/'model-candidate.blend'
     if candidate.exists():raise Failure('CONFLICT','Candidate already exists')
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(candidate),copy=True,relative_remap=True,check_existing=False)
-    bpy.ops.wm.open_mainfile(filepath=str(candidate),load_ui=False,use_scripts=False);scenes.activate(manifest['context']);observed=state(uv_only);atomic_json(job/'model-report.json',observed)
+    bpy.ops.wm.open_mainfile(filepath=str(candidate),load_ui=False,use_scripts=False);scenes.activate(manifest['context']);observed=state(uv_only, integrity_only=hard_surface_edit);atomic_json(job/'model-report.json',observed)
     if uv_only:
         from uv_layout import compare_evaluation_reopen
         mismatch,evaluation=compare_evaluation_reopen(expected,observed)
@@ -521,6 +635,8 @@ def prepare(params,job):
     if mismatch:raise Failure('VALIDATION_FAILED','Model candidate reopen mismatch at '+mismatch)
     atomic_json(job/'model-change.json',{'operations':manifest['operations'],'context':manifest['context'],'retained_orphans':retained,'reopen':'pass'})
     result={'candidate':str(candidate),'candidate_sha256':digest(candidate),'operations':len(actions),'context':manifest['context'],'reopen':'pass','report':str(job/'model-report.json'),'retained_orphans':retained,'publication':'working_candidate_only','next_step':'project plan-copy/plan-files; transaction apply; model inspect/validate final path',**({'uv_layout_report':str(job/'uv-layout-report.json')} if layouts else {}),**({'qa_fix_report':str(job/'qa-fix-report.json'),'qa_fix':{'operations':len(qa_fixes),'changes_count':sum(len(x['changes']) for x in qa_fixes),'skipped_count':sum(len(x['skipped_unfixable']) for x in qa_fixes),'before_status':qa_fixes[0]['qa_before']['status'],'after_status':qa_fixes[-1]['qa_after']['status']}} if qa_fixes else {})}
+    if hard_surface_edit:
+        result['next_step'] = 'Open a fresh process for --review-grid only. Agent visual review required.'
     if hard_surface:
         result['hard_surface_report']=str(job/'hard-surface-report.json')
         result['addon_version'] = addon_version
@@ -546,12 +662,13 @@ def prepare(params,job):
     if 'flow_selection' in params:
         try:
             result.update(flow_selection_report(params['flow_selection'], job))
-        except Failure:
+        except Failure as exc:
             # The saved model already passed reopen verification. Retry just the lookup.
             atomic_json(job / 'flow-selection-recovery.json', {
                 'schema_version': SCHEMA, 'command': 'model.inspect',
                 'params': {'file': str(candidate), 'expected_sha256': result['candidate_sha256'],
                            'flow_selection': params['flow_selection']},
             })
-            raise
+            raise Failure(exc.code, 'Candidate saved and reopened. Do not repeat edits. '
+                          f'Correct only flow-selection-recovery.json and retry the lookup: {exc}') from exc
     return result

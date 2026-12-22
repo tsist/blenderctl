@@ -1,4 +1,4 @@
-"""Saved station preview and commit adapter for the 0.3.7 sweep core."""
+"""Saved station preview and commit adapter for the supported sweep editions."""
 
 import math
 import re
@@ -8,7 +8,7 @@ from protocol import Failure
 INSPECT = "inspect-sweep"
 COMMIT = "commit-sweep"
 OPERATIONS = {INSPECT, COMMIT}
-EDITIONS = frozenset({"0.3.7", "0.3.8"})
+EDITIONS = frozenset({"0.3.7", "0.3.8", "0.3.13"})
 POSITIONS = "station_positions_mm"
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 

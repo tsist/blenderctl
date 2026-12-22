@@ -82,6 +82,7 @@ RELEASES = {
         "8493e040cc0b804fe2788ff7094709b904637cd4b67caa1eded5299a0c338699",
     ),
     "0.3.8": (PROJECT / "runtime/blender53-production/0.3.8/extension.zip", None),
+    "0.3.13": (PROJECT / "runtime/blender53-production/0.3.13/extension.zip", None),
 }
 RELEASE_PACKAGE = "hard_surface_workflow_addon"
 CODE_SUFFIXES = (".py", ".json", ".toml")
@@ -118,11 +119,11 @@ def parser():
     action = subparsers.add_parser("panel-controls", allow_abbrev=False,
                                   description=__doc__)
     action.add_argument("--params", type=Path, required=True,
-                         help=f"Requires Blender 5.3.0. Select edition=0.3.8 for current work. "
+                         help=f"Requires Blender 5.3.0. Select edition=0.3.13 for current work. "
                               f"Optional JSON edition: {', '.join(RELEASES)}. The legacy default is {DEFAULT_EDITION}. "
                               "Inspect-preview takes operation, file and expected_sha256 and returns applicable clear and execute requests and the saved tool settings. "
                               "Inspect-mode takes the same source fields and returns a request for enter-edit or exit-edit. "
-                              "Inspect-sweep (editions 0.3.7 and 0.3.8) takes operation, file, expected_sha256 and object, "
+                              "Inspect-sweep (editions 0.3.7, 0.3.8 and 0.3.13) takes operation, file, expected_sha256 and object, "
                               "naming a managed sweep or its control, with optional station_positions_mm for one station. "
                               "Commit-sweep takes its complete commit_request and requires a new --output. "
                               "Returned requests carry the edition used for inspection. "
@@ -160,7 +161,7 @@ def _preview_sha256(raw):
 def release_archive(edition):
     path, expected = RELEASES[edition]
     installed = PROJECT / 'runtime/blender53-production' / edition / 'extension.zip'
-    if edition in HARD_SURFACE_INVENTORIES and (installed.is_file() or edition == '0.3.8'):
+    if edition in HARD_SURFACE_INVENTORIES and (installed.is_file() or expected is None):
         manifest = hard_surface_inventory(edition)
         return installed, manifest.get('archive_sha256'), manifest['products'][HARD_SURFACE]['files']
     return path, expected, None
@@ -701,7 +702,7 @@ def panel_request(args, job, checkpoint, request, edition):
     sweep_operation = operation in sweep_handoff.OPERATIONS
     if sweep_operation:
         require(edition in sweep_handoff.EDITIONS, "UNSUPPORTED",
-                "Surface sweep panel operations require edition=0.3.7 or 0.3.8")
+                "Surface sweep panel operations require edition=0.3.7, 0.3.8 or 0.3.13")
         common.add("object")
         if not inspecting:
             common.add("expected")

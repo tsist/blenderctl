@@ -57,8 +57,9 @@ class HardSurfaceProductionContractTest(unittest.TestCase):
                     package_root("hard-surface", HARD_SURFACE_RELEASE)
 
     def test_current_package_is_an_explicit_sweep_edition(self):
-        self.request["params"]["release"] = HARD_SURFACE_MODEL_RELEASE
-        self.assertEqual(validate(self.request)["params"]["release"], HARD_SURFACE_MODEL_RELEASE)
+        for version in ("0.3.7", "0.3.8", HARD_SURFACE_MODEL_RELEASE):
+            self.request["params"]["release"] = version
+            self.assertEqual(validate(self.request)["params"]["release"], version)
 
 
 class HardSurfaceLoopCutContractTest(unittest.TestCase):
@@ -120,13 +121,58 @@ class HardSurfaceDiscoveryTest(unittest.TestCase):
         seen = []
         for offset in range(0, 115, 25):
             result = self.lookup("--actions", "--offset", str(offset))
-            self.assertEqual(result["edition"], "0.3.8")
+            self.assertEqual(result["edition"], "0.3.13")
             page = result["actions"]
             self.assertEqual((page["matched"], page["offset"], page["limit"]), (115, offset, 25))
             self.assertEqual(page["next_offset"], offset + 25 if offset + 25 < 115 else None)
             seen.extend(row["action_id"] for row in page["items"])
         self.assertEqual(len(seen), 115)
         self.assertEqual(len(set(seen)), 115)
+
+    def test_archived_editions_remain_explicit_panel_and_production_routes(self):
+        from panel_controls import RELEASES
+        from panel_surface_sweep import EDITIONS
+        from production_contract import hard_surface_inventory
+
+        for edition, count in (("0.3.7", 5), ("0.3.8", 115), ("0.3.13", 115)):
+            with self.subTest(edition=edition):
+                self.assertIn(edition, RELEASES)
+                self.assertIn(edition, EDITIONS)
+                self.assertEqual(hard_surface_inventory(edition)["release"], edition)
+                summary = self.lookup("--edition", edition, "--summary")["summary"]
+                self.assertEqual(summary["actions"], count)
+                action = ("hard_surface.sweep/commit-sweep" if edition == "0.3.7"
+                          else "hard_surface.surface_sweep_panel_commit")
+                row, = self.lookup("--edition", edition, "--action", action)["actions"]["items"]
+                self.assertEqual(row["launchers"][0]["request_fields"]["edition"], edition)
+
+    def test_current_actions_cover_public_tools_without_old_runtime_claims(self):
+        rows = self.lookup("--actions", "--limit", "200")["actions"]["items"]
+        self.assertTrue(all("evidence" not in row and row["status"] == "catalogued" for row in rows))
+        for operation, group in (("mesh.flow", "mesh_tools"), ("hard_surface.stack", "stack_tools")):
+            advertised = {row["route"]["tool"] for row in rows
+                          if row["route"].get("operation") == operation}
+            self.assertEqual(advertised, set(CATALOG[group]))
+
+    def test_panel_selector_signatures_only_apply_to_the_current_package(self):
+        from panel_selection_preview import normalize_fields
+
+        selector = {"kind": "indices", "domain": "EDGE", "indices": [0],
+                    "region_sha256": "a" * 64, "slide_rails_sha256": "b" * 64}
+        for edition in ("0.3.8", "0.3.13"):
+            row, = self.lookup("--edition", edition, "--action",
+                               "hard_surface.preview_selection/indices")["actions"]["items"]
+            spec = row["launchers"][0]["request_schema"]["properties"]["selector"]
+            self.assertEqual("region_sha256" in spec["properties"], edition == "0.3.13")
+            request = {"edition": edition, "selector": selector}
+            if edition == "0.3.8":
+                with self.assertRaises(Failure):
+                    normalize_fields(request)
+            else:
+                self.assertEqual(normalize_fields(request)["selector"], selector)
+                for change in ({"domain": "FACE"}, {"region_sha256": "broken"}):
+                    with self.assertRaises(Failure):
+                        normalize_fields({**request, "selector": {**selector, **change}})
 
     def test_loop_cut_launcher_parses_as_the_public_tool_and_prepare_command(self):
         row, = self.lookup("--action", "hard_surface.execute/native.loop_cut_slide")["actions"]["items"]
@@ -144,8 +190,8 @@ class HardSurfaceDiscoveryTest(unittest.TestCase):
     def test_panel_commit_launcher_carries_the_edition_operation_and_preflight(self):
         row, = self.lookup("--action", "hard_surface.surface_sweep_panel_commit")["actions"]["items"]
         panel, = row["launchers"]
-        self.assertEqual(panel["request_fields"], {"edition": "0.3.8", "operation": "commit-sweep"})
-        self.assertEqual(panel["preflight"]["request_fields"], {"edition": "0.3.8", "operation": "inspect-sweep"})
+        self.assertEqual(panel["request_fields"], {"edition": "0.3.13", "operation": "commit-sweep"})
+        self.assertEqual(panel["preflight"]["request_fields"], {"edition": "0.3.13", "operation": "inspect-sweep"})
         self.assertTrue(panel["requires_output"])
         args = self.parser.parse_args([*panel["command_argv"][3:], "--params", "commit.json", "--output", "new.blend"])
         self.assertEqual((args.command, args.action, args.params, args.output),

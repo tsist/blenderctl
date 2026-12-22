@@ -98,16 +98,28 @@ def _native_selection(settings, target, edition, allow_empty):
              and settings.preview_domain == cache["domain"] and settings.preview_count == len(cache["indices"])
              and settings.preview_hash == cache["topology_sha256"], "CONFLICT",
              "Saved preview no longer identifies this object, mesh and selection; preview again")
+    # Pinned historical ZIPs can only produce topology-only previews. Their
+    # execution still requires the exact file and inspection digests.
+    if hasattr(selection, "_region_digest"):
+        _require("region_sha256" in cache,"CONFLICT","Legacy preview omits coordinates. Preview again before editing.")
+    _require(len(target.users_scene) <= 1, "CONFLICT", "A linked scene owns this object too. Isolate the object first.")
     try:
-        explicit = panel_state.explicit_selector(cache)
+        # Never treat an explicit slide lock as verified by a historical package.
+        if "slide_rails_sha256" in cache and settings.tool == "native.edge_slide":
+            _require(hasattr(selection, "operation_selector"), "UNSUPPORTED",
+                     "This panel package cannot validate the saved edge slide rails")
+        scope = getattr(selection, "operation_selector", lambda tool, selector: selector)
+        explicit = scope(settings.tool, panel_state.explicit_selector(cache))
         selection.resolve(target, explicit)
+        if hasattr(selection, "require_displayed_selection"):
+            selection.require_displayed_selection(target, cache)
         if edition in PATH_PREVIEW_EDITIONS:
             source = json.loads(settings.preview_source or "{}")
             if not isinstance(source, dict):
                 raise ValueError("Preview source is not an object")
-            if source.get("kind") == "box" or "sampling" in source:
+            if source.get("kind") in {"box", "vertex_group", "current"} or "sampling" in source:
                 fresh = selection.resolve(target, source)
-                if panel_state.explicit_selector(fresh) != explicit:
+                if scope(settings.tool, panel_state.explicit_selector(fresh)) != explicit:
                     raise ValueError("Coordinate or sampled-path members differ from the confirmed preview")
     except (ValueError, RuntimeError) as exc:
         raise Failure("CONFLICT", f"Saved native preview is stale; preview again: {exc}") from exc
@@ -150,10 +162,13 @@ def check(context, edition, object_name=None, expected=None):
     saved = execution_settings(context)
     params = saved["parameters"]
     allow_empty = False
-    if edition in {"0.3.4", "0.3.5", "0.3.6", "0.3.7", "0.3.8"}:
+    if edition in {"0.3.4", "0.3.5", "0.3.6", "0.3.7", "0.3.8", "0.3.13"}:
         from hard_surface_workflow_addon.core import converts_strokes
         allow_empty = converts_strokes(tool, params)
     cache = _native_selection(settings, target, edition, allow_empty)
+    if hasattr(panel_state, "execution_sha256"):
+        _require(cache.get("execution_sha256") and cache["execution_sha256"] == panel_state.execution_sha256(settings),
+                 "CONFLICT", "Preview is not bound to these tool settings. Preview again before executing.")
     _require(not descriptor.get("domains") or cache["domain"] in descriptor["domains"], "CONFLICT",
              f"Saved tool {tool!r} does not accept {cache['domain']} selection")
     _require(tool != "looptools.gstretch" or not params.get("delete_strokes"), "UNSUPPORTED",

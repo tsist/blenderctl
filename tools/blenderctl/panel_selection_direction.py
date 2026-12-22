@@ -149,6 +149,9 @@ def _verify_preview_lock(settings, target, selection, expected_source, expected)
              "VALIDATION_FAILED", "The persisted preview is not locked to the requested selection source")
     resolved = _read_json(settings.preview_json, "preview selection")
     cached = {key: value for key, value in expected.items() if key != "sampling"}
+    from hard_surface_workflow_addon.panel import settings as panel_state
+    if hasattr(panel_state, "execution_sha256"):
+        cached["execution_sha256"] = panel_state.execution_sha256(settings)
     _require(resolved == cached and settings.preview_object_name == target.name and settings.preview_mesh_name == target.data.name
              and settings.preview_domain == domain and settings.preview_count == len(resolved["indices"])
              and settings.preview_hash == resolved["topology_sha256"],

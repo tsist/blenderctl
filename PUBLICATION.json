@@ -1,12 +1,12 @@
 {
   "repository": "blenderctl",
-  "release": "1.0.3",
-  "cli": "1.0.3",
+  "release": "1.0.4",
+  "cli": "1.0.4",
   "distribution": "0.1.3",
   "addon": "1.0.0",
   "template_library": "0.1.0",
   "skill_bundle": "0.12.0",
-  "runtime_identity": "1786775ceb26bf7fa1d2a85a9e57ec2c6a943f5258361d9546446f3f72702f17",
+  "runtime_identity": "76c8c54edd3e25058dd62c256c45353351a21c92e58d81b36b74e8c1397318d4",
   "runtime_files": 448,
   "license": "GPL-3.0-or-later",
   "files": [
@@ -42,8 +42,8 @@
     },
     {
       "file": "CHANGELOG.md",
-      "sha256": "36160828f066bf48e0f4b5bb5273bbdfa2818556bc7f9d8eea12bc6b0cb3c60d",
-      "bytes": 8078
+      "sha256": "33ad8e5f9d7b6ec74332f847b7dda8602265f3355b1184c6b90aa3a546b10147",
+      "bytes": 8320
     },
     {
       "file": "CONTRIBUTING.md",
@@ -57,13 +57,13 @@
     },
     {
       "file": "README.md",
-      "sha256": "e0d82d247512caeb5125bbbde5adf9c8e42ebc841fd01bc0a9112f773b4ed6ed",
-      "bytes": 9938
+      "sha256": "612a4ebf9df1e515dacf9ee385eaf591a69f6addb5e676c434bd4bd621363dde",
+      "bytes": 9773
     },
     {
       "file": "README.zh-CN.md",
-      "sha256": "0d0587a3dc9b98a9fd86bade2066f8a00af0c97a2621588625f17c126518a63b",
-      "bytes": 8834
+      "sha256": "00e216179c0a48a951a865f7dd534b3e5ff255045b02073df771325fc20ef218",
+      "bytes": 8696
     },
     {
       "file": "RELEASE-VALIDATION.json",
@@ -107,8 +107,8 @@
     },
     {
       "file": "docs/HARD_SURFACE.md",
-      "sha256": "23dbe213fc01911a8838099a0f161a15ac8852d1118b36cc349c3f1ad9f23cb0",
-      "bytes": 6188
+      "sha256": "b8e8ee2dead5c35f6d4d7a89f19b3d7e53cd1cadc59cff3d56a452fe6420f64d",
+      "bytes": 7723
     },
     {
       "file": "docs/LINUX-INSPECTION.md",
@@ -662,8 +662,8 @@
     },
     {
       "file": "docs/cli/schemas/model-manifest.schema.json",
-      "sha256": "40a38a6e62e567421bc856a00bbad46fc29e7929a52baad8d20d9d7f490ce336",
-      "bytes": 120881
+      "sha256": "2908258e4eecb135ae9da9f31e4de63611f1d60471c31de636413faf81d2eeb5",
+      "bytes": 123540
     },
     {
       "file": "docs/cli/schemas/model-report.schema.json",
@@ -767,8 +767,8 @@
     },
     {
       "file": "docs/cli/schemas/request.schema.json",
-      "sha256": "6acd2ca61a2bc39f1d076e2d09de887c31cdf4ae72b0cdedb97b6ff9c361650c",
-      "bytes": 1304550
+      "sha256": "ffd7c14dae8362da0e5001416b801825c8b9c8447df3cff6640404f1b70a65fe",
+      "bytes": 1307289
     },
     {
       "file": "docs/cli/schemas/resource-budget.schema.json",
@@ -981,6 +981,21 @@
       "bytes": 3039
     },
     {
+      "file": "docs/hard-surface-0.3.13-actions.json",
+      "sha256": "810fa61680b63b3a83f2e231a0e0a5d2267b4c71b71f1994bb8eb1a73fa1d0bb",
+      "bytes": 44345
+    },
+    {
+      "file": "docs/hard-surface-0.3.13-catalog.json",
+      "sha256": "afa8418260243f242e78657a3e5b40304ec5875fab778cc4e5a3ab044225f381",
+      "bytes": 241060
+    },
+    {
+      "file": "docs/hard-surface-0.3.13-package.json",
+      "sha256": "c531e7ce054bce5e9fe3036fc8a33d0d4a1230ca241991fd8de181e9f5743703",
+      "bytes": 9084
+    },
+    {
       "file": "docs/hard-surface-0.3.8-actions.json",
       "sha256": "57240c61124cc8380ad7357d5e29668ba1ed10864cdcc7d00cf23842e97063aa",
       "bytes": 73028
@@ -1057,8 +1072,8 @@
     },
     {
       "file": "scripts/install_hard_surface.py",
-      "sha256": "eee51751b0876be134659fce209410f691bb803aecaab9f5898a001762b29c15",
-      "bytes": 4349
+      "sha256": "b563f7af09c19f268809e5353cf164170411a7634ef149cf31d1468e13dbacb3",
+      "bytes": 4432
     },
     {
       "file": "scripts/install_skills.py",
@@ -1067,7 +1082,7 @@
     },
     {
       "file": "scripts/verify_release.py",
-      "sha256": "84d400ad48cee38b3045f4d422012c725a1bb348a5eca02d9037d53e354a3cd8",
+      "sha256": "00d523b7307cd8b7a74c0eb7876397818dff775dfbb3fd683b83b8e97c9c80b0",
       "bytes": 5672
     },
     {
@@ -1397,7 +1412,7 @@
     },
     {
       "file": "skills/blender-video-editing/scripts/video_templates.py",
-      "sha256": "856130ddd5f8fd2e1d669c547ac91d05773831b686d8cc54bc0302a55b404c59",
+      "sha256": "2ea9c658ddccfb627b68b770fe08b3526b4e302cfc89a2d9731fc31dc1b1465e",
       "bytes": 1479
     },
     {
@@ -1572,7 +1587,7 @@
     },
     {
       "file": "templates/video/template_library.py",
-      "sha256": "e07b0ca587569d9300fb26a57f5e690cb2698496e83e94a026454d292e4d3f93",
+      "sha256": "425868e67247573531250b0879c38ba9eac95efed5ade45d5537a5127430accb",
       "bytes": 32602
     },
     {
@@ -1686,6 +1701,11 @@
       "bytes": 11319
     },
     {
+      "file": "tests/test_hsw_batch.py",
+      "sha256": "b3c4be9af3673a46940ded56676b494c23a938481525561c974b4e6887cdb56c",
+      "bytes": 8485
+    },
+    {
       "file": "tests/test_job_bridge.py",
       "sha256": "41bdd6e7df2174aca56d7075ffc494a348b49a17d2faea908cd429e36f82407c",
       "bytes": 8838
@@ -1727,8 +1747,8 @@
     },
     {
       "file": "tests/test_production_hard_surface.py",
-      "sha256": "e0bf85e3452b269a8259815e5c6e92f440b1fb7e6cf975ad4c50d5f3dcf2a11f",
-      "bytes": 7973
+      "sha256": "2008e465026bf935717dc1a9b4ee5f18b6f0d38c967b8c6174df35962885dfca",
+      "bytes": 10808
     },
     {
       "file": "tests/test_reference_fit.py",
@@ -1972,8 +1992,8 @@
     },
     {
       "file": "tools/blenderctl/cli.py",
-      "sha256": "8fc4bd93be8beb27943fc9a74d4df3cca0aedc1f24b3185113e470d72b22dced",
-      "bytes": 63272
+      "sha256": "c8aa8b526a9f0947d88462ef0df9a88cf76ef2c9a029be9a1c0e99574b0baacc",
+      "bytes": 63273
     },
     {
       "file": "tools/blenderctl/collection_local.py",
@@ -2322,8 +2342,8 @@
     },
     {
       "file": "tools/blenderctl/flow_contract.py",
-      "sha256": "747f5cd4aafd2ee086be249a4d48142caa448bb7af2b8e2a59a52f014f4b162d",
-      "bytes": 12374
+      "sha256": "bf9a39a0446d00290648ea847a86f7f6cbc5c02f19ad7cb11d5d07bee3643633",
+      "bytes": 17658
     },
     {
       "file": "tools/blenderctl/font_binary.py",
@@ -2537,8 +2557,8 @@
     },
     {
       "file": "tools/blenderctl/hard_surface_discovery.py",
-      "sha256": "a4d77528f4057b36bda4b0937d8d1ed560a3d28077ab39be01f8627c3e653b25",
-      "bytes": 16918
+      "sha256": "880f9bb6f3cf37b32a39db1670682bd9f0469181157dbbed04dfbb02c7e33bbd",
+      "bytes": 17599
     },
     {
       "file": "tools/blenderctl/host_compat.py",
@@ -2547,8 +2567,8 @@
     },
     {
       "file": "tools/blenderctl/inspection.py",
-      "sha256": "9920fefc5734d217c370aa9f418b94013295a64d12f4883e1edbcff72685f927",
-      "bytes": 32550
+      "sha256": "27e80d1d258846d36e6115fcb930111fd4971a10a0c71db0523f71ac931fdcce",
+      "bytes": 32686
     },
     {
       "file": "tools/blenderctl/installation.py",
@@ -2797,13 +2817,13 @@
     },
     {
       "file": "tools/blenderctl/model_contract.py",
-      "sha256": "172bb1c8a8af23061c65cff682f641560c95b041c776280223b5e01787e1d4e3",
-      "bytes": 9819
+      "sha256": "f2ba429d3c8aeae3a80c98921da1a2ac38da03baba88046c9925807415c3c0c2",
+      "bytes": 9880
     },
     {
       "file": "tools/blenderctl/modeling.py",
-      "sha256": "6cbb21653b8dab8f2b58c355d59c09556d989bdf87a57a447bf45334e94170c6",
-      "bytes": 35485
+      "sha256": "185db75541b243c8b741654c811c3e5b280dd2f301a54a3a3d9272b41b355529",
+      "bytes": 41645
     },
     {
       "file": "tools/blenderctl/modeling_adoption.py",
@@ -2887,33 +2907,33 @@
     },
     {
       "file": "tools/blenderctl/panel_controls.py",
-      "sha256": "6f99ce9ea00c4202be295115d38c2048271594b7690d0d8901b30514f3b0c3de",
-      "bytes": 74946
+      "sha256": "2e3f39eeca574c21585c316f5c759314a2c2868bab9eb2d140d1e58d3ea28b70",
+      "bytes": 75046
     },
     {
       "file": "tools/blenderctl/panel_execute.py",
-      "sha256": "e9c06e45600eafc9fdcb53d181bebdf6fedccf07859b7ec247d857abc75e06ec",
-      "bytes": 16917
+      "sha256": "e50173d4a674fc8e818ccf37b167ad858e952ac7550a1148700a11eaa398dc60",
+      "bytes": 18256
     },
     {
       "file": "tools/blenderctl/panel_mode_handoff.py",
-      "sha256": "bdeb8a93c207ed532640cc270c2482e8c1b19182606cbd0e3482c8b98a729b59",
-      "bytes": 11571
+      "sha256": "2b12a5131088955f7a268523a0fd6d4c6a93c35eec4a3aa94581199309e1470c",
+      "bytes": 11866
     },
     {
       "file": "tools/blenderctl/panel_selection_direction.py",
-      "sha256": "26a840f64e6f3c6aa63648d86625b3453f2242fd5ae7ab91fe99534e3062fe4e",
-      "bytes": 11900
+      "sha256": "0aef0d5fd55abc839e0c05bde54a670bd8c66275076f9604951637e4d4049f38",
+      "bytes": 12099
     },
     {
       "file": "tools/blenderctl/panel_selection_preview.py",
-      "sha256": "55a2cbcdbd4fcf8d39a439c9fca145c3d1e79ab02d125487048c0c53a57f886b",
-      "bytes": 6972
+      "sha256": "56519f5c34cf4d9c58a778431307717eb03a65f1c2a0862c6ef6e91da5199805",
+      "bytes": 8128
     },
     {
       "file": "tools/blenderctl/panel_surface_sweep.py",
-      "sha256": "5dc696a0947bff9c6c5fd83fb85f6a2d6ed1081146069cbe810c30cd43b25f4f",
-      "bytes": 5858
+      "sha256": "6559a8afafe72a2ea0a6dd18744ac7cbe951dc82196b9b768031cae3cca01714",
+      "bytes": 5876
     },
     {
       "file": "tools/blenderctl/panel_tool_parameters.py",
@@ -3007,8 +3027,8 @@
     },
     {
       "file": "tools/blenderctl/production_contract.py",
-      "sha256": "68e7b6f3427c3685413b852474110eb0b9e4e82e4c7f0b6af172320583db6a52",
-      "bytes": 8509
+      "sha256": "f339e5fa6e52c8ef344ef0e83c24118594983c391c17076fa7f3170506080fe6",
+      "bytes": 8606
     },
     {
       "file": "tools/blenderctl/production_hard_surface.py",
@@ -3032,7 +3052,7 @@
     },
     {
       "file": "tools/blenderctl/protocol.py",
-      "sha256": "04afaab764e9023bd2fa3938cb7cfc071250c80ef6b4595e6203bf41d9708419",
+      "sha256": "b29ab7e7e52c2128e52647333db3cc23e1b9fabf09aaf552ffd0fa34cc32c1b1",
       "bytes": 42133
     },
     {
@@ -3272,8 +3292,8 @@
     },
     {
       "file": "tools/blenderctl/runner.py",
-      "sha256": "ca78e2d46efd0fb9d92db3de81e3e5db0e021639e231564fecb0586ee941a344",
-      "bytes": 70829
+      "sha256": "d0ebacee11d957206d9b1a29b7d77d309f94f1d9aadfa4cc6f34befae7b4f6d6",
+      "bytes": 70852
     },
     {
       "file": "tools/blenderctl/scene_contract.py",
@@ -6440,5 +6460,10 @@
     "reshoot": "blender.reshoot/1",
     "fit": "reference.fit/1",
     "source_only": true
+  },
+  "hard_surface_workflow": {
+    "version": "0.3.13",
+    "inventory": "docs/hard-surface-0.3.13-package.json",
+    "source": "https://github.com/tsist/blender-hard-surface-workflow/tree/v0.3.13"
   }
 }

@@ -18,10 +18,11 @@ ANIMATION_RELEASE = '0.11.0'
 ANIMATION_INVENTORY = ROOT / 'docs' / f'animation-{ANIMATION_RELEASE}-package.json'
 HARD_SURFACE = 'hard-surface'
 HARD_SURFACE_RELEASE = '0.3.7'
-HARD_SURFACE_MODEL_RELEASE = '0.3.8'
+HARD_SURFACE_MODEL_RELEASE = '0.3.13'
 HARD_SURFACE_INVENTORIES = {
     HARD_SURFACE_RELEASE: 'hard-surface-package.json',
-    HARD_SURFACE_MODEL_RELEASE: 'hard-surface-0.3.8-package.json',
+    '0.3.8': 'hard-surface-0.3.8-package.json',
+    HARD_SURFACE_MODEL_RELEASE: f'hard-surface-{HARD_SURFACE_MODEL_RELEASE}-package.json',
 }
 PACKAGES = {**COMPANIONS, HARD_SURFACE: 'hard_surface_workflow_addon'}
 RELEASES = ROOT / 'runtime/blender53-production'
@@ -146,7 +147,7 @@ def normalize_params(params):
         validate_request(params['request'])
         release = params.get('release', HARD_SURFACE_RELEASE)
         if release not in HARD_SURFACE_INVENTORIES:
-            raise Failure('UNSUPPORTED', 'Hard-surface production requires release 0.3.7 or 0.3.8')
+            raise Failure('UNSUPPORTED', 'Hard-surface production requires release ' + ', '.join(HARD_SURFACE_INVENTORIES))
         params = {**params, 'release': release}
     if 'context' in params:
         context = params['context']

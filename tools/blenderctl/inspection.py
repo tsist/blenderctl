@@ -277,7 +277,8 @@ def _attribute_fingerprint(attribute, chunk_size=8192):
 
 
 
-def mesh_content(mesh):
+def mesh_snapshot(mesh):
+    """Fingerprint stored data for edit/reopen checks without mesh diagnostics."""
     hashes, non_finite = {}, 0
     def field(name, collection, prop, width, kind):
         nonlocal non_finite
@@ -311,10 +312,17 @@ def mesh_content(mesh):
                            "count": len(attribute.data), "sha256": fingerprint})
     return {"counts": {"vertices": len(mesh.vertices), "edges": len(mesh.edges), "polygons": len(mesh.polygons)},
             "hashes": hashes, "materials": [identity(m) if m else None for m in mesh.materials],
-            "attributes": sorted(attributes, key=key), "non_finite_values": non_finite,
-            "diagnostics": {"zero_area_faces": sum(p.area <= 1e-12 for p in mesh.polygons),
-                            "zero_length_edges": sum((mesh.vertices[e.vertices[0]].co - mesh.vertices[e.vertices[1]].co).length <= 1e-12 for e in mesh.edges),
-                            "invalid_material_indices": sum(p.material_index >= len(mesh.materials) for p in mesh.polygons) if mesh.materials else 0}}
+            "attributes": sorted(attributes, key=key), "non_finite_values": non_finite}
+
+
+def mesh_content(mesh):
+    result = mesh_snapshot(mesh)
+    result["diagnostics"] = {
+        "zero_area_faces": sum(p.area <= 1e-12 for p in mesh.polygons),
+        "zero_length_edges": sum((mesh.vertices[e.vertices[0]].co - mesh.vertices[e.vertices[1]].co).length <= 1e-12 for e in mesh.edges),
+        "invalid_material_indices": sum(p.material_index >= len(mesh.materials) for p in mesh.polygons) if mesh.materials else 0,
+    }
+    return result
 
 
 def _numbers(raw):

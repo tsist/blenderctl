@@ -13,7 +13,7 @@ from panel_selection_direction import (
 OPERATION = "preview-selection"
 FIELDS = {"selector"}
 RESULT_FIELD = "selection_preview"
-PATH_PREVIEW_EDITIONS = frozenset({"0.3.2", "0.3.3", "0.3.4", "0.3.5", "0.3.6", "0.3.7", "0.3.8"})
+PATH_PREVIEW_EDITIONS = frozenset({"0.3.2", "0.3.3", "0.3.4", "0.3.5", "0.3.6", "0.3.7", "0.3.8", "0.3.13"})
 ALLOWED_PANEL_CHANGES = (DIRECTION_FIELDS - {"sample_start", "sample_toward", "sample_step", "sample_phase", "sample_limit"}) | {
     "current_domain", "indices_domain", "explicit_indices", "box_domain", "box_space", "box_minimum", "box_maximum",
 }
@@ -32,7 +32,14 @@ def normalize_fields(params):
     kind = selector["kind"]
     domain = selector.get("domain")
     fields = {"kind"}
-    optional = {"topology_sha256"}
+    stamps = ("topology_sha256", "region_sha256", "slide_rails_sha256")
+    optional = set(stamps)
+    if "slide_rails_sha256" in selector:
+        _require((domain or _DOMAIN.get(kind)) == "EDGE" and "region_sha256" in selector,
+                 "INVALID_REQUEST", "A slide rail lock requires a signed EDGE preview")
+    if "region_sha256" in selector:
+        _require(params["edition"] == "0.3.13", "UNSUPPORTED",
+                 "Signed region preview requires edition 0.3.13")
     if kind in {"current", "indices", "box"}:
         fields.add("domain")
         _require(isinstance(domain, str) and domain in _DOMAIN_MODE, "INVALID_REQUEST",
@@ -64,16 +71,18 @@ def normalize_fields(params):
         _require(False, "INVALID_REQUEST", "Preview supports current, explicit indices, a single seeded path or a coordinate box")
     _require(fields <= set(selector) <= fields | optional, "INVALID_REQUEST",
              "Preview selector has unknown fields; sampled paths use pick-path-direction")
-    normalized = {key: val for key, val in selector.items() if key in fields or key == "topology_sha256"}
-    if "topology_sha256" in normalized:
-        sha = normalized["topology_sha256"]
+    normalized = {key: val for key, val in selector.items() if key in fields or key in stamps}
+    for field in stamps:
+        if field not in normalized:
+            continue
+        sha = normalized[field]
         _require(isinstance(sha, str) and re.fullmatch("[0-9a-f]{64}", sha), "INVALID_REQUEST",
-                 "topology_sha256 must be a lowercase SHA-256")
+                 f"{field} must be a lowercase SHA-256")
     return {"selector": normalized}
 
 
 def _native_selector(selector):
-    fields = {key: value for key, value in selector.items() if key != "topology_sha256"}
+    fields = {key: value for key, value in selector.items() if key not in {"topology_sha256","region_sha256","slide_rails_sha256"}}
     if fields["kind"] == "box":
         for name in ("minimum", "maximum"):
             fields[name] = [unpack("<f", pack("<f", axis))[0] for axis in fields[name]]
@@ -103,11 +112,23 @@ def _set_inputs(settings, selector, edition):
             settings.seed_edge = json.dumps(selector["seed_edge"])
 
 
+def _tool_selector(selection, settings, selector):
+    # A new preview may sign a legacy region. Never drop a supplied rail
+    # check for edge slide when replaying a pinned package without that lock.
+    if "slide_rails_sha256" not in selector:
+        return selector
+    if settings.tool != "native.edge_slide":
+        return {k: v for k, v in selector.items() if k != "slide_rails_sha256"}
+    _require(hasattr(selection, "operation_selector"), "UNSUPPORTED",
+             "This panel package cannot validate the supplied edge slide rails")
+    return selector
+
+
 def readback(context, request):
     from hard_surface_workflow_addon import selection
 
     settings, target = _target(context, request)
-    selector = request["selector"]
+    selector = _tool_selector(selection, settings, request["selector"])
     expected = _resolve(selection, target, selector)
     _require(settings.selector_source == selector["kind"]
              and tuple(context.tool_settings.mesh_select_mode) == _DOMAIN_MODE[expected["domain"]],
@@ -120,7 +141,7 @@ def apply(context, request, before_mode):
     from hard_surface_workflow_addon import selection
 
     settings, target = _target(context, request)
-    selector = request["selector"]
+    selector = _tool_selector(selection, settings, request["selector"])
     _require(before_mode["target"]["object"] == target.name, "CONFLICT", "The saved mode target changed")
     expected = _resolve(selection, target, selector)
     domain_mode = _DOMAIN_MODE[expected["domain"]]

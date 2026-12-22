@@ -1,17 +1,31 @@
 # Hard Surface Workflow from blenderctl
 
-## Signed loop cuts in 0.3.8
+## Install 0.3.13 for modeling
+
+This checkout uses Hard Surface Workflow 0.3.13 for hard-surface model requests. Installing it into Blender preferences and installing the CLI runtime are separate operations. Build the extension from [v0.3.13](https://github.com/tsist/blender-hard-surface-workflow/tree/v0.3.13) with its qualified dependency bundle. The installer checks the ZIP and all 86 members against the [published inventory](hard-surface-0.3.13-package.json).
+
+```powershell
+python scripts/install_hard_surface.py '<absolute path to hard_surface_workflow-0.3.13.zip>'
+./blenderctl.ps1 discover --product hard-surface --edition 0.3.13 --actions
+./blenderctl.ps1 model flow-tools --tool native.smooth
+```
+
+For saved panel requests specify `"edition": "0.3.13"`. Keep 0.3.7 and 0.3.8 installed if you use their explicit production or panel routes. Existing production defaults are unchanged. For a previous generation of modeling jobs, use the matching checkout and verified package.
+
+## Edit and recover
+
+1. Start from a saved Object Mode copy. Query `model inspect FILE --expected-sha256 SHA --flow-selection QUERY.json` and pass the entire `flow_selection.commit_selector` to the mesh operation. Preserve the pick order and any rail binding. Request a fresh selection after a topology change or a conflict.
+2. Submit `model prepare --file FILE --expected-sha256 SHA --manifest MANIFEST.json`. Group predictable work and save separate batches when an edit needs visual review. From eight operations onward a batch containing hard-surface tools writes `model-progress.jsonl` for in-memory steps. The candidate is saved at the end. If interrupted, treat a partial line or a failed sync as unconfirmed. Check for a verified saved candidate before repeating any edits.
+3. When saving and reopening succeeded but the final selection query failed, verify the candidate digest. Correct only `params.flow_selection` in a copy of `flow-selection-recovery.json` and submit that read-only request via `blenderctl request FILE`.
+4. Inspect the saved result in a new process with a standalone `--review-grid` request. Hard-surface save and reopen checks compare data identities. Judge the images directly. Individual operations may perform internal geometry checks. Consult `model flow-tools` for the known list.
+
+## Signed loop cuts
 
 The Blender viewport and agent requests use the same placement code. A cut can follow an open or closed strip of quadrilaterals. Use `center` to divide the seed edge evenly, `even` to keep the same world-space distance from one side of a tapered strip, and `flip` to change that side. `preserve_shape` follows neighboring control-cage tangents. Recheck the evaluated surface when fitting a subdivided shell.
 
-Obtain the dependencies listed in the extension repository separately, then use its `build.py` to build 0.3.8. The CLI installer requires the SHA-256 of each of the 84 file entries and of the entire ZIP to match the pinned inventory exactly. From the CLI checkout, import the matching ZIP and run the example with the Windows Blender 5.3.0 executable. It creates a new mesh, previews three cuts, commits a candidate and checks all twelve new edges in a separate Blender process. [Extension build instructions](https://github.com/tsist/blender-hard-surface-workflow/tree/v0.3.8) · [Pinned package inventory](hard-surface-0.3.8-package.json) · [Example request](cli/examples/model-loop-cut-preview.json)
+See the [example request](cli/examples/model-loop-cut-preview.json) and the [PowerShell example](cli/examples/verify-loop-cut.ps1).
 
-```powershell
-python scripts/install_hard_surface.py '<path to the built 0.3.8 extension ZIP>'
-./docs/cli/examples/verify-loop-cut.ps1 -BlenderExecutable '<absolute path to blender.exe>'
-```
-
-For another mesh, run `model inspect FILE --expected-sha256 SHA --loop-cut RECIPE.json`. Inspect the planned segments and fallbacks, then pass the returned `artifacts["loop-cut-commit.json"]` to `request`. The hard-surface report contains `operations[0].passes[0].output_selector` for subsequent edge operations on the candidate. For saved panel requests, specify `"edition": "0.3.8"`. [Detailed guide](../skills/blender-cli/references/loop-cut.md)
+For another mesh, run `model inspect FILE --expected-sha256 SHA --loop-cut RECIPE.json`. Inspect the planned segments and fallbacks, then pass the returned `artifacts["loop-cut-commit.json"]` to `request`. The hard-surface report contains `operations[0].passes[0].output_selector` for subsequent edge operations on the candidate. For saved panel requests, specify `"edition": "0.3.13"`. [Detailed guide](../skills/blender-cli/references/loop-cut.md)
 
 ## Named-station sweeps in 0.3.7
 

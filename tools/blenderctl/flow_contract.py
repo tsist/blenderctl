@@ -5,7 +5,7 @@ from protocol import Failure, ROOT
 from scene_contract import NAME, BOOL, array, integer, obj, enum, number, validate
 
 
-CATALOG_FILE = ROOT / 'docs' / 'hard-surface-0.3.8-catalog.json'
+CATALOG_FILE = ROOT / 'docs' / 'hard-surface-0.3.13-catalog.json'
 with CATALOG_FILE.open(encoding='utf-8') as stream:
     CATALOG = json.load(stream)
 SELECTOR_SCHEMA = CATALOG['selectors']
@@ -129,6 +129,54 @@ def normalize_review_grid(value):
     return params
 
 
+_GUIDE_TOOLS = {'looptools.remove_annotation', 'looptools.remove_gpencil'}
+_ONE_PASS = _GUIDE_TOOLS | {'native.split_face', 'patch.quad_grid', 'native.loop_cut_slide'}
+_NO_EXPANSION = _GUIDE_TOOLS | {'native.loop_cut_slide'}
+_VISUAL_REVIEW_EXCLUSIONS = {
+    'align.axis', 'align.plane', 'align.reference', 'mesh.snap_symmetry',
+    'array.linear', 'array.radial', 'vertex.connect', 'vertex.merge',
+    'native.loop_cut_slide', 'native.inset', 'native.flange', 'patch.quad_grid', 'native.split_face',
+    'native.bridge', 'support.edge', 'support.face', 'profile_dimension_create', 'profile_dimension_resize',
+    'profile_dimension_inspect', 'profile_work_plane_create', 'profile_work_plane_inspect',
+    'profile_work_plane_update', 'surface_path_cutter', 'section_surface', 'shell_panel_seat',
+    'shell_panel_seat_resize', 'surface_sweep', 'fillet_strip_refit', 'boolean_seam_cleanup',
+}
+
+
+def preflight_tools(operations):
+    """Reject static errors before launching Blender. Selection and ownership
+    must still be resolved against the actual evolving scene by the worker.
+    """
+    for index, op in enumerate(operations):
+        if op['op'] not in ('mesh.flow', 'hard_surface.stack'):
+            continue
+        mesh = op['op'] == 'mesh.flow'
+        tool = op['tool']
+        spec = CATALOG['mesh_tools' if mesh else 'stack_tools'].get(tool)
+        def reject(reason):
+            raise Failure('INVALID_REQUEST',
+                          f"Operation {index} ({op['op']}, {op['object']!r}, {tool}): {reason}")
+        if spec is None:
+            reject('Unknown tool for this operation. Check model flow-tools')
+        if mesh:
+            if tool in _ONE_PASS and op.get('repeat', 1) != 1:
+                reject('This tool requires one pass (repeat=1)')
+            if tool in _NO_EXPANSION and op.get('allow_expansion'):
+                reject('This tool does not permit allow_expansion')
+            if tool in _GUIDE_TOOLS and op.get('protect'):
+                reject('Named guide maintenance does not accept protect')
+        elif 'native_settings' in spec or tool.startswith('stack_') or tool in {
+                'boolean_batch', 'boolean_slice', 'boolean_rebind', 'boolean_consumers',
+                'array_linear', 'array_radial', 'revolve'}:
+            params = op.get('params', {})
+            missing = set(spec['required']) - params.keys()
+            extra = params.keys() - set(spec['required']) - set(spec['optional'])
+            if missing or extra:
+                reject(f"Missing fields {sorted(missing)} or unknown fields {sorted(extra)}")
+            if tool == 'stack_toggle' and not params.keys() & {'render', 'viewport'}:
+                reject('Specify viewport or render, or both')
+
+
 def describe(tool=None, *, review_grid=False, geometry_audit=False, face_flow=False):
     data = CATALOG
     edition = {'version': data['version'], 'supported_blender': data['supported_blender']}
@@ -169,6 +217,7 @@ def describe(tool=None, *, review_grid=False, geometry_audit=False, face_flow=Fa
         }
     if review_grid:
         return {**edition, 'command': 'model inspect FILE --expected-sha256 SHA --review-grid REQUEST.json',
+                'capture_only': 'Use --review-grid alone to capture images without mesh diagnostics. Review the images visually.',
                 'schema': REVIEW_GRID, 'view_presets': list(REVIEW_DIRECTIONS), 'view_aliases': REVIEW_ALIASES,
                 'layout_cells': REVIEW_LAYOUTS, 'constraints': {
                     'subdivision_level': 'Requires EVALUATED_WIRE; overrides enabled Subdivision Surface modifiers on temporary geometry.',
@@ -182,6 +231,12 @@ def describe(tool=None, *, review_grid=False, geometry_audit=False, face_flow=Fa
                 'mesh_operation':FLOW,'stack_operation':STACK,
                 'selection_preview':'model inspect --flow-selection <json>',
                 'candidate_selection':'model prepare --manifest <json> --flow-selection <json>',
+                'selection_handoff': 'Review flow_selection.affected, then use the complete commit_selector with the current file digest. Reinspect on conflict.',
+                'edit_integrity_only': 'Hard-surface edits use data identities on save and reopen. This does not cover checks inside individual tools or explicit QA requests.',
+                'visual_review': 'Use --review-grid alone for visual review. Bare model inspect includes mesh diagnostics.',
+                'known_geometry_checks': sorted(_VISUAL_REVIEW_EXCLUSIONS |
+                                                {k for k in data['mesh_tools'] if k.startswith('form.')}),
+                'batch_recovery':'In batches of 8+ operations with hard-surface tools, model-progress.jsonl records completed in-memory operations. Only complete lines count. A progress log is not a saved candidate. If flow-selection-recovery.json exists, verify the saved digest and retry just the corrected lookup.',
                 'saved_panel_controls':'model panel-controls --help',
                 'review_grid':'model flow-tools --review-grid',
                 'geometry_audit':'model flow-tools --geometry-audit',
@@ -191,6 +246,26 @@ def describe(tool=None, *, review_grid=False, geometry_audit=False, face_flow=Fa
         if tool in data[group]:
             detail = {**data[group][tool], **edition, 'tool': tool,
                       'request_operation': 'mesh.flow' if group == 'mesh_tools' else 'hard_surface.stack'}
+            if group == 'mesh_tools':
+                detail['operation_limits'] = {
+                    'repeat_max': 1 if tool in _ONE_PASS else FLOW['properties']['repeat']['maximum'],
+                    'allow_expansion_permitted': tool not in _NO_EXPANSION,
+                    'protect_permitted': tool not in _GUIDE_TOOLS,
+                }
+            if tool in _VISUAL_REVIEW_EXCLUSIONS or tool.startswith('form.'):
+                detail['visual_review_warning'] = (
+                    'This legacy tool includes automatic geometric checks. Do not run for visual-only work. '
+                    'Review the tool parameters and choose a different editing operation.')
+            if tool == 'array.radial':
+                detail['array_handoff'] = (
+                    'Copies the selected mesh elements. Use degrees. A full turn uses angle / count, '
+                    'a partial turn uses angle / (count - 1) to include the endpoint. Reinspect the selection.')
+            elif tool == 'array_radial':
+                detail['array_handoff'] = (
+                    'Adds an object modifier and a pivot controller. Use radians. The controller step is '
+                    'angle / count even for partial turns. Changing the modifier count alone keeps the old step.')
+            if tool == 'native.space_evenly':
+                detail['selection_hint'] = 'Try a continuous open chain. For a full ring consider looptools.space.'
             if tool == 'native.loop_cut_slide':
                 detail.update(preview_command='model inspect FILE --expected-sha256 SHA --loop-cut REQUEST.json',
                               preview_schema=LOOP_CUT,

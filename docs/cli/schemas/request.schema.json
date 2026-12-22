@@ -287,6 +287,14 @@
             "kind": {
               "const": "indices"
             },
+            "region_sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "slide_rails_sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
             "topology_sha256": {
               "pattern": "^[0-9a-f]{64}$",
               "type": "string"
@@ -311,6 +319,14 @@
             },
             "kind": {
               "const": "current"
+            },
+            "region_sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "slide_rails_sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
             },
             "topology_sha256": {
               "pattern": "^[0-9a-f]{64}$",
@@ -352,6 +368,14 @@
               "minItems": 3,
               "type": "array"
             },
+            "region_sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "slide_rails_sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
             "space": {
               "enum": [
                 "LOCAL",
@@ -385,6 +409,10 @@
                 "kind": {
                   "const": "edge_loop"
                 },
+                "region_sha256": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
                 "sampling": {
                   "additionalProperties": false,
                   "properties": {
@@ -432,6 +460,10 @@
                       "uniqueItems": true
                     }
                   ]
+                },
+                "slide_rails_sha256": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
                 },
                 "topology_sha256": {
                   "pattern": "^[0-9a-f]{64}$",
@@ -455,6 +487,10 @@
                 "kind": {
                   "const": "edge_loop"
                 },
+                "region_sha256": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
                 "sampling": {
                   "additionalProperties": false,
                   "properties": {
@@ -507,6 +543,10 @@
                   "minItems": 1,
                   "type": "array"
                 },
+                "slide_rails_sha256": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
                 "topology_sha256": {
                   "pattern": "^[0-9a-f]{64}$",
                   "type": "string"
@@ -532,6 +572,174 @@
                 },
                 "kind": {
                   "const": "edge_ring"
+                },
+                "region_sha256": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "sampling": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "limit": {
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "phase": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "start": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "step": {
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "toward": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "start",
+                    "step"
+                  ],
+                  "type": "object"
+                },
+                "seed_edge": {
+                  "oneOf": [
+                    {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    {
+                      "items": {
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "maxItems": 2,
+                      "minItems": 2,
+                      "type": "array",
+                      "uniqueItems": true
+                    }
+                  ]
+                },
+                "slide_rails_sha256": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "topology_sha256": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "seed_edge"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "domain": {
+                  "enum": [
+                    "EDGE"
+                  ]
+                },
+                "kind": {
+                  "const": "edge_ring"
+                },
+                "region_sha256": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "sampling": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "limit": {
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "phase": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "start": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "step": {
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "toward": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "start",
+                    "step"
+                  ],
+                  "type": "object"
+                },
+                "seed_edges": {
+                  "items": {
+                    "oneOf": [
+                      {
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      {
+                        "items": {
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "maxItems": 2,
+                        "minItems": 2,
+                        "type": "array",
+                        "uniqueItems": true
+                      }
+                    ]
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "slide_rails_sha256": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "topology_sha256": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "seed_edges"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        {
+          "oneOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "domain": {
+                  "enum": [
+                    "VERT"
+                  ]
+                },
+                "kind": {
+                  "const": "vertex_loop"
+                },
+                "region_sha256": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
                 },
                 "sampling": {
                   "additionalProperties": false,
@@ -597,159 +805,15 @@
               "properties": {
                 "domain": {
                   "enum": [
-                    "EDGE"
-                  ]
-                },
-                "kind": {
-                  "const": "edge_ring"
-                },
-                "sampling": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "limit": {
-                      "minimum": 1,
-                      "type": "integer"
-                    },
-                    "phase": {
-                      "minimum": 0,
-                      "type": "integer"
-                    },
-                    "start": {
-                      "minimum": 0,
-                      "type": "integer"
-                    },
-                    "step": {
-                      "minimum": 1,
-                      "type": "integer"
-                    },
-                    "toward": {
-                      "minimum": 0,
-                      "type": "integer"
-                    }
-                  },
-                  "required": [
-                    "start",
-                    "step"
-                  ],
-                  "type": "object"
-                },
-                "seed_edges": {
-                  "items": {
-                    "oneOf": [
-                      {
-                        "minimum": 0,
-                        "type": "integer"
-                      },
-                      {
-                        "items": {
-                          "minimum": 0,
-                          "type": "integer"
-                        },
-                        "maxItems": 2,
-                        "minItems": 2,
-                        "type": "array",
-                        "uniqueItems": true
-                      }
-                    ]
-                  },
-                  "minItems": 1,
-                  "type": "array"
-                },
-                "topology_sha256": {
-                  "pattern": "^[0-9a-f]{64}$",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "kind",
-                "seed_edges"
-              ],
-              "type": "object"
-            }
-          ]
-        },
-        {
-          "oneOf": [
-            {
-              "additionalProperties": false,
-              "properties": {
-                "domain": {
-                  "enum": [
                     "VERT"
                   ]
                 },
                 "kind": {
                   "const": "vertex_loop"
                 },
-                "sampling": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "limit": {
-                      "minimum": 1,
-                      "type": "integer"
-                    },
-                    "phase": {
-                      "minimum": 0,
-                      "type": "integer"
-                    },
-                    "start": {
-                      "minimum": 0,
-                      "type": "integer"
-                    },
-                    "step": {
-                      "minimum": 1,
-                      "type": "integer"
-                    },
-                    "toward": {
-                      "minimum": 0,
-                      "type": "integer"
-                    }
-                  },
-                  "required": [
-                    "start",
-                    "step"
-                  ],
-                  "type": "object"
-                },
-                "seed_edge": {
-                  "oneOf": [
-                    {
-                      "minimum": 0,
-                      "type": "integer"
-                    },
-                    {
-                      "items": {
-                        "minimum": 0,
-                        "type": "integer"
-                      },
-                      "maxItems": 2,
-                      "minItems": 2,
-                      "type": "array",
-                      "uniqueItems": true
-                    }
-                  ]
-                },
-                "topology_sha256": {
+                "region_sha256": {
                   "pattern": "^[0-9a-f]{64}$",
                   "type": "string"
-                }
-              },
-              "required": [
-                "kind",
-                "seed_edge"
-              ],
-              "type": "object"
-            },
-            {
-              "additionalProperties": false,
-              "properties": {
-                "domain": {
-                  "enum": [
-                    "VERT"
-                  ]
-                },
-                "kind": {
-                  "const": "vertex_loop"
                 },
                 "sampling": {
                   "additionalProperties": false,
@@ -847,6 +911,10 @@
                 "kind": {
                   "const": "face_loop"
                 },
+                "region_sha256": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
                 "sampling": {
                   "additionalProperties": false,
                   "properties": {
@@ -903,6 +971,10 @@
                 },
                 "kind": {
                   "const": "face_loop"
+                },
+                "region_sha256": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
                 },
                 "sampling": {
                   "additionalProperties": false,
@@ -1005,6 +1077,10 @@
                   "minimum": 0,
                   "type": "number"
                 },
+                "region_sha256": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
                 "topology_sha256": {
                   "pattern": "^[0-9a-f]{64}$",
                   "type": "string"
@@ -1039,6 +1115,10 @@
                   "maximum": 1,
                   "minimum": 0,
                   "type": "number"
+                },
+                "region_sha256": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
                 },
                 "topology_sha256": {
                   "pattern": "^[0-9a-f]{64}$",

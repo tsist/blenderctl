@@ -62,7 +62,7 @@ from uv_contract import LAYOUT
 OPS['uv.layout']=LAYOUT
 from retopology_contract import OP as RETOPOLOGY
 OPS['mesh.retopology']=RETOPOLOGY
-from flow_contract import FLOW, LOOP_CUT_SUBMIT, STACK
+from flow_contract import FLOW, LOOP_CUT_SUBMIT, STACK, preflight_tools
 OPS['mesh.flow']=FLOW
 OPS['hard_surface.stack']=STACK
 
@@ -142,6 +142,7 @@ def normalize_qa(value):
 
 def normalize(manifest):
     validate(manifest,MANIFEST)
+    preflight_tools(manifest['operations'])
     scene_ops=[op for op in manifest['operations'] if op['op'] in SCENE_OPS]
     if scene_ops:scene_normalize({**manifest,'operations':scene_ops})
     total=0

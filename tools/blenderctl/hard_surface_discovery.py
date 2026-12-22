@@ -7,7 +7,7 @@ from protocol import Failure, ROOT, VERSION, read_json
 from production_contract import ANIMATION_RELEASE, HARD_SURFACE, HARD_SURFACE_INVENTORIES, HARD_SURFACE_MODEL_RELEASE, hard_surface_inventory
 
 CURRENT_EDITION = HARD_SURFACE_MODEL_RELEASE
-ACTION_FILE = ROOT / 'docs' / 'hard-surface-0.3.8-actions.json'
+ACTION_EDITIONS = {'0.3.8', CURRENT_EDITION}
 CLI_FILE = ROOT / 'tools' / 'blenderctl' / 'cli.py'
 REQUEST_SCHEMA = 'docs/cli/schemas/request.schema.json'
 MODEL_SCHEMA = 'docs/cli/schemas/model-manifest.schema.json'
@@ -58,7 +58,7 @@ def index_list(minimum, maximum=None):
     return result
 
 
-def panel_selector(kind, sampled):
+def panel_selector(kind, sampled, edition):
     required = {'kind': {'const': kind}}
     optional = {'topology_sha256': SHA256}
     edge = {'oneOf': [INDEX, index_list(2, 2)]}
@@ -78,7 +78,16 @@ def panel_selector(kind, sampled):
             required['indices'] = index_list(1)
         elif kind == 'box':
             required.update(space={'enum': ['LOCAL', 'WORLD']}, minimum=XYZ, maximum=XYZ)
-    return closed_schema(required, optional)
+    schema = closed_schema(required, optional)
+    if edition == CURRENT_EDITION and not sampled:
+        schema['properties']['region_sha256'] = SHA256
+        if PATH_DOMAINS.get(kind, 'EDGE') == 'EDGE':
+            schema['properties']['slide_rails_sha256'] = SHA256
+            constraint = {'required': ['region_sha256']}
+            if kind not in PATH_DOMAINS:
+                constraint['properties'] = {'domain': {'const': 'EDGE'}}
+            schema['dependentSchemas'] = {'slide_rails_sha256': constraint}
+    return schema
 
 
 def panel_schema(edition, operation, branch=None):
@@ -104,8 +113,8 @@ def panel_schema(edition, operation, branch=None):
             if operation in ('preview-selection', 'pick-path-direction'):
                 sampled = operation == 'pick-path-direction'
                 kinds = list(PATH_DOMAINS) + ([] if sampled else ['current', 'indices', 'box'])
-                required['selector'] = (panel_selector(branch, sampled) if branch else
-                                        {'oneOf': [panel_selector(kind, sampled) for kind in kinds]})
+                required['selector'] = (panel_selector(branch, sampled, edition) if branch else
+                                        {'oneOf': [panel_selector(kind, sampled, edition) for kind in kinds]})
                 if sampled:
                     optional['ordered_indices'] = index_list(1, 2)
         elif operation == 'execute-preview':
@@ -267,8 +276,10 @@ def discover(args):
                'documentation': 'docs/HARD_SURFACE.md'}
     data = {'cli_version': VERSION, 'product': HARD_SURFACE, 'edition': args.edition, 'product_details': product}
     base = {'operation_transport': 'blenderctl request FILE', 'runtime_install': 'python scripts/install_hard_surface.py ZIP'}
-    if args.edition == CURRENT_EDITION:
-        rows = read_json(ACTION_FILE)
+    if args.edition in ACTION_EDITIONS:
+        rows = read_json(ROOT / 'docs' / f'hard-surface-{args.edition}-actions.json')
+        # Archive selection only affects panel controls and production.run.
+        product['model_runtime_edition'] = CURRENT_EDITION
         base.update(tool_contract='blenderctl model flow-tools --tool native.loop_cut_slide',
                     loop_cut_preview='blenderctl model inspect FILE --expected-sha256 SHA --loop-cut REQUEST',
                     saved_panel='blenderctl model panel-controls --params REQUEST')

@@ -123,7 +123,7 @@ def parser():
     for name in ('review-grid', 'geometry-audit', 'face-flow'):
         flow_mode.add_argument('--' + name, action='store_true')
     panel = model_actions.add_parser('panel-controls', help='inspect or replay a saved Hard Surface Workflow panel request')
-    panel.add_argument('--params', required=True, type=Path, help='JSON request, with edition 0.3.8 for new work')
+    panel.add_argument('--params', required=True, type=Path, help='JSON request, with edition 0.3.13 for new work')
     panel.add_argument('--output', type=Path, help='new .blend candidate for a mutating request')
     from hard_surface_discovery import add_arguments as add_discover_arguments
     add_discover_arguments(sub.add_parser('discover', help='list hard-surface, animation and observation actions and requirements'))

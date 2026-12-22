@@ -185,12 +185,16 @@ def readable_mesh(context):
 
 
 def mesh_attributes(mesh):
-    # Blender can omit an all-default sharp-edge layer, and can materialize
-    # all-default UV selection layers when flushing an edit mesh.
+    # An Edit Mode round trip can materialize or omit all-false selection
+    # layers. Compare actual values and never treat unreadable data as empty.
     defaults = {"sharp_edge": "EDGE", ".uv_select_vert": "CORNER",
-                ".uv_select_edge": "CORNER", ".uv_select_face": "FACE"}
+                ".uv_select_edge": "CORNER", ".uv_select_face": "FACE",
+                ".select_vert": "POINT", ".select_edge": "EDGE", ".select_poly": "FACE"}
+    sizes = {"POINT": len(mesh.vertices), "EDGE": len(mesh.edges),
+             "FACE": len(mesh.polygons), "CORNER": len(mesh.loops)}
     return [item for item in mesh.attributes
             if not (item.data_type == "BOOLEAN" and defaults.get(item.name) == item.domain
+                    and len(item.data) == sizes[item.domain]
                     and all(not entry.value for entry in item.data))]
 
 

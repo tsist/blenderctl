@@ -11,7 +11,8 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFESTS = {"0.3.7": ROOT / "docs" / "hard-surface-package.json",
-             "0.3.8": ROOT / "docs" / "hard-surface-0.3.8-package.json"}
+             "0.3.8": ROOT / "docs" / "hard-surface-0.3.8-package.json",
+             "0.3.13": ROOT / "docs" / "hard-surface-0.3.13-package.json"}
 RUNTIME = ROOT / "runtime" / "blender53-production"
 MAX_UNPACKED = 8 * 1024 * 1024
 
@@ -75,6 +76,6 @@ def install(archive_path):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("extension_zip", type=Path, help="Qualified locally built 0.3.7 or 0.3.8 extension archive")
+    parser.add_argument("extension_zip", type=Path, help="Qualified locally built 0.3.7, 0.3.8 or 0.3.13 extension archive")
     args = parser.parse_args()
     print(install(args.extension_zip))

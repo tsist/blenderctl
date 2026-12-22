@@ -1,5 +1,7 @@
 # Unreleased
 
+- Update the source CLI to 1.0.4 with the pinned Hard Surface Workflow 0.3.13 runtime. Keep the 0.3.7 and 0.3.8 installation inventories. Add signed region handoff, batch progress records and a read-only retry for a failed post-save lookup.
+
 - Record viewport projection matrices and image hashes. Add one- or two-tile reshoots and locked comparisons in the Windows preview worker.
 - Route read-only `sculpt pinpoint` to the pinned Agent Sculpt companion. Retain the existing native review and replay commands.
 - Add `model reference-fit`, `reference-check` and `reference-plan` with isolated validation views, explicit uncertainty and a synthetic adjustable plate.
